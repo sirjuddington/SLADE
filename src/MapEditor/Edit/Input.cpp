@@ -40,6 +40,7 @@
 #include "General/SAction.h"
 #include "LineDraw.h"
 #include "LineSplit.h"
+#include "LineSplitController.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
@@ -856,36 +857,6 @@ void Input::handleKeyBind2d(string_view name)
 		}
 	}
 
-	// --- Line Splitting ---
-	else if (mouse_state_ == MouseState::LineSplit)
-	{
-		// Accept line draw
-		if (name == "map_edit_accept")
-		{
-			mouse_state_ = MouseState::Normal;
-			context_->lineSplit().end();
-		}
-
-		// Cancel line draw
-		else if (name == "map_edit_cancel")
-		{
-			mouse_state_ = MouseState::Normal;
-			context_->lineSplit().end(false);
-		}
-
-		// Increase line split count
-		else if (name == "me2d_split_reg_inc")
-		{
-			context_->lineSplit().changeSplits(1);
-		}
-
-		// Decrease line split count
-		else if (name == "me2d_split_reg_dec")
-		{
-			context_->lineSplit().changeSplits(-1);
-		}
-	}
-
 	// --- Paste ---
 	else if (mouse_state_ == MouseState::Paste)
 	{
@@ -1051,7 +1022,7 @@ void Input::handleKeyBind2d(string_view name)
 
 		// Begin regular line splitting
 		else if (name == "me2d_split_lines")
-			context_->lineSplit().begin();
+			setToolController(&context_->lineSplitController());
 
 		// Begin line drawing
 		else if (name == "me2d_begin_linedraw")
