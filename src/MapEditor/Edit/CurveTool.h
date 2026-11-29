@@ -1,0 +1,50 @@
+#pragma once
+
+#include "Geometry/Vectors.h"
+
+namespace slade
+{
+	class MapLine;
+	class MapSector;
+	class MapSide;
+
+	namespace mapeditor {
+		class MapEditContext;
+
+		class CurveTool
+		{
+		public:
+			struct Curve {
+				MapLine  *line = nullptr;
+				std::vector<Vec2d>  curve_points;
+
+				Curve(MapLine *line, const std::vector<Vec2d>& initial_curve = std::vector<Vec2d>()):line(line), curve_points(initial_curve) {}
+
+				MapSide *frontSide() const;
+				MapSide *backSide() const;
+
+				MapSector* frontSector() const;
+				MapSector* backSector() const;
+
+				Vec2d lineStart() const;
+				Vec2d lineEnd() const;
+
+				void calculatePoints();
+			};
+
+			explicit CurveTool(MapEditContext& context) : context_(&context) {}
+
+			void begin(std::vector<MapLine*> lines);
+			void apply();
+			void cancel();
+
+			void update();
+
+			const std::vector<Curve>& curves() const { return curves_; }
+		private:
+			MapEditContext*     context_;
+			std::vector<Curve>	curves_;
+
+		};
+	} // namespace slade::mapeditor
+} // namespace slade

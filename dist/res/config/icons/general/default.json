@@ -160,6 +160,9 @@
     "crop": {
       "svg": "icons/general/crop.svg"
     },
+    "curve_tool": {
+      "svg": "icons/general/curve_tool.svg"
+    },
     "cut": {
       "svg": "icons/general/cut.svg"
     },

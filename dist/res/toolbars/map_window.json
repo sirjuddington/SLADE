@@ -24,6 +24,7 @@
 
     // Lines Mode
     { "type": "action", "id": "mapw_split_lines" },
+    { "type": "action", "id": "mapw_curve_tool" },
 
     { "type": "separator" },
 
@@ -91,7 +92,7 @@
     },
     {
       "name": "lines_mode",
-      "item_ids": [ "mapw_split_lines" ]
+      "item_ids": [ "mapw_split_lines", "mapw_curve_tool" ]
     },
     {
       "name": "sectors_mode",

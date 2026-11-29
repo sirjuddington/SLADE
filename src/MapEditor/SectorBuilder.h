@@ -20,6 +20,7 @@ public:
 	~SectorBuilder() = default;
 
 	const string& error() const { return error_; }
+	const vector<Edge>& edges() const { return sector_edges_; }
 	unsigned      nEdges() const { return sector_edges_.size(); }
 	MapLine*      edgeLine(unsigned index) const;
 	bool          edgeIsFront(unsigned index) const;
