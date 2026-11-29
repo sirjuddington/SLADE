@@ -47,6 +47,7 @@
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/NodeBuilders.h"
 #include "MapEditor/Renderer/Renderer.h"
+#include "MapEditor/UI/CurveToolPanel.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapChecksPanel.h"
 #include "MapEditor/UI/ObjectEditPanel.h"
@@ -372,6 +373,28 @@ void MapEditorWindow::setupLayout()
 	p_inf.Caption(wxS("Shape Drawing"));
 	p_inf.Name(wxS("_shape_draw"));
 	aui_mgr_->AddPane(panel_shapedraw, p_inf);
+
+
+	// --- Curve Tool Options Panel ---
+	auto panel_curvetool = new CurveToolPanel(this);
+
+	// Setup panel info & add panel
+	msize = panel_curvetool->GetMinSize();
+	p_inf.DefaultPane();
+	p_inf.Bottom();
+	p_inf.Dock();
+	p_inf.CloseButton(false);
+	p_inf.CaptionVisible(false);
+	p_inf.Resizable(false);
+	p_inf.Layer(2);
+	p_inf.BestSize(msize.x, msize.y);
+	p_inf.FloatingSize(msize.x, msize.y);
+	p_inf.FloatingPosition(140, 140);
+	p_inf.MinSize(msize.x, msize.y);
+	p_inf.Show(false);
+	p_inf.Caption(wxS("Curve Tool"));
+	p_inf.Name(wxS("_curve_tool"));
+	aui_mgr_->AddPane(panel_curvetool, p_inf);
 
 
 	// --- Object Edit Panel ---
@@ -1107,6 +1130,31 @@ void MapEditorWindow::showShapeDrawPanel(bool show)
 	// Update layout
 	map_canvas_->Enable(false);
 	aui_mgr_->Update();
+
+	// Restore y offset
+	editContext().renderer().setTopY(top);
+	map_canvas_->Enable(true);
+	map_canvas_->SetFocus();
+}
+
+// -----------------------------------------------------------------------------
+// Shows/hides the curve tool panel
+// -----------------------------------------------------------------------------
+void MapEditorWindow::showCurveToolPanel(bool show)
+{
+	// Get panel
+	auto  m_mgr = wxAuiManager::GetManager(this);
+	auto& p_inf = m_mgr->GetPane(wxS("_curve_tool"));
+
+	// Save current y offset
+	double top = editContext().renderer().view().canvasY(0);
+
+	// Enable/disable panel
+	p_inf.Show(show);
+
+	// Update layout
+	map_canvas_->Enable(false);
+	m_mgr->Update();
 
 	// Restore y offset
 	editContext().renderer().setTopY(top);

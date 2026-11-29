@@ -65,6 +65,7 @@ void resetObjectPropertiesPanel();
 
 // Other Panels
 void showShapeDrawPanel(bool show = true);
+void showCurveToolPanel(bool show = true);
 void showObjectEditPanel(bool show = true, ObjectEditGroup* group = nullptr);
 
 // Browser

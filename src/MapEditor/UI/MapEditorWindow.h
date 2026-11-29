@@ -50,7 +50,8 @@ public:
 
 	void showObjectEditPanel(bool show, mapeditor::ObjectEditGroup* group);
 	void showShapeDrawPanel(bool show = true);
-
+	void showCurveToolPanel(bool show);
+	
 	// SAction handler
 	bool handleAction(string_view id) override;
 

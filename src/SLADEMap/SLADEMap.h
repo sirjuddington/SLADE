@@ -97,6 +97,9 @@ public:
 		return data_.removeSide(side, remove_from_line);
 	}
 	bool removeSide(unsigned index, bool remove_from_line = true) { return data_.removeSide(index, remove_from_line); }
+	bool removeSides(const vector<unsigned>& indices, bool remove_from_line = true) {
+		return data_.removeSides(indices, remove_from_line);
+	}
 	bool removeSector(const MapSector* sector) { return data_.removeSector(sector); }
 	bool removeSector(unsigned index) { return data_.removeSector(index); }
 	bool removeThing(const MapThing* thing) { return data_.removeThing(thing); }
