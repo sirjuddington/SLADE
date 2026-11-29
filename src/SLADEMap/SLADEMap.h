@@ -131,6 +131,7 @@ public:
 	int        mergeLine(unsigned index);
 	bool       correctLineSectors(MapLine* line);
 	void       setLineSide(MapLine* line, MapSide* side, bool front);
+	void       createPolyline(const std::vector<Vec2d>& points);
 
 	// Merge
 	bool     mergeArch(const vector<MapVertex*>& vertices);
