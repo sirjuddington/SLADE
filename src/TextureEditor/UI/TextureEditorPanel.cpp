@@ -1111,6 +1111,10 @@ void TextureEditorPanel::initPatchBrowser()
 	patch_browser_->setPalette(maineditor::currentPalette());
 
 	auto list = textures_tree_view_->textureListForItem(textures_tree_view_->lastSelectedItem());
+	if (!list)
+		list = editor_->textureList(0);
+	if (!list)
+		return;
 
 	if (list->format() == TextureXFormat::Textures)
 	{
