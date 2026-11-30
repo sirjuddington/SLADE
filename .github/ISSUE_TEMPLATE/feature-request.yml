@@ -1,6 +1,6 @@
 name: Feature Request
 description: Ask for a new feature in SLADE
-type: feature
+type: Feature
 body:
   - type: markdown
     attributes:

@@ -1,7 +1,7 @@
 name: Crash Report
 description: File a crash report
 labels: ["crash bug"]
-type: bug
+type: Bug
 body:
   - type: input
     id: version
