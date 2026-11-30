@@ -194,6 +194,28 @@ void ArchiveViewModel::openArchive(const shared_ptr<Archive>& archive, UndoManag
 			}
 		});
 
+	// Entry renamed
+	connections_ += archive->signals().entry_renamed.connect(
+		[this](Archive&, ArchiveEntry& entry, string_view prev_name)
+		{
+			if (filter_name_.empty() || !entryIsInList(entry, false))
+				return;
+
+			// Update visibility if the entry no longer matches the filter or
+			// now matches the filter after renaming
+			const bool was_visible = matchesNameFilter(strutil::upper(prev_name));
+			const bool is_visible  = matchesNameFilter(entry.upperName());
+			if (was_visible == is_visible)
+				return;
+
+			const auto parent = view_type_ == ViewType::Tree ? createItemForDirectory(*entry.parentDir())
+															 : wxDataViewItem{};
+			if (is_visible)
+				ItemAdded(parent, wxDataViewItem(&entry));
+			else
+				ItemDeleted(parent, wxDataViewItem(&entry));
+		});
+
 	// Entry modified
 	connections_ += archive->signals().entry_state_changed.connect(
 		[this](Archive& archive, ArchiveEntry& entry)
@@ -376,7 +398,7 @@ void ArchiveViewModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 		{
 			// Not found, add to cache
 			const auto pad    = Point2i{ 1, elist_icon_padding };
-			const auto bundle = icons::getIcon(icons::Type::Entry, entry->type()->icon(), elist_icon_size, pad);
+			const auto bundle = icons::getIcon(icons::Type::Entry, icon, elist_icon_size, pad);
 			icon_cache[icon]  = bundle;
 		}
 
@@ -501,6 +523,8 @@ bool ArchiveViewModel::SetValue(const wxVariant& variant, const wxDataViewItem& 
 		if (new_name.utf8_string() == entry->name())
 			return true;
 
+		const bool was_visible = matchesFilter(*entry);
+
 		// Directory
 		if (entry->type() == EntryType::folderType())
 		{
@@ -530,6 +554,14 @@ bool ArchiveViewModel::SetValue(const wxVariant& variant, const wxDataViewItem& 
 
 		if (undo_manager_ && undo_manager_->currentlyRecording())
 			undo_manager_->endRecord(ok);
+
+		// Avoid ChangeValue notifying a row removed by the rename
+		if (ok
+			&& entry->type() != EntryType::folderType()
+			&& was_visible
+			&& !filter_name_.empty()
+			&& !matchesFilter(*entry))
+			return false;
 
 		return true;
 	}
@@ -740,19 +772,25 @@ void ArchiveViewModel::reload(ViewType view_type)
 }
 
 // -----------------------------------------------------------------------------
+// Returns true if [upper_name] matches the current name filter
+// -----------------------------------------------------------------------------
+bool ArchiveViewModel::matchesNameFilter(string_view upper_name) const
+{
+	for (const auto& f : filter_name_)
+		if (strutil::matches(upper_name, f))
+			return true;
+
+	return false;
+}
+
+// -----------------------------------------------------------------------------
 // Returns true if [entry] matches the current filter
 // -----------------------------------------------------------------------------
 bool ArchiveViewModel::matchesFilter(const ArchiveEntry& entry) const
 {
 	// Check for name match if needed
 	if (!filter_name_.empty())
-	{
-		for (const auto& f : filter_name_)
-			if (strutil::matches(entry.upperName(), f))
-				return true;
-
-		return false;
-	}
+		return matchesNameFilter(entry.upperName());
 
 	// Check for category match if needed
 	if (!filter_category_.empty() && entry.type() != EntryType::folderType())
@@ -1380,13 +1418,13 @@ void ArchiveEntryTree::setupColumns()
 	// Add columns
 	col_index_ = addColumn(ColumnType::Text, 3, "#", 50, "EntryListIndex", ColumnVisibility::Hidden);
 	col_name_  = addColumn(
-        ColumnType::IconAndText,
-        0,
-        "Name",
-        archive->formatInfo().supports_dirs ? 190 : 110,
-        archive->formatInfo().supports_dirs ? "EntryListNameT" : "EntryListNameL",
-        ColumnVisibility::AlwaysVisible,
-        elist_rename_inplace);
+		ColumnType::IconAndText,
+		0,
+		"Name",
+		archive->formatInfo().supports_dirs ? 190 : 110,
+		archive->formatInfo().supports_dirs ? "EntryListNameT" : "EntryListNameL",
+		ColumnVisibility::AlwaysVisible,
+		elist_rename_inplace);
 	col_size_ = addColumn(ColumnType::Text, 1, "Size", 70, "EntryListSize", ColumnVisibility::AlwaysVisible);
 	col_type_ = addColumn(ColumnType::Text, 2, "Type", 180, "EntryListType", ColumnVisibility::AlwaysVisible);
 	SetExpanderColumn(col_name_);

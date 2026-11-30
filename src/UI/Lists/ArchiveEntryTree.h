@@ -80,6 +80,7 @@ namespace ui
 		int Compare(const wxDataViewItem& item1, const wxDataViewItem& item2, unsigned int column, bool ascending)
 			const override;
 
+		bool matchesNameFilter(string_view upper_name) const;
 		bool matchesFilter(const ArchiveEntry& entry) const;
 		void getDirChildItems(wxDataViewItemArray& items, const ArchiveDir& dir, bool filter = true) const;
 		bool entryIsInList(
