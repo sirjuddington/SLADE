@@ -1654,6 +1654,7 @@ void MapEditContext::updateStatusText() const
 void MapEditContext::updateToolbar() const
 {
 	// Show/hide relevant toolbar groups
+	window()->showToolbarGroup("lines_mode", edit_mode_ == Mode::Lines);
 	window()->showToolbarGroup("sectors_mode", edit_mode_ == Mode::Sectors);
 	window()->showToolbarGroup("display_2d", edit_mode_ != Mode::Visual);
 	window()->showToolbarGroup("edit_2d", edit_mode_ != Mode::Visual);
