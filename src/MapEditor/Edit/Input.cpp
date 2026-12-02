@@ -954,7 +954,7 @@ void Input::handleKeyBind2d(string_view name)
 				mouse_pos_map_.x, mouse_pos_map_.y, 16 / context_->renderer().view().scale().x);
 
 		// Begin regular line splitting
-		else if (name == "me2d_split_line_reg")
+		else if (name == "me2d_split_lines")
 			context_->lineSplit().begin();
 
 		// Begin line drawing

@@ -157,7 +157,7 @@ void populateContextMenu2D(wxMenu& menu, Mode edit_mode, const ItemSelection& se
 			SAction::fromId("mapw_line_changespecial")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_tagedit")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_flip")->addToMenu(&menu, true);
-			SAction::fromId("mapw_split_line_reg")->addToMenu(&menu, true);
+			SAction::fromId("mapw_split_lines")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_correctsectors")->addToMenu(&menu, true);
 		}
 	}
@@ -2269,7 +2269,7 @@ bool MapEditContext::handleAction(string_view id)
 	}
 
 	// Begin line splitting
-	else if (id == "mapw_split_line_reg" && mouse_state == Input::MouseState::Normal)
+	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
 	{
 		line_split_->begin();
 		return true;
