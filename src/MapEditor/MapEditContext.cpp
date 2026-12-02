@@ -1034,6 +1034,7 @@ void MapEditContext::selectionUpdated()
 	renderer_->renderer3D().updateSelection(*selection_);
 	renderer_->animateSelectionChange(*selection_);
 
+	updateToolbar();
 	updateStatusText();
 }
 
@@ -1664,7 +1665,10 @@ void MapEditContext::updateToolbar() const
 	if (edit_mode_ == Mode::Vertices)
 		SAction::fromId("mapw_mode_vertices")->setChecked();
 	else if (edit_mode_ == Mode::Lines)
+	{
 		SAction::fromId("mapw_mode_lines")->setChecked();
+		window()->enableTool("mapw_split_lines", !selection_->selectedLines(false).empty());
+	}
 	else if (edit_mode_ == Mode::Sectors)
 	{
 		SAction::fromId("mapw_mode_sectors")->setChecked();
