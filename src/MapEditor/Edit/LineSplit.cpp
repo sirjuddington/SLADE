@@ -32,8 +32,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "LineSplit.h"
-#include "Input.h"
 #include "General/KeyBind.h"
+#include "Input.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "SLADEMap/MapObject/MapLine.h"
@@ -63,32 +63,32 @@ DCVAR(Int, linesplit_count, 1, CVar::Flag::Save, "Number of splits per line")
 // -----------------------------------------------------------------------------
 void LineSplit::begin()
 {
-	ItemSelection &selection = context_->selection();
-	lines_ = selection.selectedLines();
+	const auto& selection = context_->selection();
+	lines_                = selection.selectedLines();
 
-	if (lines_.empty()) {
+	if (lines_.empty())
+	{
 		// Nothing selected to process -> do not enter line split mode
 		return;
 	}
 
 	// Calculate intermediate points for the first time
-	calculate_intermediate_points();
+	calculateIntermediatePoints();
 
 	// Setup state
 	context_->input().setMouseState(Input::MouseState::LineSplit);
 
 	// Setup help text
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
+	auto key_accept    = KeyBind::bind("map_edit_accept").keysAsString();
+	auto key_cancel    = KeyBind::bind("map_edit_cancel").keysAsString();
 	auto key_split_inc = KeyBind::bind("me2d_split_reg_inc").keysAsString();
 	auto key_split_dec = KeyBind::bind("me2d_split_reg_dec").keysAsString();
 	context_->setFeatureHelp(
 		{ "Line Splitting",
-			fmt::format("{} = Accept", key_accept),
-			fmt::format("{} = Cancel", key_cancel),
-			fmt::format("{} = Increase split count", key_split_inc),
-			fmt::format("{} = Decrease split count", key_split_dec)
-		});
+		  fmt::format("{} = Accept", key_accept),
+		  fmt::format("{} = Cancel", key_cancel),
+		  fmt::format("{} = Increase split count", key_split_inc),
+		  fmt::format("{} = Decrease split count", key_split_dec) });
 }
 
 // -----------------------------------------------------------------------------
@@ -106,10 +106,10 @@ void LineSplit::end(bool apply)
 	context_->beginUndoRecord("Split lines", true, true, false);
 	for (unsigned line_idx = 0; line_idx < lines_.size(); line_idx++)
 	{
-		MapLine *line = lines_[line_idx];
+		MapLine*  line         = lines_[line_idx];
 		PointList split_points = intermediate_points_[line_idx];
 
-		for (Vec2f point: split_points)
+		for (Vec2f point : split_points)
 		{
 			auto vertex = context_->map().createVertex(point);
 
@@ -126,27 +126,28 @@ void LineSplit::end(bool apply)
 // -----------------------------------------------------------------------------
 // Changes the number of splits to add
 // -----------------------------------------------------------------------------
-void LineSplit::change_splits(int amount)
+void LineSplit::changeSplits(int amount)
 {
 	log::debug("LineSplit::change_splits({})", amount);
 
 	linesplit_count = wxMax(1, linesplit_count + amount);
 
 	// Update intermediate points
-	calculate_intermediate_points();
+	calculateIntermediatePoints();
 }
 
 // -----------------------------------------------------------------------------
 // Calculate all intermediate points
 // -----------------------------------------------------------------------------
-void LineSplit::calculate_intermediate_points()
+void LineSplit::calculateIntermediatePoints()
 {
 	intermediate_points_.clear();
 
-	for (MapLine* const line: lines_) {
-		Vec2f start = line->start();
-		const Vec2f end = line->end();
-		const Vec2f sep = (end-start) / (float)(*linesplit_count+1);
+	for (MapLine* const line : lines_)
+	{
+		Vec2f       start = line->start();
+		const Vec2f end   = line->end();
+		const Vec2f sep   = (end - start) / static_cast<float>(*linesplit_count + 1);
 
 		std::vector<Vec2f> points;
 		for (unsigned point_idx = 0; point_idx < linesplit_count; point_idx++)

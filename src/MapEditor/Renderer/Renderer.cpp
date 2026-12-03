@@ -146,8 +146,8 @@ public:
 		{
 			fps_update_acc_us_ = 0;
 			auto avg_frame_us  = std::accumulate(frame_times_.begin(), frame_times_.end(), static_cast<int64_t>(0))
-								/ static_cast<int64_t>(frame_times_.size());
-			displayed_fps_ = avg_frame_us > 0 ? static_cast<int>(1000000.0 / avg_frame_us) : 0;
+								 / static_cast<int64_t>(frame_times_.size());
+			displayed_fps_     = avg_frame_us > 0 ? static_cast<int>(1000000.0 / avg_frame_us) : 0;
 		}
 	}
 
@@ -652,8 +652,8 @@ void Renderer::drawFeatureHelpText(draw2d::Context& dc) const
 	dc.colour         = colourconfig::colour(ccfg::MapEditor::EditorMessage).ampf(1.0f, 1.0f, 1.0f, anim_help_fade_);
 	dc.outline_colour = colourconfig::colour(ccfg::MapEditor::EditorMessageOutline)
 							.ampf(1.0f, 1.0f, 1.0f, anim_help_fade_);
-	auto x           = static_cast<float>(view_->size().x) - 4.0f;
-	auto underline_y = 6.0f + dc.textLineHeight();
+	auto x            = static_cast<float>(view_->size().x) - 4.0f;
+	auto underline_y  = 6.0f + dc.textLineHeight();
 	dc.drawText(help_lines[0], { x, 4.0f });
 
 	// Help Text
@@ -846,14 +846,14 @@ void Renderer::drawLineSplitPoints(draw2d::Context& dc) const
 {
 	LineSplit& line_split = context_->lineSplit();
 
-	auto &intermediate_points = line_split.intermediate_points();
+	auto& intermediate_points = line_split.intermediatePoints();
 
-	for (auto &points: intermediate_points)
+	for (auto& points : intermediate_points)
 	{
 		dc.setColourFromConfig(ccfg::MapEditor::LineSplit);
 
 		// Draw points
-		auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
+		auto ps_type          = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;
 		dc.pointsprite_radius = map2d_vertex_size / view_->scale(true).x;
 		dc.drawPointSprites(points);
@@ -1166,7 +1166,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 	// Draw line drawing lines if needed
 	if (mouse_state == Input::MouseState::LineDraw)
 		drawLineDrawLines(dc, context_->input().shiftDown());
-	
+
 	// Draw line splitting points if needed
 	if (mouse_state == Input::MouseState::LineSplit)
 		drawLineSplitPoints(dc);
@@ -1362,8 +1362,8 @@ void Renderer::draw(bool focused) const
 	if (map_renderinfo)
 	{
 		// Render performance info
-		auto avg_frame = std::accumulate(render_times.begin(), render_times.end(), static_cast<int64_t>(0))
-						 / render_times.size();
+		auto avg_frame    = std::accumulate(render_times.begin(), render_times.end(), static_cast<int64_t>(0))
+							/ render_times.size();
 		auto frame_ms     = static_cast<double>(avg_frame) / 1000.0;
 		auto fps          = static_cast<int>(1000.0 / frame_ms);
 		dc.text_alignment = draw2d::Align::Left;

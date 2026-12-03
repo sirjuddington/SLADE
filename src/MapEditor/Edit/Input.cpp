@@ -759,7 +759,7 @@ void Input::handleKeyBind2d(string_view name)
 			mapeditor::window()->showShapeDrawPanel(false);
 		}
 	}
-	
+
 	// --- Line Splitting ---
 	else if (mouse_state_ == MouseState::LineSplit)
 	{
@@ -780,13 +780,13 @@ void Input::handleKeyBind2d(string_view name)
 		// Increase line split count
 		else if (name == "me2d_split_reg_inc")
 		{
-			context_->lineSplit().change_splits(1);
+			context_->lineSplit().changeSplits(1);
 		}
 
 		// Decrease line split count
 		else if (name == "me2d_split_reg_dec")
 		{
-			context_->lineSplit().change_splits(-1);
+			context_->lineSplit().changeSplits(-1);
 		}
 	}
 
