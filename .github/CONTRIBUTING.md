@@ -19,3 +19,7 @@ If you have a feature request, first make sure that it hasn't already been [requ
 **Code contributions generated via AI will not be accepted.**
 
 I am fine with usage of AI to help understand the codebase (it has grown quite a lot over time and some of its organization could be better for sure) or to help with some kinds of tedious/manual work, in these cases please disclose what AI was used for in the pull request for review.
+
+#### Code Style Guidelines
+
+When submitting code contributions to SLADE, please follow the guidelines in [CodeStyleGuidelines.md](/CodeStyleGuidelines.md).

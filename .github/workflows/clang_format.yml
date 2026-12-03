@@ -1,0 +1,53 @@
+name: Code Formatting Check
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  clang-format:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install clang-format 20
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-20
+
+      - name: Check changed C++ lines
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            base=$(git merge-base "$BASE_SHA" HEAD)
+          elif [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            if ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+              git fetch origin "$BEFORE"
+            fi
+            base=$BEFORE
+          elif [[ "$REF_NAME" != "$DEFAULT_BRANCH" ]] &&
+               git show-ref --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH"; then
+            base=$(git merge-base "refs/remotes/origin/$DEFAULT_BRANCH" HEAD) || {
+              echo "Cannot find a common ancestor with the default branch" >&2
+              exit 1
+            }
+          else
+            base=$(GIT_AUTHOR_NAME=clang-format GIT_AUTHOR_EMAIL=clang-format@localhost \
+              GIT_COMMITTER_NAME=clang-format GIT_COMMITTER_EMAIL=clang-format@localhost \
+              git commit-tree "$(git mktree </dev/null)" -m "Empty formatting baseline")
+          fi
+
+          /usr/lib/llvm-20/bin/git-clang-format --binary clang-format-20 --extensions cpp,h --diff "$base" HEAD -- src
