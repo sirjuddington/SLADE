@@ -23,6 +23,7 @@ public:
 	// Toolbars
 	void showToolbarGroup(string_view name, bool show = true) const;
 	void enableToolBarGroup(const string& name, bool enable = true) const;
+	void enableTool(const string& id, bool enable = true) const;
 
 protected:
 	vector<wxMenu*> custom_menus_;

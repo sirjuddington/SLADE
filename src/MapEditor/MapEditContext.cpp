@@ -39,6 +39,7 @@
 #include "Edit/Edit3D.h"
 #include "Edit/Input.h"
 #include "Edit/LineDraw.h"
+#include "Edit/LineSplit.h"
 #include "Edit/MoveObjects.h"
 #include "Edit/ObjectEdit.h"
 #include "Game/ActionSpecial.h"
@@ -156,6 +157,7 @@ void populateContextMenu2D(wxMenu& menu, Mode edit_mode, const ItemSelection& se
 			SAction::fromId("mapw_line_changespecial")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_tagedit")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_flip")->addToMenu(&menu, true);
+			SAction::fromId("mapw_split_lines")->addToMenu(&menu, true);
 			SAction::fromId("mapw_line_correctsectors")->addToMenu(&menu, true);
 		}
 	}
@@ -344,6 +346,7 @@ MapEditContext::MapEditContext() :
 	edit_3d_      = std::make_unique<Edit3D>(*this);
 	input_        = std::make_unique<Input>(*this);
 	line_draw_    = std::make_unique<LineDraw>(*this);
+	line_split_   = std::make_unique<LineSplit>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
 	object_edit_  = std::make_unique<ObjectEdit>(*this);
 
@@ -1031,6 +1034,7 @@ void MapEditContext::selectionUpdated()
 	renderer_->renderer3D().updateSelection(*selection_);
 	renderer_->animateSelectionChange(*selection_);
 
+	updateToolbar();
 	updateStatusText();
 }
 
@@ -1651,6 +1655,7 @@ void MapEditContext::updateStatusText() const
 void MapEditContext::updateToolbar() const
 {
 	// Show/hide relevant toolbar groups
+	window()->showToolbarGroup("lines_mode", edit_mode_ == Mode::Lines);
 	window()->showToolbarGroup("sectors_mode", edit_mode_ == Mode::Sectors);
 	window()->showToolbarGroup("display_2d", edit_mode_ != Mode::Visual);
 	window()->showToolbarGroup("edit_2d", edit_mode_ != Mode::Visual);
@@ -1660,7 +1665,10 @@ void MapEditContext::updateToolbar() const
 	if (edit_mode_ == Mode::Vertices)
 		SAction::fromId("mapw_mode_vertices")->setChecked();
 	else if (edit_mode_ == Mode::Lines)
+	{
 		SAction::fromId("mapw_mode_lines")->setChecked();
+		window()->enableTool("mapw_split_lines", !selection_->selectedLines(false).empty());
+	}
 	else if (edit_mode_ == Mode::Sectors)
 	{
 		SAction::fromId("mapw_mode_sectors")->setChecked();
@@ -2262,6 +2270,13 @@ bool MapEditContext::handleAction(string_view id)
 	else if (id == "mapw_draw_lines" && mouse_state == Input::MouseState::Normal)
 	{
 		line_draw_->begin();
+		return true;
+	}
+
+	// Begin line splitting
+	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
+	{
+		line_split_->begin();
 		return true;
 	}
 
