@@ -182,7 +182,8 @@ wxGLContext* gl::getContext(wxGLCanvas* canvas)
 			{
 				log::error("Failed to create a valid OpenGL context");
 				delete context;
-				context = nullptr;
+				context        = nullptr;
+				context_failed = true;
 				return nullptr;
 			}
 
@@ -350,12 +351,17 @@ wxGLAttributes gl::getWxGLAttribs()
 
 	// Then 16bit depth buffer if not supported
 	buildGlAttr(attr, 16);
+	if (wxGLCanvas::IsDisplaySupported(attr))
+		return attr;
 
 	// Last resort - try wx default attributes
 	attr.Reset();
 	attr.Defaults();
 	if (!wxGLCanvas::IsDisplaySupported(attr))
+	{
 		log::error("Failed to get valid wxGLAttributes for OpenGL canvas");
+		context_failed = true;
+	}
 
 	return attr;
 }
