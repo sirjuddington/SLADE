@@ -145,3 +145,12 @@ void STopWindow::enableToolBarGroup(const string& name, bool enable) const
 {
 	toolbar_->enableGroup(name, enable);
 }
+
+// -----------------------------------------------------------------------------
+// Enables/disables the toolbar item matching [id]
+// -----------------------------------------------------------------------------
+void STopWindow::enableTool(const string& id, bool enable) const
+{
+	toolbar_->enableItem(id, enable);
+}
+

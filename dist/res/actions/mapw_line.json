@@ -22,5 +22,11 @@
     "text":      "Flip Line",
     "help_text": "Flip the currently selected of hilighted line(s)",
     "shortcut":  "kb:me2d_line_flip"
+  },
+  "mapw_split_lines":           {
+    "text":      "Split Line(s)",
+    "help_text": "Split line(s) at regular intervals",
+    "icon":      "linesplit",
+    "shortcut":  "kb:me2d_split_lines"
   }
 }
