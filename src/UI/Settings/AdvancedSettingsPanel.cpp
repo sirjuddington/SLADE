@@ -138,7 +138,7 @@ void AdvancedSettingsPanel::applySettings()
 
 		// Check if cvar value was even modified
 		auto name_wx = wxString::FromUTF8(name);
-		if (!pg_cvars_->GetProperty(name_wx)->HasFlag(wxPG_PROP_MODIFIED))
+		if (!pg_cvars_->GetProperty(name_wx)->HasFlag(wxPGFlags::Modified))
 		{
 			// If unmodified, it might still have been changed in another panel, so refresh it
 			if (cvar->type == CVar::Type::Boolean)

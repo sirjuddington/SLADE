@@ -121,7 +121,7 @@ AudioEntryPanel::AudioEntryPanel(wxWindow* parent) :
 	// Add info
 	txt_info_ = new wxTextCtrl(
 		this, -1, wxEmptyString, wxDefaultPosition, lh.size(-1, 240), wxTE_MULTILINE | wxTE_READONLY | wxTE_BESTWRAP);
-	sizer_gb->Add(txt_info_, wxGBPosition(4, 0), wxGBSpan(1, 9), wxEXPAND | wxHORIZONTAL);
+	sizer_gb->Add(txt_info_, wxGBPosition(4, 0), wxGBSpan(1, 9), wxEXPAND);
 
 	// Add track number
 	txt_track_ = new wxStaticText(this, -1, wxS("1/1"));

@@ -208,7 +208,7 @@ T* MapObjectPropsPanel::addProperty(
 
 	// Set read-only if specified
 	if (readonly)
-		prop->ChangeFlag(wxPG_PROP_READONLY, true);
+		prop->ChangeFlag(wxPGFlags::ReadOnly, true);
 
 	return prop;
 }
@@ -1149,7 +1149,7 @@ void MapObjectPropsPanel::applyChanges()
 	for (auto property : properties_)
 	{
 		auto wxprop = dynamic_cast<wxPGProperty*>(property);
-		if (!wxprop->HasFlag(wxPG_PROP_MODIFIED))
+		if (!wxprop->HasFlag(wxPGFlags::Modified))
 			continue;
 
 		property->applyValue();
@@ -1170,7 +1170,7 @@ bool MapObjectPropsPanel::hasUnappliedChanges() const
 	for (auto property : properties_)
 	{
 		auto wxprop = dynamic_cast<wxPGProperty*>(property);
-		if (wxprop->HasFlag(wxPG_PROP_MODIFIED))
+		if (wxprop->HasFlag(wxPGFlags::Modified))
 			return true;
 	}
 
