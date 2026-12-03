@@ -38,7 +38,6 @@
 #include "Archive/ArchiveManager.h"
 #include "Game/Configuration.h"
 #include "Game/Game.h"
-#include "General/Misc.h"
 #include "General/SAction.h"
 #include "MainEditor/MainEditor.h"
 #include "MapEditor/Edit/Input.h"
@@ -63,7 +62,6 @@
 #include "UI/Dialogs/RunDialog.h"
 #include "UI/Dialogs/SettingsDialog.h"
 #include "UI/SAuiManager.h"
-#include "UI/SAuiTabArt.h"
 #include "UI/SAuiToolBar.h"
 #include "UI/State.h"
 #include "UI/UI.h"
@@ -650,10 +648,9 @@ void MapEditorWindow::loadMapScripts(const MapDesc& map)
 	if (game::configuration().scriptLanguage().empty())
 	{
 		// Hide script editor
-		auto  m_mgr = wxAuiManager::GetManager(this);
-		auto& p_inf = m_mgr->GetPane(wxS("script_editor"));
+		auto& p_inf = aui_mgr_->GetPane(wxS("script_editor"));
 		p_inf.Show(false);
-		m_mgr->Update();
+		aui_mgr_->Update();
 		return;
 	}
 
@@ -1073,8 +1070,7 @@ void MapEditorWindow::setUndoManager(UndoManager* manager) const
 void MapEditorWindow::showObjectEditPanel(bool show, ObjectEditGroup* group)
 {
 	// Get panel
-	auto  m_mgr = wxAuiManager::GetManager(this);
-	auto& p_inf = m_mgr->GetPane(wxS("object_edit"));
+	auto& p_inf = aui_mgr_->GetPane(wxS("_object_edit"));
 
 	// Save current y offset
 	double top = editContext().renderer().view().canvasY(0);
@@ -1086,7 +1082,7 @@ void MapEditorWindow::showObjectEditPanel(bool show, ObjectEditGroup* group)
 
 	// Update layout
 	map_canvas_->Enable(false);
-	m_mgr->Update();
+	aui_mgr_->Update();
 
 	// Restore y offset
 	editContext().renderer().setTopY(top);
@@ -1100,8 +1096,7 @@ void MapEditorWindow::showObjectEditPanel(bool show, ObjectEditGroup* group)
 void MapEditorWindow::showShapeDrawPanel(bool show)
 {
 	// Get panel
-	auto  m_mgr = wxAuiManager::GetManager(this);
-	auto& p_inf = m_mgr->GetPane(wxS("shape_draw"));
+	auto& p_inf = aui_mgr_->GetPane(wxS("_shape_draw"));
 
 	// Save current y offset
 	double top = editContext().renderer().view().canvasY(0);
@@ -1111,7 +1106,7 @@ void MapEditorWindow::showShapeDrawPanel(bool show)
 
 	// Update layout
 	map_canvas_->Enable(false);
-	m_mgr->Update();
+	aui_mgr_->Update();
 
 	// Restore y offset
 	editContext().renderer().setTopY(top);
