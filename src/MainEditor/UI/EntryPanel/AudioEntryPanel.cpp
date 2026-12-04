@@ -310,6 +310,11 @@ bool AudioEntryPanel::open(ArchiveEntry* entry)
 	if (!path.hasExtension())
 		path.setExtension(entry->type()->extension());
 
+	// Recreate the music stream before clearing data as it may still reference
+	// the memory in data_.
+	music_ = std::make_unique<audio::Music>();
+	music_->setVolume(slider_volume_->GetValue());
+
 	// Convert if necessary, then write to file
 	data_.clear();
 	if (entry->type()->formatId() == "snd_doom" || // Doom Sound -> WAV
