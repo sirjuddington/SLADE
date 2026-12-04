@@ -222,7 +222,7 @@ void parseBlocks(ArchiveEntry* entry, vector<ParsedStatement>& parsed, vector<Ar
 		// Preprocessor
 		if (strutil::startsWith(tz.current().text, '#'))
 		{
-			if (tz.checkNC("#include"))
+			if (tz.checkCI("#include"))
 			{
 				auto inc_entry = entry->relativeEntry(tz.next().text);
 
@@ -254,7 +254,7 @@ void parseBlocks(ArchiveEntry* entry, vector<ParsedStatement>& parsed, vector<Ar
 		}
 
 		// Version
-		else if (tz.checkNC("version"))
+		else if (tz.checkCI("version"))
 		{
 			tz.advToNextLine();
 			continue;

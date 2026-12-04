@@ -1027,7 +1027,7 @@ ArchiveEntry* ArchiveManager::getResourceEntry(string_view name, const Archive* 
 // -----------------------------------------------------------------------------
 // Searches for an entry matching [options] in the resource archives
 // -----------------------------------------------------------------------------
-ArchiveEntry* ArchiveManager::findResourceEntry(ArchiveSearchOptions& options, const Archive* ignore) const
+ArchiveEntry* ArchiveManager::findResourceEntry(const ArchiveSearchOptions& options, const Archive* ignore) const
 {
 	// Go through all open archives
 	for (auto& open_archive : open_archives_)

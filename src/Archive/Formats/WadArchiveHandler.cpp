@@ -1164,7 +1164,7 @@ void WadArchiveHandler::detectIncludes(const Archive& archive)
 
 				while (!tz.atEnd())
 				{
-					if (tz.checkNC(tokens[i]))
+					if (tz.checkCI(tokens[i]))
 					{
 						if (i >= 3) // skip '=' or '('
 							tz.adv();

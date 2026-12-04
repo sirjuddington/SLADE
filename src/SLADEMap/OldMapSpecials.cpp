@@ -370,14 +370,14 @@ void OldMapSpecials::processACSScripts(const ArchiveEntry* entry)
 
 	while (!tz.atEnd())
 	{
-		if (tz.checkNC("script"))
+		if (tz.checkCI("script"))
 		{
 			log::info(3, "script found");
 
 			tz.adv(2); // Skip script #
 
 			// Check for open script
-			if (tz.checkNC("OPEN"))
+			if (tz.checkCI("OPEN"))
 			{
 				log::info(3, "script is OPEN");
 
@@ -389,7 +389,7 @@ void OldMapSpecials::processACSScripts(const ArchiveEntry* entry)
 				while (!tz.checkOrEnd("}"))
 				{
 					// --- Sector_SetColor ---
-					if (tz.checkNC("Sector_SetColor"))
+					if (tz.checkCI("Sector_SetColor"))
 					{
 						// Get parameters
 						auto parameters = tz.getTokensUntil(")");
@@ -431,7 +431,7 @@ void OldMapSpecials::processACSScripts(const ArchiveEntry* entry)
 						}
 					}
 					// --- Sector_SetFade ---
-					else if (tz.checkNC("Sector_SetFade"))
+					else if (tz.checkCI("Sector_SetFade"))
 					{
 						// Get parameters
 						auto parameters = tz.getTokensUntil(")");

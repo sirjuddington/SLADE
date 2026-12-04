@@ -93,7 +93,7 @@ void parseStates(Tokenizer& tz, PropertyList& props)
 		else if (!states.empty())
 		{
 			// Ignore deleted state(s)
-			if (tz.checkNC("stop"))
+			if (tz.checkCI("stop"))
 			{
 				states.clear();
 				tz.adv();
@@ -254,11 +254,11 @@ void parseDecorateActor(Tokenizer& tz, std::map<int, ThingType>& types, vector<T
 		parent = tz.next().text;
 
 	// Check for replaces
-	if (tz.checkNextNC("replaces"))
+	if (tz.checkNextCI("replaces"))
 		tz.adv(2); // Skip 'replaces' and actor
 
 	// Skip "native" keyword if present
-	if (tz.checkNextNC("native"))
+	if (tz.checkNextCI("native"))
 		tz.adv();
 
 	// Check for no editor number (ie can't be placed in the map)
@@ -275,7 +275,7 @@ void parseDecorateActor(Tokenizer& tz, std::map<int, ThingType>& types, vector<T
 	vector<std::pair<string, string>> editor_properties;
 
 	// Skip "native" keyword if present
-	tz.advIfNextNC("native");
+	tz.advIfNextCI("native");
 
 	// Check for actor definition open
 	if (tz.advIfNext("{", 2))
@@ -299,7 +299,7 @@ void parseDecorateActor(Tokenizer& tz, std::map<int, ThingType>& types, vector<T
 			}
 
 			// Game filter
-			else if (tz.checkNC("game"))
+			else if (tz.checkCI("game"))
 			{
 				filters_present = true;
 				if (gameDef(configuration().currentGame()).supportsFilter(tz.next().text))
@@ -307,46 +307,46 @@ void parseDecorateActor(Tokenizer& tz, std::map<int, ThingType>& types, vector<T
 			}
 
 			// Tag
-			else if (tz.checkNC("tag"))
+			else if (tz.checkCI("tag"))
 				name = tz.next().text;
 
 			// Radius
-			else if (tz.checkNC("radius"))
+			else if (tz.checkCI("radius"))
 				found_props["radius"] = tz.next().asInt();
 
 			// Height
-			else if (tz.checkNC("height"))
+			else if (tz.checkCI("height"))
 				found_props["height"] = tz.next().asInt();
 
 			// Scale
-			else if (tz.checkNC("scale"))
+			else if (tz.checkCI("scale"))
 			{
 				auto val              = tz.next().asFloat();
 				found_props["scalex"] = val;
 				found_props["scaley"] = val;
 			}
-			else if (tz.checkNC("xscale"))
+			else if (tz.checkCI("xscale"))
 				found_props["scalex"] = tz.next().asFloat();
-			else if (tz.checkNC("yscale"))
+			else if (tz.checkCI("yscale"))
 				found_props["scaley"] = tz.next().asFloat();
 
 			// Monster
-			else if (tz.checkNC("monster"))
+			else if (tz.checkCI("monster"))
 			{
 				found_props["solid"]      = true;  // Solid
 				found_props["decoration"] = false; // Not a decoration
 			}
 
 			// Hanging
-			else if (tz.checkNC("+spawnceiling"))
+			else if (tz.checkCI("+spawnceiling"))
 				found_props["hanging"] = true;
 
 			// Fullbright
-			else if (tz.checkNC("+bright"))
+			else if (tz.checkCI("+bright"))
 				found_props["bright"] = true;
 
 			// Translation
-			else if (tz.checkNC("translation"))
+			else if (tz.checkCI("translation"))
 			{
 				string translation = "\"";
 				translation += tz.next().text;
@@ -360,11 +360,11 @@ void parseDecorateActor(Tokenizer& tz, std::map<int, ThingType>& types, vector<T
 			}
 
 			// Solid
-			else if (tz.checkNC("+solid"))
+			else if (tz.checkCI("+solid"))
 				found_props["solid"] = true;
 
 			// States
-			if (tz.checkNC("states"))
+			if (tz.checkCI("states"))
 			{
 				tz.adv(2); // Skip past {
 				parseStates(tz, found_props);
@@ -486,7 +486,7 @@ void parseDecorateOld(Tokenizer& tz, std::map<int, ThingType>& types)
 	if (tz.checkNext("{"))
 		name = tz.current().text;
 	// DamageTypes aren't old DECORATE format, but we handle them here to skip over them
-	else if (tz.checkNC("pickup") || tz.checkNC("breakable") || tz.checkNC("projectile") || tz.checkNC("damagetype"))
+	else if (tz.checkCI("pickup") || tz.checkCI("breakable") || tz.checkCI("projectile") || tz.checkCI("damagetype"))
 	{
 		group = tz.current().text;
 		name  = tz.next().text;
@@ -497,19 +497,19 @@ void parseDecorateOld(Tokenizer& tz, std::map<int, ThingType>& types)
 		tz.adv();
 
 		// if (S_CMPNOCASE(token, "DoomEdNum"))
-		if (tz.checkNC("doomednum"))
+		if (tz.checkCI("doomednum"))
 		{
 			// tz.getInteger(&type);
 			type = tz.next().asInt();
 		}
 		// else if (S_CMPNOCASE(token, "Sprite"))
-		else if (tz.checkNC("sprite"))
+		else if (tz.checkCI("sprite"))
 		{
 			sprite      = tz.next().text;
 			spritefound = true;
 		}
 		// else if (S_CMPNOCASE(token, "Frames"))
-		else if (tz.checkNC("frames"))
+		else if (tz.checkCI("frames"))
 		{
 			auto     frames = tz.next().text;
 			unsigned pos    = 0;
@@ -530,17 +530,17 @@ void parseDecorateOld(Tokenizer& tz, std::map<int, ThingType>& types)
 				framefound = true;
 			}
 		}
-		else if (tz.checkNC("radius"))
+		else if (tz.checkCI("radius"))
 			found_props["radius"] = tz.next().asInt();
-		else if (tz.checkNC("height"))
+		else if (tz.checkCI("height"))
 			found_props["height"] = tz.next().asInt();
-		else if (tz.checkNC("solid"))
+		else if (tz.checkCI("solid"))
 			found_props["solid"] = true;
-		else if (tz.checkNC("spawnceiling"))
+		else if (tz.checkCI("spawnceiling"))
 			found_props["hanging"] = true;
-		else if (tz.checkNC("scale"))
+		else if (tz.checkCI("scale"))
 			found_props["scale"] = tz.next().asFloat();
-		else if (tz.checkNC("translation1"))
+		else if (tz.checkCI("translation1"))
 			found_props["translation"] = fmt::format("doom{}", tz.next().asInt());
 	} while (!tz.check("}") && !tz.atEnd());
 
@@ -578,7 +578,7 @@ void parseDecorateEntry(ArchiveEntry* entry, std::map<int, ThingType>& types, ve
 	while (!tz.atEnd())
 	{
 		// Check for #include
-		if (tz.checkNC("#include"))
+		if (tz.checkCI("#include"))
 		{
 			auto inc_entry = entry->relativeEntry(tz.next().text);
 
@@ -599,7 +599,7 @@ void parseDecorateEntry(ArchiveEntry* entry, std::map<int, ThingType>& types, ve
 		}
 
 		// Check for actor definition
-		else if (tz.checkNC("actor"))
+		else if (tz.checkCI("actor"))
 			parseDecorateActor(tz, types, parsed);
 		else
 			parseDecorateOld(tz, types); // Old DECORATE definitions might be found

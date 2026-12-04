@@ -773,14 +773,14 @@ bool TextureXList::readTEXTURESData(const ArchiveEntry* textures, bool add)
 	while (!tz.atEnd())
 	{
 		// #include
-		if (tz.checkNC("#include"))
+		if (tz.checkCI("#include"))
 		{
 			tz.adv();
 			includes_.push_back(tz.current().text);
 		}
 
 		// Texture definition
-		else if (tz.checkNC("Texture"))
+		else if (tz.checkCI("Texture"))
 		{
 			auto tex = std::make_unique<CTexture>();
 			if (tex->parse(tz, "Texture"))
@@ -788,7 +788,7 @@ bool TextureXList::readTEXTURESData(const ArchiveEntry* textures, bool add)
 		}
 
 		// Sprite definition
-		else if (tz.checkNC("Sprite"))
+		else if (tz.checkCI("Sprite"))
 		{
 			auto tex = std::make_unique<CTexture>();
 			if (tex->parse(tz, "Sprite"))
@@ -796,7 +796,7 @@ bool TextureXList::readTEXTURESData(const ArchiveEntry* textures, bool add)
 		}
 
 		// Graphic definition
-		else if (tz.checkNC("Graphic"))
+		else if (tz.checkCI("Graphic"))
 		{
 			auto tex = std::make_unique<CTexture>();
 			if (tex->parse(tz, "Graphic"))
@@ -804,7 +804,7 @@ bool TextureXList::readTEXTURESData(const ArchiveEntry* textures, bool add)
 		}
 
 		// WallTexture definition
-		else if (tz.checkNC("WallTexture"))
+		else if (tz.checkCI("WallTexture"))
 		{
 			auto tex = std::make_unique<CTexture>();
 			if (tex->parse(tz, "WallTexture"))
@@ -812,7 +812,7 @@ bool TextureXList::readTEXTURESData(const ArchiveEntry* textures, bool add)
 		}
 
 		// Flat definition
-		else if (tz.checkNC("Flat"))
+		else if (tz.checkCI("Flat"))
 		{
 			auto tex = std::make_unique<CTexture>();
 			if (tex->parse(tz, "Flat"))
@@ -820,7 +820,7 @@ bool TextureXList::readTEXTURESData(const ArchiveEntry* textures, bool add)
 		}
 
 		// Old HIRESTEX "Define"
-		else if (tz.checkNC("Define"))
+		else if (tz.checkCI("Define"))
 		{
 			auto tex = std::make_unique<CTexture>();
 			if (tex->parseDefine(tz))

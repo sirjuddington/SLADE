@@ -392,11 +392,11 @@ bool MapPreviewData::openMap(MapDesc map)
 		while (!tz.atEnd())
 		{
 			// Namespace
-			if (tz.checkNC("namespace"))
+			if (tz.checkCI("namespace"))
 				tz.advUntil(";");
 
 			// Sidedef
-			else if (tz.checkNC("sidedef"))
+			else if (tz.checkCI("sidedef"))
 			{
 				// Just increase count
 				n_sides++;
@@ -404,7 +404,7 @@ bool MapPreviewData::openMap(MapDesc map)
 			}
 
 			// Sector
-			else if (tz.checkNC("sector"))
+			else if (tz.checkCI("sector"))
 			{
 				// Just increase count
 				n_sectors++;
@@ -412,7 +412,7 @@ bool MapPreviewData::openMap(MapDesc map)
 			}
 
 			// Vertex
-			else if (tz.checkNC("vertex"))
+			else if (tz.checkCI("vertex"))
 			{
 				// Get X and Y properties
 				bool   gotx = false;
@@ -424,7 +424,7 @@ bool MapPreviewData::openMap(MapDesc map)
 
 				while (!tz.check("}"))
 				{
-					if (tz.checkNC("x") || tz.checkNC("y"))
+					if (tz.checkCI("x") || tz.checkCI("y"))
 					{
 						if (!tz.checkNext("="))
 						{
@@ -432,7 +432,7 @@ bool MapPreviewData::openMap(MapDesc map)
 							return false;
 						}
 
-						if (tz.checkNC("x"))
+						if (tz.checkCI("x"))
 						{
 							tz.adv(2);
 							x    = tz.current().asFloat();
@@ -462,7 +462,7 @@ bool MapPreviewData::openMap(MapDesc map)
 			}
 
 			// Thing
-			else if (tz.checkNC("thing"))
+			else if (tz.checkCI("thing"))
 			{
 				// Get X and Y properties
 				bool   gotx = false;
@@ -474,7 +474,7 @@ bool MapPreviewData::openMap(MapDesc map)
 
 				while (!tz.check("}"))
 				{
-					if (tz.checkNC("x") || tz.checkNC("y"))
+					if (tz.checkCI("x") || tz.checkCI("y"))
 					{
 						if (!tz.checkNext("="))
 						{
@@ -482,7 +482,7 @@ bool MapPreviewData::openMap(MapDesc map)
 							return false;
 						}
 
-						if (tz.checkNC("x"))
+						if (tz.checkCI("x"))
 						{
 							tz.adv(2);
 							x    = tz.current().asFloat();
@@ -512,7 +512,7 @@ bool MapPreviewData::openMap(MapDesc map)
 			}
 
 			// Linedef
-			else if (tz.checkNC("linedef"))
+			else if (tz.checkCI("linedef"))
 			{
 				bool     special  = false;
 				bool     twosided = false;
@@ -523,7 +523,7 @@ bool MapPreviewData::openMap(MapDesc map)
 
 				while (!tz.check("}"))
 				{
-					if (tz.checkNC("v1") || tz.checkNC("v2"))
+					if (tz.checkCI("v1") || tz.checkCI("v2"))
 					{
 						if (!tz.checkNext("="))
 						{
@@ -531,7 +531,7 @@ bool MapPreviewData::openMap(MapDesc map)
 							return false;
 						}
 
-						if (tz.checkNC("v1"))
+						if (tz.checkCI("v1"))
 						{
 							tz.adv(2);
 							v1    = tz.current().asInt();
@@ -544,9 +544,9 @@ bool MapPreviewData::openMap(MapDesc map)
 							gotv2 = true;
 						}
 					}
-					else if (tz.checkNC("special"))
+					else if (tz.checkCI("special"))
 						special = true;
-					else if (tz.checkNC("sideback"))
+					else if (tz.checkCI("sideback"))
 						twosided = true;
 
 					tz.advUntil(";");
