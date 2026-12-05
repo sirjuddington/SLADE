@@ -56,7 +56,8 @@ public:
 	// Resource entry get/search
 	ArchiveEntry*         getResourceEntry(string_view name, const Archive* ignore = nullptr) const;
 	ArchiveEntry*         findResourceEntry(const ArchiveSearchOptions& options, const Archive* ignore = nullptr) const;
-	vector<ArchiveEntry*> findAllResourceEntries(ArchiveSearchOptions& options, const Archive* ignore = nullptr) const;
+	vector<ArchiveEntry*> findAllResourceEntries(const ArchiveSearchOptions& options, const Archive* ignore = nullptr)
+		const;
 
 	// Bookmarks
 	void          addBookmark(const shared_ptr<ArchiveEntry>& entry);

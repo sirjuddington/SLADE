@@ -1055,7 +1055,8 @@ ArchiveEntry* ArchiveManager::findResourceEntry(const ArchiveSearchOptions& opti
 // -----------------------------------------------------------------------------
 // Searches for entries matching [options] in the resource archives
 // -----------------------------------------------------------------------------
-vector<ArchiveEntry*> ArchiveManager::findAllResourceEntries(ArchiveSearchOptions& options, const Archive* ignore) const
+vector<ArchiveEntry*> ArchiveManager::findAllResourceEntries(const ArchiveSearchOptions& options, const Archive* ignore)
+	const
 {
 	vector<ArchiveEntry*> ret;
 

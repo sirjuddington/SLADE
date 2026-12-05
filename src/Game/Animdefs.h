@@ -2,6 +2,7 @@
 
 namespace slade
 {
+class TextureXList;
 class ParseIssueLog;
 struct ParseIssue;
 class Tokenizer;
@@ -115,12 +116,17 @@ private:
 	vector<string>                        no_trim_;
 	ParseIssueLog*                        issue_log_ = nullptr;
 
-	void logWarning(string_view message) const;
+	// TEXTUREx
+	std::map<ArchiveEntry*, unique_ptr<TextureXList>> texturex_;
+	bool                                              texturex_loaded_ = false;
+	void                                              loadTextureXLists();
 
-	bool parseAnimation(Tokenizer& tz, Archive* archive = nullptr);
+	// ANIMDEFS Parsing
+	void logWarning(string_view message) const;
+	bool parseAnimation(Tokenizer& tz, const Archive* archive = nullptr);
 	bool parseSwitch(Tokenizer& tz);
 	bool parseWarp(Tokenizer& tz);
-	bool parseAnimatedDoor(Tokenizer& tz, Archive* archive = nullptr);
+	bool parseAnimatedDoor(Tokenizer& tz, const Archive* archive = nullptr);
 	bool parseCameraOrCanvasTexture(Tokenizer& tz);
 	bool parseFireTexture(Tokenizer& tz);
 };

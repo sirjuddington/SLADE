@@ -91,7 +91,12 @@ namespace
 // Finds an entry with the given [name] in the given [archive] or any open
 // resource archive
 // -----------------------------------------------------------------------------
-FrameSource findFrameSource(const string& name, const Archive* archive, bool texture = true, bool both = true)
+FrameSource findFrameSource(
+	const string&                                      name,
+	const Archive*                                     archive,
+	std::map<ArchiveEntry*, unique_ptr<TextureXList>>& texturex,
+	bool                                               texture = true,
+	bool                                               both    = true)
 {
 	FrameSource source;
 
@@ -109,10 +114,15 @@ FrameSource findFrameSource(const string& name, const Archive* archive, bool tex
 	if (source.entry)
 		return source;
 
-	// TODO: TEXTUREx
+	// Try TEXTUREx
+	ArchiveEntry* tx_list_entry = nullptr;
+	if (auto tex = app::resources().getTexture(name, {}, archive, nullptr, &tx_list_entry))
+		if (auto tx_list = texturex[tx_list_entry].get())
+			return { .tx_list = tx_list, .tx_index = tx_list->textureIndex(tex->name()) };
 
+	// Try the opposite type if [both] is true
 	if (both)
-		return findFrameSource(name, archive, !texture, false);
+		return findFrameSource(name, archive, texturex, !texture, false);
 
 	return source;
 }
@@ -278,19 +288,7 @@ bool Animdefs::readAnimdefs(const ArchiveEntry* entry, ParseIssueLog* issues)
 		issue_log_ = issues;
 	}
 
-	// Read all TEXTUREx lists in all open resources
-	vector<unique_ptr<TextureXList>> txlists;
-	for (const auto& archive : app::archiveManager().allArchives(true))
-	{
-		PatchTable           ptable;
-		ArchiveSearchOptions opt{ .match_type = EntryType::fromId("texturex") };
-		for (const auto te : archive->findAll(opt))
-		{
-			auto txlist = std::make_unique<TextureXList>();
-			if (txlist->readTEXTUREXData(te, ptable))
-				txlists.push_back(std::move(txlist));
-		}
-	}
+	loadTextureXLists();
 
 	while (!tz.atEnd())
 	{
@@ -337,6 +335,8 @@ bool Animdefs::readAnimated(const ArchiveEntry* entry)
 	auto   eodata = cursor + entry->size();
 	string conversion;
 
+	loadTextureXLists();
+
 	while (cursor < eodata && *cursor != animtype::STOP)
 	{
 		// Read ANIMATED entry
@@ -355,8 +355,10 @@ bool Animdefs::readAnimated(const ArchiveEntry* entry)
 
 		// Add frames to animation
 		auto speed       = static_cast<double>(anim_entry->speed);
-		auto first_frame = findFrameSource(anim_entry->first, entry->parent(), animation.type == AnimType::Texture);
-		auto last_frame  = findFrameSource(anim_entry->last, entry->parent(), animation.type == AnimType::Texture);
+		auto first_frame = findFrameSource(
+			anim_entry->first, entry->parent(), texturex_, animation.type == AnimType::Texture);
+		auto last_frame = findFrameSource(
+			anim_entry->last, entry->parent(), texturex_, animation.type == AnimType::Texture);
 		if (!first_frame.valid() || !last_frame.valid())
 		{
 			if (!first_frame.valid())
@@ -447,7 +449,46 @@ bool Animdefs::textureInUse(string_view name) const
 				return true;
 	}
 
+	// Check animated doors
+	for (const auto& [door_name, door] : animated_doors_)
+	{
+		if (strutil::equalCI(door_name, name))
+			return true;
+		for (const auto& frame : door.frames)
+			if (strutil::equalCI(frame, name))
+				return true;
+	}
+
 	return false;
+}
+
+// -----------------------------------------------------------------------------
+// Loads all TEXTUREx and TEXTURES entries from open resource archives, for use
+// in finding index-based animation frame names
+// -----------------------------------------------------------------------------
+void Animdefs::loadTextureXLists()
+{
+	if (texturex_loaded_)
+		return;
+
+	// TEXTUREx
+	PatchTable ptable;
+	auto       tx = app::archiveManager().findAllResourceEntries({ .match_type = EntryType::fromId("texturex") });
+	for (auto* entry : tx)
+	{
+		texturex_[entry] = std::make_unique<TextureXList>();
+		texturex_[entry]->readTEXTUREXData(entry, ptable);
+	}
+
+	// TEXTURES
+	tx = app::archiveManager().findAllResourceEntries({ .match_type = EntryType::fromId("zdtextures") });
+	for (auto* entry : tx)
+	{
+		texturex_[entry] = std::make_unique<TextureXList>();
+		texturex_[entry]->readTEXTURESData(entry);
+	}
+
+	texturex_loaded_ = true;
 }
 
 // -----------------------------------------------------------------------------
@@ -462,7 +503,7 @@ void Animdefs::logWarning(string_view message) const
 // -----------------------------------------------------------------------------
 // Parses an ANIMDEFS animation (TEXTURE/FLAT) definition from [tz]
 // -----------------------------------------------------------------------------
-bool Animdefs::parseAnimation(Tokenizer& tz, Archive* archive)
+bool Animdefs::parseAnimation(Tokenizer& tz, const Archive* archive)
 {
 	Animation anim;
 
@@ -484,7 +525,7 @@ bool Animdefs::parseAnimation(Tokenizer& tz, Archive* archive)
 
 	// Animation name
 	string name       = tz.current().text;
-	auto   base_frame = findFrameSource(name, archive, anim.type == AnimType::Texture);
+	auto   base_frame = findFrameSource(name, archive, texturex_, anim.type == AnimType::Texture);
 	if (!base_frame.valid())
 		logWarning(
 			fmt::format(
@@ -586,7 +627,7 @@ bool Animdefs::parseAnimation(Tokenizer& tz, Archive* archive)
 				end      = animationFrame(base_frame, idx);
 			}
 			else
-				end = findFrameSource(tz.current().text, archive, anim.type == AnimType::Texture);
+				end = findFrameSource(tz.current().text, archive, texturex_, anim.type == AnimType::Texture);
 			++tz;
 
 			// Tics <duration>
@@ -648,7 +689,7 @@ bool Animdefs::parseSwitch(Tokenizer& tz)
 
 	++tz; // Skip "switch"
 
-	// Check for game (ignored)
+	// Check for game (optional)
 	if (tz.checkCI("doom"))
 	{
 		// Doom game is followed by a version number (1, 2 or 3)
@@ -669,21 +710,30 @@ bool Animdefs::parseSwitch(Tokenizer& tz)
 				fmt::format("SWITCH definition has invalid doom version '{}', must be 1, 2 or 3", tz.current().text));
 			return false;
 		}
+		++tz;
 	}
 	else if (tz.checkCI("heretic"))
-		sw.game = SwitchGame::Heretic;
-	else if (tz.checkCI("hexen"))
-		sw.game = SwitchGame::Hexen;
-	else if (tz.checkCI("strife"))
-		sw.game = SwitchGame::Strife;
-	else if (tz.checkCI("any"))
-		sw.game = SwitchGame::Any;
-	else
 	{
-		logWarning(fmt::format("SWITCH definition has invalid game '{}', defaulting to any", tz.current().text));
-		sw.game = SwitchGame::Any;
+		sw.game = SwitchGame::Heretic;
+		++tz;
 	}
-	++tz;
+	else if (tz.checkCI("hexen"))
+	{
+		sw.game = SwitchGame::Hexen;
+		++tz;
+	}
+	else if (tz.checkCI("strife"))
+	{
+		sw.game = SwitchGame::Strife;
+		++tz;
+	}
+	else if (tz.checkCI("any"))
+	{
+		sw.game = SwitchGame::Any;
+		++tz;
+	}
+	else
+		sw.game = SwitchGame::Any; // No game specified, default to any
 
 	// Base texture
 	string name = tz.current().text;
@@ -762,14 +812,14 @@ bool Animdefs::parseWarp(Tokenizer& tz)
 // -----------------------------------------------------------------------------
 // Parses an ANIMDEFS ANIMATEDDOOR definition from [tz]
 // -----------------------------------------------------------------------------
-bool Animdefs::parseAnimatedDoor(Tokenizer& tz, Archive* archive)
+bool Animdefs::parseAnimatedDoor(Tokenizer& tz, const Archive* archive)
 {
 	AnimatedDoor door;
 	++tz; // Skip "animateddoor"
 
 	// Name
 	string name       = tz.current().text;
-	auto   base_frame = findFrameSource(name, archive, true);
+	auto   base_frame = findFrameSource(name, archive, texturex_, true);
 	if (!base_frame.valid())
 		logWarning(
 			fmt::format(

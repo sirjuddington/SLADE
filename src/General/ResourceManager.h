@@ -48,10 +48,13 @@ class TextureResource : public Resource
 public:
 	struct Texture
 	{
-		CTexture          tex;
-		weak_ptr<Archive> parent;
+		CTexture               tex;
+		weak_ptr<Archive>      parent;
+		weak_ptr<ArchiveEntry> tx_list;
 
-		Texture(const CTexture& tex_copy, const shared_ptr<Archive>& parent) : parent(parent)
+		Texture(const CTexture& tex_copy, const shared_ptr<Archive>& parent, const shared_ptr<ArchiveEntry>& tx_list) :
+			parent(parent),
+			tx_list(tx_list)
 		{
 			tex.copyTexture(tex_copy);
 		}
@@ -60,7 +63,7 @@ public:
 	TextureResource() : Resource("texture") {}
 	~TextureResource() override = default;
 
-	void add(CTexture* tex, const Archive* parent);
+	void add(CTexture* tex, const Archive* parent, const shared_ptr<ArchiveEntry>& tx_list);
 	void remove(const Archive* parent);
 
 	int length() const override { return textures_.size(); }
@@ -105,10 +108,11 @@ public:
 		const Archive* priority = nullptr);
 	ArchiveEntry* getHiresEntry(string_view texture, const Archive* priority = nullptr);
 	CTexture*     getTexture(
-			string_view    texture,
-			string_view    type     = {},
-			const Archive* priority = nullptr,
-			const Archive* ignore   = nullptr);
+		string_view    texture,
+		string_view    type       = {},
+		const Archive* priority   = nullptr,
+		const Archive* ignore     = nullptr,
+		ArchiveEntry** list_entry = nullptr);
 	uint16_t getTextureHash(string_view name) const;
 
 	// Signals
