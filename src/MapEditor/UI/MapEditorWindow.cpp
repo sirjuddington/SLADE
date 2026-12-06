@@ -372,7 +372,7 @@ void MapEditorWindow::setupLayout()
 	p_inf.MinSize(msize.x, msize.y);
 	p_inf.Show(false);
 	p_inf.Caption(wxS("Shape Drawing"));
-	p_inf.Name(wxS("_shape_draw"));
+	p_inf.Name(wxS("shape_draw"));
 	aui_mgr_->AddPane(panel_shapedraw, p_inf);
 
 
@@ -393,7 +393,7 @@ void MapEditorWindow::setupLayout()
 	p_inf.MinSize(msize.x, msize.y);
 	p_inf.Show(false);
 	p_inf.Caption(wxS("Object Edit"));
-	p_inf.Name(wxS("_object_edit"));
+	p_inf.Name(wxS("object_edit"));
 	aui_mgr_->AddPane(panel_obj_edit_, p_inf);
 
 
