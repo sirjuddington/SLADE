@@ -50,8 +50,6 @@ namespace entryoperations
 	bool pasteGfxOffsets(const vector<ArchiveEntry*>& entries);
 
 	// ANIMATED/SWITCHES
-	bool convertAnimated(const ArchiveEntry* entry, MemChunk* animdata, bool animdefs);
-	bool convertSwitches(const ArchiveEntry* entry, MemChunk* animdata, bool animdefs);
 	bool convertSwanTbls(const ArchiveEntry* entry, MemChunk* animdata, bool switches);
 
 	// Audio

@@ -18,6 +18,9 @@ public:
 		string name;
 		double tics_min = 1.;
 		double tics_max = -1.;
+		int    index    = -1;
+
+		string asString() const { return index >= 0 ? std::to_string(index) : name; }
 	};
 
 	enum class AnimType
@@ -33,6 +36,7 @@ public:
 		bool          oscillate    = false;
 		bool          random       = false;
 		vector<Frame> frames;
+		bool          range = false;
 	};
 
 	enum class SwitchGame
@@ -87,8 +91,8 @@ public:
 		vector<ColRGBA> colours;
 	};
 
-	Animdefs()  = default;
-	~Animdefs() = default;
+	Animdefs();
+	~Animdefs();
 
 	const std::map<string, Animation>&           animations() const { return animations_; }
 	const std::map<string, Switch>&              switches() const { return switches_; }
@@ -99,9 +103,12 @@ public:
 	const std::map<string, FireTexture>&         fireTextures() const { return fire_textures_; }
 	const vector<string>&                        noTrimTextures() const { return no_trim_; }
 
-	bool readAnimdefs(const ArchiveEntry* entry, ParseIssueLog* issues = nullptr);
-	bool readAnimated(const ArchiveEntry* entry);
-	bool readSwitches(const ArchiveEntry* entry);
+	bool readAnimdefs(const ArchiveEntry& entry, ParseIssueLog* issues = nullptr);
+	bool readAnimated(const ArchiveEntry& entry);
+	bool readSwitches(const ArchiveEntry& entry);
+
+	void writeAnimdefs(ArchiveEntry& entry);
+	void writeSwantbls(ArchiveEntry& entry);
 
 	bool textureInUse(string_view name) const;
 
@@ -129,5 +136,9 @@ private:
 	bool parseAnimatedDoor(Tokenizer& tz, const Archive* archive = nullptr);
 	bool parseCameraOrCanvasTexture(Tokenizer& tz);
 	bool parseFireTexture(Tokenizer& tz);
+
+	// ANIMDEFS Writing
+	void writeAnimations(string& output);
+	void writeSwitches(string& output);
 };
 } // namespace slade::game

@@ -42,6 +42,7 @@
 #include "Graphics/CTexture/TextureXList.h"
 #include "MainEditor/BinaryControlLump.h"
 #include "MainEditor/MainEditor.h"
+#include "UI/Dialogs/ExtMessageDialog.h"
 #include "Utility/ParseIssue.h"
 #include "Utility/Tokenizer.h"
 
@@ -262,6 +263,17 @@ bool parseSwitchSequence(Tokenizer& tz, Animdefs::Switch& sw)
 
 	return true;
 }
+
+// -----------------------------------------------------------------------------
+// Returns a string representing the given [frame] in ANIMDEFS format
+// -----------------------------------------------------------------------------
+string framePicDefinition(const Animdefs::Frame& frame)
+{
+	if (frame.tics_max > 0)
+		return fmt::format("pic {} rand {} {}", frame.asString(), frame.tics_min, frame.tics_max);
+	else
+		return fmt::format("pic {} tics {}", frame.asString(), frame.tics_min);
+}
 } // namespace
 
 
@@ -273,13 +285,23 @@ bool parseSwitchSequence(Tokenizer& tz, Animdefs::Switch& sw)
 
 
 // -----------------------------------------------------------------------------
+// Animdefs class constructor
+// -----------------------------------------------------------------------------
+Animdefs::Animdefs()  = default;
+
+// -----------------------------------------------------------------------------
+// Animdefs class destructor
+// -----------------------------------------------------------------------------
+Animdefs::~Animdefs() = default;
+
+// -----------------------------------------------------------------------------
 // Reads *ZDoom ANIMDEFS data from [entry]
 // -----------------------------------------------------------------------------
-bool Animdefs::readAnimdefs(const ArchiveEntry* entry, ParseIssueLog* issues)
+bool Animdefs::readAnimdefs(const ArchiveEntry& entry, ParseIssueLog* issues)
 {
 	Tokenizer tz;
 	tz.setSpecialCharacters("");
-	if (!tz.openMem(entry->data(), entry->name()))
+	if (!tz.openMem(entry.data(), entry.name()))
 		return false;
 
 	if (issues)
@@ -294,7 +316,7 @@ bool Animdefs::readAnimdefs(const ArchiveEntry* entry, ParseIssueLog* issues)
 	{
 		// Animation
 		if (tz.checkCI("texture") || tz.checkCI("flat"))
-			parseAnimation(tz, entry->parent());
+			parseAnimation(tz, entry.parent());
 
 		// Switch
 		else if (tz.checkCI("switch"))
@@ -306,7 +328,7 @@ bool Animdefs::readAnimdefs(const ArchiveEntry* entry, ParseIssueLog* issues)
 
 		// Animated door
 		else if (tz.checkCI("animateddoor"))
-			parseAnimatedDoor(tz, entry->parent());
+			parseAnimatedDoor(tz, entry.parent());
 
 		// Camera or canvas texture
 		else if (tz.checkCI("cameratexture") || tz.checkCI("canvastexture"))
@@ -329,10 +351,10 @@ bool Animdefs::readAnimdefs(const ArchiveEntry* entry, ParseIssueLog* issues)
 // -----------------------------------------------------------------------------
 // Reads Boom ANIMATED data from [entry]
 // -----------------------------------------------------------------------------
-bool Animdefs::readAnimated(const ArchiveEntry* entry)
+bool Animdefs::readAnimated(const ArchiveEntry& entry)
 {
-	auto   cursor = entry->rawData();
-	auto   eodata = cursor + entry->size();
+	auto   cursor = entry.rawData();
+	auto   eodata = cursor + entry.size();
 	string conversion;
 
 	loadTextureXLists();
@@ -349,16 +371,17 @@ bool Animdefs::readAnimated(const ArchiveEntry* entry)
 
 		// Create animation definition
 		Animation animation;
-		animation.type = (anim_entry->type & animtype::MASK) == animtype::TEXTURE ? AnimType::Texture : AnimType::Flat;
+		animation.type  = (anim_entry->type & animtype::MASK) == animtype::TEXTURE ? AnimType::Texture : AnimType::Flat;
+		animation.range = true;
 		if (anim_entry->type & animtype::DECALS)
 			animation.allow_decals = true;
 
 		// Add frames to animation
 		auto speed       = static_cast<double>(anim_entry->speed);
 		auto first_frame = findFrameSource(
-			anim_entry->first, entry->parent(), texturex_, animation.type == AnimType::Texture);
+			anim_entry->first, entry.parent(), texturex_, animation.type == AnimType::Texture);
 		auto last_frame = findFrameSource(
-			anim_entry->last, entry->parent(), texturex_, animation.type == AnimType::Texture);
+			anim_entry->last, entry.parent(), texturex_, animation.type == AnimType::Texture);
 		if (!first_frame.valid() || !last_frame.valid())
 		{
 			if (!first_frame.valid())
@@ -385,10 +408,10 @@ bool Animdefs::readAnimated(const ArchiveEntry* entry)
 // -----------------------------------------------------------------------------
 // Reads Boom SWITCHES data from [entry]
 // -----------------------------------------------------------------------------
-bool Animdefs::readSwitches(const ArchiveEntry* entry)
+bool Animdefs::readSwitches(const ArchiveEntry& entry)
 {
-	auto   cursor = entry->rawData();
-	auto   eodata = cursor + entry->size();
+	auto   cursor = entry.rawData();
+	auto   eodata = cursor + entry.size();
 	string conversion;
 
 	while (cursor < eodata && *cursor != switchtype::STOP)
@@ -419,6 +442,96 @@ bool Animdefs::readSwitches(const ArchiveEntry* entry)
 	}
 
 	return true;
+}
+
+// -----------------------------------------------------------------------------
+// Writes all animation definitions to [entry] in ANIMDEFS format
+// -----------------------------------------------------------------------------
+void Animdefs::writeAnimdefs(ArchiveEntry& entry)
+{
+	string output = "// ANIMDEFS lump generated by SLADE3\n// on " + wxNow().utf8_string() + "\n\n";
+
+	// Animated textures/flats
+	vector<string> parts;
+	if (!animations_.empty())
+		writeAnimations(output);
+
+	// Switches
+	if (!switches_.empty())
+		writeSwitches(output);
+
+	// TODO: Warps, animated doors, camera/canvas textures, fire textures, notrim
+	//       (we don't really need these yet, but they should be implemented eventually)
+
+	entry.importMem(output.data(), output.size());
+
+	// Testing
+	// ExtMessageDialog dlg(maineditor::windowWx(), "Testing");
+	// dlg.setExt(output);
+	// dlg.ShowModal();
+}
+
+// -----------------------------------------------------------------------------
+// Writes all animations and switches to [entry] in SWANTBLS format
+// -----------------------------------------------------------------------------
+void Animdefs::writeSwantbls(ArchiveEntry& entry)
+{
+	string output = "# SWANTBLS data generated by SLADE 3\n# on " + wxNow().utf8_string() + "\n#\n"
+				"# This file is input for SWANTBLS.EXE, it specifies the switchnames\n"
+				"# and animated textures and flats usable with BOOM. The output of\n"
+				"# SWANTBLS is two lumps, SWITCHES.LMP and ANIMATED.LMP that should\n"
+				"# be inserted in the PWAD as lumps.\n#\n";
+
+	// Animations
+	if (!animations_.empty())
+	{
+		// Textures
+		output += "#animated textures, spd is number of frames between changes\n[TEXTURES]\n";
+		output += "#spd    last        first\n";
+		for (const auto& anim : animations_ | std::views::values)
+		{
+			if (anim.frames.empty() || anim.type != AnimType::Texture)
+				continue;
+
+			output += fmt::format(
+				"{:<8d}{:<12}{:<12}\n",
+				static_cast<int>(anim.frames[0].tics_min),
+				anim.frames.back().name,
+				anim.frames[0].name);
+		}
+
+		// Flats
+		output += "\n#animated flats, spd is number of frames between changes\n[FLATS]\n";
+		output += "#spd    last        first\n";
+		for (const auto& anim : animations_ | std::views::values)
+		{
+			if (anim.frames.empty() || anim.type != AnimType::Flat)
+				continue;
+
+			output += fmt::format(
+				"{:<8d}{:<12}{:<12}\n",
+				static_cast<int>(anim.frames[0].tics_min),
+				anim.frames.back().name,
+				anim.frames[0].name);
+		}
+	}
+
+	// Switches
+	if (!switches_.empty())
+	{
+		output += "\n#switches usable with each IWAD, 1=SW, 2=registered DOOM, 3=DOOM2\n[SWITCHES]\n";
+		output += "#epi    texture1    texture2\n";
+		for (const auto& sw : switches_ | std::views::values)
+			output += fmt::format(
+				"{:<8}{:<12}{:<12}\n", static_cast<int>(sw.game), sw.off.front().name, sw.on.front().name);
+	}
+
+	entry.importMem(output.data(), output.size());
+
+	// Testing
+	// ExtMessageDialog dlg(maineditor::windowWx(), "Testing");
+	// dlg.setExt(output);
+	// dlg.ShowModal();
 }
 
 // -----------------------------------------------------------------------------
@@ -663,6 +776,8 @@ bool Animdefs::parseAnimation(Tokenizer& tz, const Archive* archive)
 			}
 			else if (base_frame.valid())
 				logWarning(fmt::format("Unable to find end texture for animation {} range", name));
+
+			anim.range = true;
 		}
 
 		else
@@ -1075,6 +1190,146 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 	return true;
 }
 
+// -----------------------------------------------------------------------------
+// Writes all texture/flat animations to [output] in ANIMDEFS format
+// -----------------------------------------------------------------------------
+void Animdefs::writeAnimations(string& output)
+{
+	output += "// Animated Textures & Flats\n";
+
+	vector<string> parts;
+	for (const auto& [anim_name, anim] : animations_)
+	{
+		// Type [optional] Name
+		parts.clear();
+		parts.push_back(
+			fmt::format(
+				"{}{} {}",
+				anim.type == AnimType::Texture ? "texture" : "flat   ",
+				anim.optional ? " optional" : "",
+				anim_name));
+
+		// Flags
+		if (anim.allow_decals)
+			parts.emplace_back("allowdecals");
+		if (anim.oscillate)
+			parts.emplace_back("oscillate");
+		if (anim.random)
+			parts.emplace_back("random");
+
+		// Animation
+		if (anim.range)
+		{
+			auto& last_frame = anim.frames.back();
+			if (last_frame.tics_max > 0)
+				parts.emplace_back(
+					fmt::format(
+						"range {} rand {} {}", last_frame.asString(), last_frame.tics_min, last_frame.tics_max));
+			else
+				parts.emplace_back(fmt::format("range {} tics {}", last_frame.asString(), last_frame.tics_min));
+
+			// Range, put all parts on a single line
+			for (const auto& part : parts)
+				output += part + " ";
+			output.pop_back();
+		}
+		else
+		{
+			for (const auto& frame : anim.frames)
+				parts.emplace_back(framePicDefinition(frame));
+
+			// Not range, put all parts on separate lines
+			bool first_line = true;
+			for (const auto& part : parts)
+			{
+				if (!first_line)
+					output += "\n\t";
+				output += part;
+				first_line = false;
+			}
+		}
+
+		output += '\n';
+	}
+
+	output += '\n';
+}
+
+// -----------------------------------------------------------------------------
+// Writes all switches to [output] in ANIMDEFS format
+// -----------------------------------------------------------------------------
+void Animdefs::writeSwitches(string& output)
+{
+	output += "// Switches\n";
+
+	vector<string> parts;
+	for (const auto& [switch_name, sw] : switches_)
+	{
+		parts.clear();
+
+		// Switch [game] [name]
+		string game;
+		switch (sw.game)
+		{
+		case SwitchGame::DoomShareware:  game = "doom 1"; break;
+		case SwitchGame::DoomRegistered: game = "doom 2"; break;
+		case SwitchGame::Doom2:          game = "doom 3"; break;
+		case SwitchGame::Heretic:        game = "heretic"; break;
+		case SwitchGame::Hexen:          game = "hexen"; break;
+		case SwitchGame::Strife:         game = "strife"; break;
+		default:                         game = "any"; break;
+		}
+		parts.push_back(fmt::format("switch {} {}", game, switch_name));
+
+		// On sequence
+		if (!sw.on.empty())
+		{
+			if (!sw.on_sound.empty())
+				parts.push_back(fmt::format("on sound {}", sw.on_sound));
+			else
+				parts.emplace_back("on");
+
+			for (const auto& frame : sw.on)
+				parts.emplace_back(framePicDefinition(frame));
+		}
+
+		// Off sequence
+		if (!sw.off.empty())
+		{
+			if (!sw.off_sound.empty())
+				parts.push_back(fmt::format("off sound {}", sw.off_sound));
+			else
+				parts.emplace_back("off");
+
+			for (const auto& frame : sw.off)
+				parts.emplace_back(framePicDefinition(frame));
+		}
+
+		if (sw.on.size() > 1 || sw.off.size() > 1)
+		{
+			// On and/or off sequence has multiple frames, put all parts on separate lines
+			bool first_line = true;
+			for (const auto& part : parts)
+			{
+				if (!first_line)
+					output += "\n\t";
+				output += part;
+				first_line = false;
+			}
+		}
+		else
+		{
+			for (const auto& part : parts)
+				output += part + " ";
+			output.pop_back();
+		}
+
+		output += '\n';
+	}
+
+	output += '\n';
+}
+
 
 
 
@@ -1088,7 +1343,7 @@ CONSOLE_COMMAND(test_animdefs, 0, false)
 
 	Animdefs      animdefs;
 	ParseIssueLog log;
-	if (!animdefs.readAnimdefs(entry, &log))
+	if (!animdefs.readAnimdefs(*entry, &log))
 		return;
 
 	if (!log.issues().empty())
@@ -1108,6 +1363,9 @@ CONSOLE_COMMAND(test_animdefs, 0, false)
 		animdefs.fireTextures().size(),
 		animdefs.noTrimTextures().size(),
 		entry->name());
+
+	ArchiveEntry temp;
+	animdefs.writeAnimdefs(temp);
 }
 
 CONSOLE_COMMAND(test_animated, 0, false)
@@ -1117,10 +1375,13 @@ CONSOLE_COMMAND(test_animated, 0, false)
 		return;
 
 	Animdefs animdefs;
-	if (!animdefs.readAnimated(entry))
+	if (!animdefs.readAnimated(*entry))
 		return;
 
 	log::info("Loaded {} animations from {}", animdefs.animations().size(), entry->name());
+
+	ArchiveEntry temp;
+	animdefs.writeSwantbls(temp);
 }
 
 CONSOLE_COMMAND(test_switches, 0, false)
@@ -1130,8 +1391,11 @@ CONSOLE_COMMAND(test_switches, 0, false)
 		return;
 
 	Animdefs animdefs;
-	if (!animdefs.readSwitches(entry))
+	if (!animdefs.readSwitches(*entry))
 		return;
 
 	log::info("Loaded {} switches from {}", animdefs.switches().size(), entry->name());
+
+	ArchiveEntry temp;
+	animdefs.writeSwantbls(temp);
 }
