@@ -30,6 +30,7 @@ public:
 	};
 	struct Animation
 	{
+		string        texture;
 		AnimType      type;
 		bool          optional     = false;
 		bool          allow_decals = false;
@@ -51,6 +52,7 @@ public:
 	};
 	struct Switch
 	{
+		string        texture;
 		SwitchGame    game;
 		vector<Frame> on;
 		string        on_sound;
@@ -61,6 +63,7 @@ public:
 
 	struct Warp
 	{
+		string   texture;
 		AnimType type;
 		bool     warp2        = false;
 		double   speed        = -1.;
@@ -69,6 +72,7 @@ public:
 
 	struct AnimatedDoor
 	{
+		string         texture;
 		string         open_sound;
 		string         close_sound;
 		vector<string> frames;
@@ -77,15 +81,17 @@ public:
 
 	struct CameraCanvasTexture
 	{
-		int  width;
-		int  height;
-		int  fit_width     = -1;
-		int  fit_height    = -1;
-		bool world_panning = false;
+		string texture;
+		int    width;
+		int    height;
+		int    fit_width     = -1;
+		int    fit_height    = -1;
+		bool   world_panning = false;
 	};
 
 	struct FireTexture
 	{
+		string          texture;
 		int             tics;
 		bool            allow_decals = false;
 		vector<ColRGBA> colours;
@@ -94,34 +100,37 @@ public:
 	Animdefs();
 	~Animdefs();
 
-	const std::map<string, Animation>&           animations() const { return animations_; }
-	const std::map<string, Switch>&              switches() const { return switches_; }
-	const std::map<string, Warp>&                warpTextures() const { return warp_; }
-	const std::map<string, AnimatedDoor>&        animatedDoors() const { return animated_doors_; }
-	const std::map<string, CameraCanvasTexture>& cameraTextures() const { return camera_textures_; }
-	const std::map<string, CameraCanvasTexture>& canvasTextures() const { return canvas_textures_; }
-	const std::map<string, FireTexture>&         fireTextures() const { return fire_textures_; }
-	const vector<string>&                        noTrimTextures() const { return no_trim_; }
+	const vector<Animation>&           animations() const { return animations_; }
+	const vector<Switch>&              switches() const { return switches_; }
+	const vector<Warp>&                warpTextures() const { return warp_; }
+	const vector<AnimatedDoor>&        animatedDoors() const { return animated_doors_; }
+	const vector<CameraCanvasTexture>& cameraTextures() const { return camera_textures_; }
+	const vector<CameraCanvasTexture>& canvasTextures() const { return canvas_textures_; }
+	const vector<FireTexture>&         fireTextures() const { return fire_textures_; }
+	const vector<string>&              noTrimTextures() const { return no_trim_; }
 
 	bool readAnimdefs(const ArchiveEntry& entry, ParseIssueLog* issues = nullptr);
 	bool readAnimated(const ArchiveEntry& entry);
 	bool readSwitches(const ArchiveEntry& entry);
+	bool readSwantbls(const ArchiveEntry& entry);
 
-	void writeAnimdefs(ArchiveEntry& entry);
-	void writeSwantbls(ArchiveEntry& entry);
+	void writeAnimdefs(ArchiveEntry& entry) const;
+	void writeAnimated(ArchiveEntry& entry) const;
+	void writeSwitches(ArchiveEntry& entry) const;
+	void writeSwantbls(ArchiveEntry& entry) const;
 
 	bool textureInUse(string_view name) const;
 
 private:
-	std::map<string, Animation>           animations_;
-	std::map<string, Switch>              switches_;
-	std::map<string, Warp>                warp_;
-	std::map<string, AnimatedDoor>        animated_doors_;
-	std::map<string, CameraCanvasTexture> camera_textures_;
-	std::map<string, CameraCanvasTexture> canvas_textures_;
-	std::map<string, FireTexture>         fire_textures_;
-	vector<string>                        no_trim_;
-	ParseIssueLog*                        issue_log_ = nullptr;
+	vector<Animation>           animations_;
+	vector<Switch>              switches_;
+	vector<Warp>                warp_;
+	vector<AnimatedDoor>        animated_doors_;
+	vector<CameraCanvasTexture> camera_textures_;
+	vector<CameraCanvasTexture> canvas_textures_;
+	vector<FireTexture>         fire_textures_;
+	vector<string>              no_trim_;
+	ParseIssueLog*              issue_log_ = nullptr;
 
 	// TEXTUREx
 	std::map<ArchiveEntry*, unique_ptr<TextureXList>> texturex_;
@@ -138,7 +147,7 @@ private:
 	bool parseFireTexture(Tokenizer& tz);
 
 	// ANIMDEFS Writing
-	void writeAnimations(string& output);
-	void writeSwitches(string& output);
+	void writeAnimations(string& output) const;
+	void writeSwitches(string& output) const;
 };
 } // namespace slade::game

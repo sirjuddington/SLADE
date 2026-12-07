@@ -73,7 +73,6 @@
 #include "Utility/FileUtils.h"
 #include "Utility/SFileDialog.h"
 #include "Utility/StringUtils.h"
-#include "Utility/Tokenizer.h"
 
 using namespace slade;
 
@@ -2427,124 +2426,6 @@ bool entryoperations::convertVoxelEntries(const vector<ArchiveEntry*>& entries, 
 			wxS("Some entries could not be converted, see console log for details"), wxS("SLADE"), wxICON_INFORMATION);
 
 	return true;
-}
-
-// -----------------------------------------------------------------------------
-// Converts SWANTBLS data in [entry] to binary format, written to [animdata]
-// -----------------------------------------------------------------------------
-bool entryoperations::convertSwanTbls(const ArchiveEntry* entry, MemChunk* animdata, bool switches)
-{
-	Tokenizer tz(Tokenizer::Hash);
-	tz.openMem(entry->data(), entry->name());
-
-	string token;
-	char   buffer[23];
-	while ((token = tz.getToken()).length())
-	{
-		// Animated flats or textures
-		if (!switches && (token == "[FLATS]" || token == "[TEXTURES]"))
-		{
-			bool texture = token == "[TEXTURES]";
-			do
-			{
-				int    speed = tz.getInteger();
-				string last  = tz.getToken();
-				string first = tz.getToken();
-				if (last.length() > 8)
-				{
-					log::error("String {} is too long for an animated {} name!", last, texture ? "texture" : "flat");
-					return false;
-				}
-				if (first.length() > 8)
-				{
-					log::error("String {} is too long for an animated {} name!", first, texture ? "texture" : "flat");
-					return false;
-				}
-
-				// reset buffer
-				int limit;
-				memset(buffer, 0, 23);
-
-				// Write animation type
-				buffer[0] = texture;
-
-				// Write last texture name
-				limit = std::min<int>(8, last.length());
-				for (int a = 0; a < limit; ++a)
-					buffer[1 + a] = last[a];
-
-				// Write first texture name
-				limit = std::min<int>(8, first.length());
-				for (int a = 0; a < limit; ++a)
-					buffer[10 + a] = first[a];
-
-				// Write animation duration
-				buffer[19] = static_cast<uint8_t>(speed % 256);
-				buffer[20] = static_cast<uint8_t>(speed >> 8) % 256;
-				buffer[21] = static_cast<uint8_t>(speed >> 16) % 256;
-				buffer[22] = static_cast<uint8_t>(speed >> 24) % 256;
-
-				// Save buffer to MemChunk
-				if (!animdata->reSize(animdata->size() + 23, true))
-					return false;
-				if (!animdata->write(buffer, 23))
-					return false;
-
-				// Look for possible end of loop
-				token = tz.peekToken();
-			} while (token.length() && token[0] != '[');
-		}
-
-		// Switches
-		else if (switches && token == "[SWITCHES]")
-		{
-			do
-			{
-				int    type = tz.getInteger();
-				string off  = tz.getToken();
-				string on   = tz.getToken();
-				if (off.length() > 8)
-				{
-					log::error("String {} is too long for a switch name!", off);
-					return false;
-				}
-				if (on.length() > 8)
-				{
-					log::error("String {} is too long for a switch name!", on);
-					return false;
-				}
-
-				// reset buffer
-				int limit;
-				memset(buffer, 0, 20);
-
-				// Write off texture name
-				limit = std::min<int>(8, off.length());
-				for (int a = 0; a < limit; ++a)
-					buffer[0 + a] = off[a];
-
-				// Write first texture name
-				limit = std::min<int>(8, on.length());
-				for (int a = 0; a < limit; ++a)
-					buffer[9 + a] = on[a];
-
-				// Write switch type
-				buffer[18] = static_cast<uint8_t>(type % 256);
-				buffer[19] = static_cast<uint8_t>(type >> 8) % 256;
-
-				// Save buffer to MemChunk
-				if (!animdata->reSize(animdata->size() + 20, true))
-					return false;
-				if (!animdata->write(buffer, 20))
-					return false;
-
-				// Look for possible end of loop
-				token = tz.peekToken();
-			} while (token.length() && token[0] != '[');
-		}
-	}
-	return true;
-	// Note that we do not terminate the list here!
 }
 
 // -----------------------------------------------------------------------------

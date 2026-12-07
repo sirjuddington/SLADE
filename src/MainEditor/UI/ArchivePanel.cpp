@@ -1741,67 +1741,56 @@ bool ArchivePanel::swanConvert() const
 	if (index >= 0)
 		index++;
 
-	// MemChunks for ANIMATED and SWITCHES
-	MemChunk mca, mcs;
-
 	// Get a list of selected entries
 	auto selection = entry_tree_->selectedEntries();
 	bool error     = false;
 
 	// Check each selected entry for possible conversion
+	game::Animdefs defs;
 	for (auto& entry : selection)
 	{
 		if (entry->type()->id() == "swantbls")
+			error |= !defs.readSwantbls(*entry);
+	}
+
+	// Create ANIMATED
+	if (!defs.animations().empty())
+	{
+		undo_manager_->beginRecord("Create ANIMATED");
+		auto animated = archive->addNewEntry(
+			(archive->format() == ArchiveFormat::Wad ? "ANIMATED" : "animated.lmp"), index, lastEntry->parentDir());
+		if (animated)
 		{
-			error |= !entryoperations::convertSwanTbls(entry, &mca, false);
-			error |= !entryoperations::convertSwanTbls(entry, &mcs, true);
+			defs.writeAnimated(*animated);
+			EntryType::detectEntryType(*animated);
 		}
+		else
+			error = true;
+		undo_manager_->endRecord(true);
 	}
 
-	// Close off ANIMATED lump if needed
-	if (!mca.empty())
+	// Create SWITCHES
+	if (!defs.switches().empty())
 	{
-		uint8_t buffer = 255;
-		error |= !mca.reSize(mca.size() + 1, true);
-		error |= !mca.write(&buffer, 1);
-	}
-	// Close off SWITCHES lump if needed
-	if (!mcs.empty())
-	{
-		uint8_t buffer[20] = {};
-		error |= !mcs.reSize(mcs.size() + 20, true);
-		error |= !mcs.write(buffer, 20);
-	}
-
-	// Create entries
-	MemChunk* mc[2]       = { &mca, &mcs };
-	string    wadnames[2] = { "ANIMATED", "SWITCHES" };
-	string    zipnames[2] = { "animated.lmp", "switches.lmp" };
-	string    etypeids[2] = { "animated", "switches" };
-	for (int e = 0; e < 2; ++e)
-	{
-		if (!mc[e]->empty())
+		undo_manager_->beginRecord("Create SWITCHES");
+		auto switches = archive->addNewEntry(
+			(archive->format() == ArchiveFormat::Wad ? "SWITCHES" : "switches.lmp"), index, lastEntry->parentDir());
+		if (switches)
 		{
-			// Begin recording undo level
-			undo_manager_->beginRecord(fmt::format("Create {}", wadnames[e]));
-
-			auto output = archive->addNewEntry(
-				(archive->format() == ArchiveFormat::Wad ? wadnames[e] : zipnames[e]), index, lastEntry->parentDir());
-			if (output)
-			{
-				error |= !output->importMemChunk(*mc[e]);
-				EntryType::detectEntryType(*output);
-				if (output->type() == EntryType::unknownType())
-					output->setType(EntryType::fromId(etypeids[e]));
-				if (index >= 0)
-					index++;
-			}
-			else
-				error = true;
-			// Finish recording undo level
-			undo_manager_->endRecord(true);
+			defs.writeSwitches(*switches);
+			EntryType::detectEntryType(*switches);
 		}
+		else
+			error = true;
+		undo_manager_->endRecord(true);
 	}
+
+	if (error)
+		wxMessageBox(
+			wxS("An error occurred while creating ANIMATED or SWITCHES entries. See the console output for details."),
+			wxS("Error"),
+			wxOK | wxICON_ERROR);
+
 	return !error;
 }
 

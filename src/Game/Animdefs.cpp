@@ -42,8 +42,8 @@
 #include "Graphics/CTexture/TextureXList.h"
 #include "MainEditor/BinaryControlLump.h"
 #include "MainEditor/MainEditor.h"
-#include "UI/Dialogs/ExtMessageDialog.h"
 #include "Utility/ParseIssue.h"
+#include "Utility/StringUtils.h"
 #include "Utility/Tokenizer.h"
 
 using namespace slade;
@@ -287,7 +287,7 @@ string framePicDefinition(const Animdefs::Frame& frame)
 // -----------------------------------------------------------------------------
 // Animdefs class constructor
 // -----------------------------------------------------------------------------
-Animdefs::Animdefs()  = default;
+Animdefs::Animdefs() = default;
 
 // -----------------------------------------------------------------------------
 // Animdefs class destructor
@@ -371,6 +371,7 @@ bool Animdefs::readAnimated(const ArchiveEntry& entry)
 
 		// Create animation definition
 		Animation animation;
+		animation.texture = anim_entry->first;
 		animation.type  = (anim_entry->type & animtype::MASK) == animtype::TEXTURE ? AnimType::Texture : AnimType::Flat;
 		animation.range = true;
 		if (anim_entry->type & animtype::DECALS)
@@ -384,6 +385,8 @@ bool Animdefs::readAnimated(const ArchiveEntry& entry)
 			anim_entry->last, entry.parent(), texturex_, animation.type == AnimType::Texture);
 		if (!first_frame.valid() || !last_frame.valid())
 		{
+			// Unable to find first and/or last frame source(s),
+			// just add the start and end names as-is
 			if (!first_frame.valid())
 				log::warning("Unable to find first texture for animation {}", anim_entry->first);
 			else if (!last_frame.valid())
@@ -397,7 +400,7 @@ bool Animdefs::readAnimated(const ArchiveEntry& entry)
 				animation.frames.push_back({ .name = name, .tics_min = speed, .tics_max = -1 });
 		}
 
-		animations_[anim_entry->first] = animation;
+		animations_.push_back(animation);
 
 		cursor += sizeof(AnimatedEntry);
 	}
@@ -426,17 +429,21 @@ bool Animdefs::readSwitches(const ArchiveEntry& entry)
 
 		// Create switch definition
 		Switch sw;
+		sw.texture = sw_entry->off;
 		switch (sw_entry->type)
 		{
 		case switchtype::DEMO: sw.game = SwitchGame::DoomShareware; break;
 		case switchtype::FULL: sw.game = SwitchGame::DoomRegistered; break;
 		case switchtype::COMM: sw.game = SwitchGame::Doom2; break;
-		default:               sw.game = SwitchGame::Any; break;
+		default:
+			log::warning("Unknown game ({}) for switch {}, defaulting to 'any'", sw_entry->type, sw_entry->off);
+			sw.game = SwitchGame::Any;
+			break;
 		}
 		sw.on.push_back({ .name = sw_entry->on, .tics_min = 0, .tics_max = -1 });
 		sw.off.push_back({ .name = sw_entry->off, .tics_min = 0, .tics_max = -1 });
 
-		switches_[sw_entry->off] = sw;
+		switches_.push_back(sw);
 
 		cursor += sizeof(SwitchesEntry);
 	}
@@ -445,9 +452,126 @@ bool Animdefs::readSwitches(const ArchiveEntry& entry)
 }
 
 // -----------------------------------------------------------------------------
+// Reads Boom SWANTBLS data from [entry]
+// -----------------------------------------------------------------------------
+bool Animdefs::readSwantbls(const ArchiveEntry& entry)
+{
+	Tokenizer tz;
+	tz.setSpecialCharacters("");
+	tz.setCommentTypes(Tokenizer::CommentTypes::Hash);
+	tz.openMem(entry.data(), entry.name());
+
+	loadTextureXLists();
+
+	while (!tz.atEnd())
+	{
+		// Animated flats or textures
+		if (tz.check("[TEXTURES]") || tz.check("[FLATS]"))
+		{
+			Animation anim;
+			anim.type = tz.check("[TEXTURES]") ? AnimType::Texture : AnimType::Flat;
+
+			++tz;
+			vector<Tokenizer::Token> tokens;
+			while (!tz.atEnd())
+			{
+				// The first token of a row is a number, if not we're starting
+				// a different section
+				if (!tz.current().isInteger())
+					break;
+
+				// Get tokens for this row (spd, last, first)
+				tokens = tz.getTokens(3);
+				if (tokens.size() < 3)
+					break;
+
+				// Get speed and first/last frames
+				auto speed       = static_cast<double>(tokens[0].asInt());
+				auto first_frame = findFrameSource(
+					tokens[2].text, entry.parent(), texturex_, anim.type == AnimType::Texture);
+				auto last_frame = findFrameSource(
+					tokens[1].text, entry.parent(), texturex_, anim.type == AnimType::Texture);
+
+				// Add frames to animation
+				anim.texture = tokens[2].text;
+				anim.frames.clear();
+				if (!first_frame.valid() || !last_frame.valid())
+				{
+					// Unable to find first and/or last frame source(s),
+					// just add the start and end names as-is
+					if (!first_frame.valid())
+						log::warning("Unable to find first texture for animation {}", tokens[2].text);
+					else if (!last_frame.valid())
+						log::warning("Unable to find last texture {} for animation {}", tokens[1].text, tokens[2].text);
+					anim.frames.push_back({ .name = tokens[2].text, .tics_min = speed, .tics_max = -1 });
+					anim.frames.push_back({ .name = tokens[1].text, .tics_min = speed, .tics_max = -1 });
+				}
+				else
+				{
+					for (const auto& name : animationRangeNames(first_frame, last_frame))
+						anim.frames.push_back({ .name = name, .tics_min = speed, .tics_max = -1 });
+				}
+
+				animations_.push_back(anim);
+			}
+		}
+
+		// Switches
+		else if (tz.check("[SWITCHES]"))
+		{
+			Switch sw;
+			sw.on.resize(1);
+			sw.off.resize(1);
+
+			++tz;
+			vector<Tokenizer::Token> tokens;
+			while (!tz.atEnd())
+			{
+				// The first token of a row is a number, if not we're starting
+				// a different section
+				if (!tz.current().isInteger())
+					break;
+
+				// Get tokens for this row (epi (game), texture1 (off), texture2 (on))
+				tokens = tz.getTokens(3);
+				if (tokens.size() < 3)
+					break;
+
+				// Set game (must be doom)
+				switch (tokens[0].asInt())
+				{
+				case 1: sw.game = SwitchGame::DoomShareware; break;
+				case 2: sw.game = SwitchGame::DoomRegistered; break;
+				case 3: sw.game = SwitchGame::Doom2; break;
+				default:
+					log::warning(
+						"Invalid 'episode' value {} for switch {}, defaulting to doom 2",
+						tokens[0].asInt(),
+						tokens[1].text);
+					sw.game = SwitchGame::Doom2;
+					++tz;
+					continue;
+				}
+
+				// Set frames and add switch
+				sw.texture     = tokens[1].text;
+				sw.off[0].name = tokens[1].text;
+				sw.on[0].name  = tokens[2].text;
+				switches_.push_back(sw);
+			}
+		}
+
+		else
+			++tz;
+	}
+
+	return true;
+}
+
+// -----------------------------------------------------------------------------
 // Writes all animation definitions to [entry] in ANIMDEFS format
 // -----------------------------------------------------------------------------
-void Animdefs::writeAnimdefs(ArchiveEntry& entry)
+void Animdefs::writeAnimdefs(ArchiveEntry& entry) const
 {
 	string output = "// ANIMDEFS lump generated by SLADE3\n// on " + wxNow().utf8_string() + "\n\n";
 
@@ -464,17 +588,112 @@ void Animdefs::writeAnimdefs(ArchiveEntry& entry)
 	//       (we don't really need these yet, but they should be implemented eventually)
 
 	entry.importMem(output.data(), output.size());
+}
 
-	// Testing
-	// ExtMessageDialog dlg(maineditor::windowWx(), "Testing");
-	// dlg.setExt(output);
-	// dlg.ShowModal();
+// -----------------------------------------------------------------------------
+// Writes animation definitions to [entry] in Boom ANIMATED format
+// -----------------------------------------------------------------------------
+void Animdefs::writeAnimated(ArchiveEntry& entry) const
+{
+	vector<u8> data;
+	for (const auto& anim : animations_)
+	{
+		if (anim.frames.empty())
+		{
+			log::warning("Animation {} has no frames, ignoring", anim.texture);
+			continue;
+		}
+
+		const auto& first = anim.frames.front();
+		const auto& last  = anim.frames.back();
+		if (first.name.empty() || first.name.size() > 8 || last.name.empty() || last.name.size() > 8)
+		{
+			log::warning("Animation {} has invalid frame name (must be 1 to 8 characters), ignoring", anim.texture);
+			continue;
+		}
+		if (first.tics_min < 0)
+		{
+			log::warning("Animation {} has invalid duration {}, ignoring", anim.texture, first.tics_min);
+			continue;
+		}
+
+		AnimatedEntry ae = {};
+		ae.type          = anim.type == AnimType::Texture ? animtype::TEXTURE : animtype::FLAT;
+		if (anim.allow_decals)
+			ae.type |= animtype::DECALS;
+		strutil::writeChars(first.name, ae.first, 8);
+		strutil::writeChars(last.name, ae.last, 8);
+		ae.speed = static_cast<u32>(first.tics_min);
+
+		auto edata = reinterpret_cast<const u8*>(&ae);
+		data.insert(data.end(), edata, edata + sizeof(ae));
+	}
+
+	data.push_back(animtype::STOP);
+
+	if (!entry.importMem(data.data(), data.size()))
+		log::error("Unable to write ANIMATED data to {}", entry.name());
+}
+
+// -----------------------------------------------------------------------------
+// Writes switch definitions to [entry] in Boom SWITCHES format
+// -----------------------------------------------------------------------------
+void Animdefs::writeSwitches(ArchiveEntry& entry) const
+{
+	vector<uint8_t> data;
+	for (const auto& sw : switches_)
+	{
+		if (sw.on.empty())
+		{
+			log::warning("Switch {} has no on frame, ignoring", sw.texture);
+			continue;
+		}
+
+		const auto& on = sw.on.back().name;
+		if (sw.texture.empty()
+			|| sw.texture.size() > 8
+			|| sw.texture.find('\0') != string::npos
+			|| on.empty()
+			|| on.size() > 8
+			|| on.find('\0') != string::npos)
+		{
+			log::warning("Switch {} has invalid texture name (must be 1 to 8 characters), ignoring", sw.texture);
+			continue;
+		}
+
+		// Determine 'episode' value
+		u16 type;
+		switch (sw.game)
+		{
+		case SwitchGame::DoomShareware:  type = 1; break;
+		case SwitchGame::DoomRegistered: type = 2; break;
+		case SwitchGame::Doom2:          type = 3; break;
+		case SwitchGame::Any:
+			log::warning("Switch {} applies to any game, defaulting to doom2", sw.texture);
+			type = 3;
+			break;
+		default: log::error("Switch {} game is not supported in SWITCHES, ignoring", sw.texture); continue;
+		}
+
+		SwitchesEntry se = {};
+		strutil::writeChars(sw.texture, se.off, 9);
+		strutil::writeChars(on, se.on, 9);
+		se.type = type;
+
+		auto se_data = reinterpret_cast<const uint8_t*>(&se);
+		data.insert(data.end(), se_data, se_data + sizeof(se));
+	}
+
+	data.insert(data.end(), 20, 0);
+
+	if (!entry.importMem(data.data(), data.size()))
+		log::error("Unable to write SWITCHES data to {}", entry.name());
 }
 
 // -----------------------------------------------------------------------------
 // Writes all animations and switches to [entry] in SWANTBLS format
 // -----------------------------------------------------------------------------
-void Animdefs::writeSwantbls(ArchiveEntry& entry)
+void Animdefs::writeSwantbls(ArchiveEntry& entry) const
 {
 	string output = "# SWANTBLS data generated by SLADE 3\n# on " + wxNow().utf8_string() + "\n#\n"
 				"# This file is input for SWANTBLS.EXE, it specifies the switchnames\n"
@@ -488,7 +707,7 @@ void Animdefs::writeSwantbls(ArchiveEntry& entry)
 		// Textures
 		output += "#animated textures, spd is number of frames between changes\n[TEXTURES]\n";
 		output += "#spd    last        first\n";
-		for (const auto& anim : animations_ | std::views::values)
+		for (const auto& anim : animations_)
 		{
 			if (anim.frames.empty() || anim.type != AnimType::Texture)
 				continue;
@@ -503,7 +722,7 @@ void Animdefs::writeSwantbls(ArchiveEntry& entry)
 		// Flats
 		output += "\n#animated flats, spd is number of frames between changes\n[FLATS]\n";
 		output += "#spd    last        first\n";
-		for (const auto& anim : animations_ | std::views::values)
+		for (const auto& anim : animations_)
 		{
 			if (anim.frames.empty() || anim.type != AnimType::Flat)
 				continue;
@@ -521,17 +740,12 @@ void Animdefs::writeSwantbls(ArchiveEntry& entry)
 	{
 		output += "\n#switches usable with each IWAD, 1=SW, 2=registered DOOM, 3=DOOM2\n[SWITCHES]\n";
 		output += "#epi    texture1    texture2\n";
-		for (const auto& sw : switches_ | std::views::values)
+		for (const auto& sw : switches_)
 			output += fmt::format(
 				"{:<8}{:<12}{:<12}\n", static_cast<int>(sw.game), sw.off.front().name, sw.on.front().name);
 	}
 
 	entry.importMem(output.data(), output.size());
-
-	// Testing
-	// ExtMessageDialog dlg(maineditor::windowWx(), "Testing");
-	// dlg.setExt(output);
-	// dlg.ShowModal();
 }
 
 // -----------------------------------------------------------------------------
@@ -540,9 +754,9 @@ void Animdefs::writeSwantbls(ArchiveEntry& entry)
 bool Animdefs::textureInUse(string_view name) const
 {
 	// Check animations
-	for (const auto& [anim_name, anim] : animations_)
+	for (const auto& anim : animations_)
 	{
-		if (strutil::equalCI(anim_name, name))
+		if (strutil::equalCI(anim.texture, name))
 			return true;
 		for (const auto& frame : anim.frames)
 			if (strutil::equalCI(frame.name, name))
@@ -550,9 +764,9 @@ bool Animdefs::textureInUse(string_view name) const
 	}
 
 	// Check switches
-	for (const auto& [switch_name, sw] : switches_)
+	for (const auto& sw : switches_)
 	{
-		if (strutil::equalCI(switch_name, name))
+		if (strutil::equalCI(sw.texture, name))
 			return true;
 		for (const auto& frame : sw.on)
 			if (strutil::equalCI(frame.name, name))
@@ -563,9 +777,9 @@ bool Animdefs::textureInUse(string_view name) const
 	}
 
 	// Check animated doors
-	for (const auto& [door_name, door] : animated_doors_)
+	for (const auto& door : animated_doors_)
 	{
-		if (strutil::equalCI(door_name, name))
+		if (strutil::equalCI(door.texture, name))
 			return true;
 		for (const auto& frame : door.frames)
 			if (strutil::equalCI(frame, name))
@@ -637,19 +851,19 @@ bool Animdefs::parseAnimation(Tokenizer& tz, const Archive* archive)
 	}
 
 	// Animation name
-	string name       = tz.current().text;
-	auto   base_frame = findFrameSource(name, archive, texturex_, anim.type == AnimType::Texture);
+	anim.texture    = tz.current().text;
+	auto base_frame = findFrameSource(anim.texture, archive, texturex_, anim.type == AnimType::Texture);
 	if (!base_frame.valid())
 		logWarning(
 			fmt::format(
 				"Unable to find base texture for animation {}, RANGE or index-based PIC definitions will not be parsed",
-				name));
+				anim.texture));
 	++tz;
 
 	// NoTrim definition (not an animation)
 	if (!anim.optional && tz.checkCI("notrim"))
 	{
-		no_trim_.push_back(name);
+		no_trim_.push_back(anim.texture);
 		++tz;
 		return true;
 	}
@@ -692,7 +906,7 @@ bool Animdefs::parseAnimation(Tokenizer& tz, const Archive* archive)
 				if (auto e = animationFrame(base_frame, idx); e.valid())
 					frame.name = e.name();
 				else if (base_frame.valid())
-					logWarning(fmt::format("Unable to find texture at index {} for animation {}", idx, name));
+					logWarning(fmt::format("Unable to find texture at index {} for animation {}", idx, anim.texture));
 			}
 			else
 				frame.name = tz.current().text;
@@ -775,7 +989,7 @@ bool Animdefs::parseAnimation(Tokenizer& tz, const Archive* archive)
 					anim.frames.push_back({ .name = en, .tics_min = tics_min, .tics_max = tics_max });
 			}
 			else if (base_frame.valid())
-				logWarning(fmt::format("Unable to find end texture for animation {} range", name));
+				logWarning(fmt::format("Unable to find end texture for animation {} range", anim.texture));
 
 			anim.range = true;
 		}
@@ -786,11 +1000,11 @@ bool Animdefs::parseAnimation(Tokenizer& tz, const Archive* archive)
 
 	if (anim.frames.empty())
 	{
-		logWarning(fmt::format("Animation {} has no frames defined, ignoring", name));
+		logWarning(fmt::format("Animation {} has no frames defined, ignoring", anim.texture));
 		return false;
 	}
 
-	animations_[name] = anim;
+	animations_.push_back(anim);
 
 	return true;
 }
@@ -851,7 +1065,7 @@ bool Animdefs::parseSwitch(Tokenizer& tz)
 		sw.game = SwitchGame::Any; // No game specified, default to any
 
 	// Base texture
-	string name = tz.current().text;
+	sw.texture = tz.current().text;
 	++tz;
 
 	while (!tz.atEnd())
@@ -871,7 +1085,7 @@ bool Animdefs::parseSwitch(Tokenizer& tz)
 			break;
 	}
 
-	switches_[name] = sw;
+	switches_.push_back(sw);
 
 	return true;
 }
@@ -902,7 +1116,7 @@ bool Animdefs::parseWarp(Tokenizer& tz)
 	++tz;
 
 	// Texture/Flat name
-	string name = tz.current().text;
+	warp.texture = tz.current().text;
 	++tz;
 
 	// Speed (optional)
@@ -919,7 +1133,7 @@ bool Animdefs::parseWarp(Tokenizer& tz)
 		++tz;
 	}
 
-	warp_[name] = warp;
+	warp_.push_back(warp);
 
 	return true;
 }
@@ -933,13 +1147,13 @@ bool Animdefs::parseAnimatedDoor(Tokenizer& tz, const Archive* archive)
 	++tz; // Skip "animateddoor"
 
 	// Name
-	string name       = tz.current().text;
-	auto   base_frame = findFrameSource(name, archive, texturex_, true);
+	door.texture    = tz.current().text;
+	auto base_frame = findFrameSource(door.texture, archive, texturex_, true);
 	if (!base_frame.valid())
 		logWarning(
 			fmt::format(
 				"Unable to find base texture for animated door {}, index-based PIC definitions will not be parsed",
-				name));
+				door.texture));
 	++tz;
 
 	while (!tz.atEnd())
@@ -981,7 +1195,8 @@ bool Animdefs::parseAnimatedDoor(Tokenizer& tz, const Archive* archive)
 				if (auto f = animationFrame(base_frame, idx); f.valid())
 					frame_name = f.name();
 				else if (base_frame.valid())
-					logWarning(fmt::format("Unable to find texture at index {} for animated door {}", idx, name));
+					logWarning(
+						fmt::format("Unable to find texture at index {} for animated door {}", idx, door.texture));
 			}
 			else
 				frame_name = tz.current().text;
@@ -997,11 +1212,11 @@ bool Animdefs::parseAnimatedDoor(Tokenizer& tz, const Archive* archive)
 
 	if (door.frames.empty())
 	{
-		logWarning(fmt::format("Animated door {} has no frames defined, ignoring", name));
+		logWarning(fmt::format("Animated door {} has no frames defined, ignoring", door.texture));
 		return false;
 	}
 
-	animated_doors_[name] = door;
+	animated_doors_.push_back(door);
 
 	return true;
 }
@@ -1022,7 +1237,7 @@ bool Animdefs::parseCameraOrCanvasTexture(Tokenizer& tz)
 	++tz;
 
 	// Name
-	string name = tz.current().text;
+	ctex.texture = tz.current().text;
 	++tz;
 
 	// Width
@@ -1037,7 +1252,7 @@ bool Animdefs::parseCameraOrCanvasTexture(Tokenizer& tz)
 			fmt::format(
 				"{} texture {} has invalid width '{}', ignoring",
 				canvas ? "Canvas" : "Camera",
-				name,
+				ctex.texture,
 				tz.current().text));
 		return false;
 	}
@@ -1054,7 +1269,7 @@ bool Animdefs::parseCameraOrCanvasTexture(Tokenizer& tz)
 			fmt::format(
 				"{} texture {} has invalid height '{}', ignoring",
 				canvas ? "Canvas" : "Camera",
-				name,
+				ctex.texture,
 				tz.current().text));
 		return false;
 	}
@@ -1085,9 +1300,9 @@ bool Animdefs::parseCameraOrCanvasTexture(Tokenizer& tz)
 	}
 
 	if (canvas)
-		canvas_textures_[name] = ctex;
+		canvas_textures_.push_back(ctex);
 	else
-		camera_textures_[name] = ctex;
+		camera_textures_.push_back(ctex);
 
 	return true;
 }
@@ -1102,13 +1317,13 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 	++tz; // Skip "firetexture"
 
 	// Name
-	string name = tz.current().text;
+	ftex.texture = tz.current().text;
 	++tz;
 
 	// Tics
 	if (!tz.checkCI("tics"))
 	{
-		logWarning(fmt::format("Fire texture {} has no tics value, ignoring", name));
+		logWarning(fmt::format("Fire texture {} has no tics value, ignoring", ftex.texture));
 		return false;
 	}
 	++tz;
@@ -1119,7 +1334,8 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 	}
 	else
 	{
-		logWarning(fmt::format("Fire texture {} has invalid tics value '{}', ignoring", name, tz.current().text));
+		logWarning(
+			fmt::format("Fire texture {} has invalid tics value '{}', ignoring", ftex.texture, tz.current().text));
 		return false;
 	}
 
@@ -1145,7 +1361,7 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 				|| !col_tokens[2].isInteger()
 				|| !col_tokens[3].isInteger())
 			{
-				log::warning("Fire texture {} has invalid colour definition, ignoring", name);
+				log::warning("Fire texture {} has invalid colour definition, ignoring", ftex.texture);
 				return false;
 			}
 
@@ -1167,7 +1383,9 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 				{
 					logWarning(
 						fmt::format(
-							"Fire texture {} has invalid palette index '{}', ignoring", name, tz.current().text));
+							"Fire texture {} has invalid palette index '{}', ignoring",
+							ftex.texture,
+							tz.current().text));
 					return false;
 				}
 				ftex.colours.emplace_back(0, 0, 0, 0, -1, std::clamp(index, 0, 255));
@@ -1175,7 +1393,8 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 			else
 			{
 				logWarning(
-					fmt::format("Fire texture {} has invalid palette index '{}', ignoring", name, tz.current().text));
+					fmt::format(
+						"Fire texture {} has invalid palette index '{}', ignoring", ftex.texture, tz.current().text));
 				return false;
 			}
 			++tz;
@@ -1185,7 +1404,7 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 			break;
 	}
 
-	fire_textures_[name] = ftex;
+	fire_textures_.push_back(ftex);
 
 	return true;
 }
@@ -1193,12 +1412,12 @@ bool Animdefs::parseFireTexture(Tokenizer& tz)
 // -----------------------------------------------------------------------------
 // Writes all texture/flat animations to [output] in ANIMDEFS format
 // -----------------------------------------------------------------------------
-void Animdefs::writeAnimations(string& output)
+void Animdefs::writeAnimations(string& output) const
 {
 	output += "// Animated Textures & Flats\n";
 
 	vector<string> parts;
-	for (const auto& [anim_name, anim] : animations_)
+	for (const auto& anim : animations_)
 	{
 		// Type [optional] Name
 		parts.clear();
@@ -1207,7 +1426,7 @@ void Animdefs::writeAnimations(string& output)
 				"{}{} {}",
 				anim.type == AnimType::Texture ? "texture" : "flat   ",
 				anim.optional ? " optional" : "",
-				anim_name));
+				anim.texture));
 
 		// Flags
 		if (anim.allow_decals)
@@ -1258,12 +1477,12 @@ void Animdefs::writeAnimations(string& output)
 // -----------------------------------------------------------------------------
 // Writes all switches to [output] in ANIMDEFS format
 // -----------------------------------------------------------------------------
-void Animdefs::writeSwitches(string& output)
+void Animdefs::writeSwitches(string& output) const
 {
 	output += "// Switches\n";
 
 	vector<string> parts;
-	for (const auto& [switch_name, sw] : switches_)
+	for (const auto& sw : switches_)
 	{
 		parts.clear();
 
@@ -1279,7 +1498,7 @@ void Animdefs::writeSwitches(string& output)
 		case SwitchGame::Strife:         game = "strife"; break;
 		default:                         game = "any"; break;
 		}
-		parts.push_back(fmt::format("switch {} {}", game, switch_name));
+		parts.push_back(fmt::format("switch {} {}", game, sw.texture));
 
 		// On sequence
 		if (!sw.on.empty())
@@ -1363,9 +1582,6 @@ CONSOLE_COMMAND(test_animdefs, 0, false)
 		animdefs.fireTextures().size(),
 		animdefs.noTrimTextures().size(),
 		entry->name());
-
-	ArchiveEntry temp;
-	animdefs.writeAnimdefs(temp);
 }
 
 CONSOLE_COMMAND(test_animated, 0, false)
@@ -1380,8 +1596,8 @@ CONSOLE_COMMAND(test_animated, 0, false)
 
 	log::info("Loaded {} animations from {}", animdefs.animations().size(), entry->name());
 
-	ArchiveEntry temp;
-	animdefs.writeSwantbls(temp);
+	auto temp = entry->parent()->addNewEntry("ANIMATED", entry->index(), entry->parentDir());
+	animdefs.writeAnimated(*temp);
 }
 
 CONSOLE_COMMAND(test_switches, 0, false)
@@ -1396,6 +1612,23 @@ CONSOLE_COMMAND(test_switches, 0, false)
 
 	log::info("Loaded {} switches from {}", animdefs.switches().size(), entry->name());
 
-	ArchiveEntry temp;
-	animdefs.writeSwantbls(temp);
+	auto temp = entry->parent()->addNewEntry("SWITCHES", entry->index(), entry->parentDir());
+	animdefs.writeSwitches(*temp);
+}
+
+CONSOLE_COMMAND(test_swantbls, 0, false)
+{
+	auto entry = maineditor::currentEntry();
+	if (!entry)
+		return;
+
+	Animdefs animdefs;
+	if (!animdefs.readSwantbls(*entry))
+		return;
+
+	log::info(
+		"Loaded {} animations and {} switches from {}",
+		animdefs.animations().size(),
+		animdefs.switches().size(),
+		entry->name());
 }

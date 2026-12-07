@@ -49,9 +49,6 @@ namespace entryoperations
 	bool copyGfxOffsets(ArchiveEntry& entry);
 	bool pasteGfxOffsets(const vector<ArchiveEntry*>& entries);
 
-	// ANIMATED/SWITCHES
-	bool convertSwanTbls(const ArchiveEntry* entry, MemChunk* animdata, bool switches);
-
 	// Audio
 	bool convertWavToDSound(const vector<ArchiveEntry*>& entries, UndoManager* undo_manager = nullptr);
 	bool convertSoundToWav(const vector<ArchiveEntry*>& entries, UndoManager* undo_manager = nullptr);
