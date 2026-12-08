@@ -118,7 +118,10 @@ void Input::setMouseState(MouseState state)
 
 	// Deactivate the previous tool controller, if any
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
+	{
 		tool_controller_->deactivate();
+		context_->renderer().clearToolOverlay();
+	}
 
 	tool_controller_ = nullptr;
 	mouse_state_ = state;
@@ -733,8 +736,27 @@ void Input::onKeyBindPress(string_view name)
 	// Send to tool controller, if any
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
 	{
-		if (tool_controller_->onKeyBindPress(name))
+		// Accept changes done by tool and deactivate tool
+		if (name == "map_edit_accept")
+		{
+			tool_controller_->apply();
+			setMouseState(Input::MouseState::Normal);
 			return;
+		}
+
+		// Cancel changes done by tool and deactivate tool
+		else if (name == "map_edit_cancel")
+		{
+			tool_controller_->cancel();
+			setMouseState(Input::MouseState::Normal);
+			return;
+		}
+
+		// Forward any other key binds and consume them if handled
+		else if (tool_controller_->onKeyBindPress(name))
+		{
+			return;
+		}
 	}
 
 	// Handle keybinds depending on mode

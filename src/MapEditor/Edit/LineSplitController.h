@@ -25,7 +25,7 @@ public:
 
 	gl::draw2d::ToolOverlay* overlay() override;
 
-	void apply();
+	void apply() override;
 
 	bool onKeyBindPress(string_view name) override;
 private:

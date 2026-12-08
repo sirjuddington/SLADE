@@ -116,8 +116,7 @@ void LineSplitController::deactivate()
 	// End the operation
 	context_->lineSplit().deactivate();
 
-	// Clean up
-	context_->selection().clear();
+	// Clean up help text
 	context_->setFeatureHelp({});
 }
 
@@ -138,6 +137,9 @@ void LineSplitController::apply()
 	context_->beginUndoRecord("Split lines", true, true, false);
 	context_->lineSplit().apply();
 	context_->endUndoRecord();
+
+	// Clear the selection as the selected lines have been changed by the split
+	context_->selection().clear();
 }
 
 // -----------------------------------------------------------------------------
@@ -145,21 +147,8 @@ void LineSplitController::apply()
 // -----------------------------------------------------------------------------
 bool LineSplitController::onKeyBindPress(string_view name)
 {
-	// Accept line draw
-	if (name == "map_edit_accept")
-	{
-		apply();
-		context_->input().setMouseState(Input::MouseState::Normal);
-	}
-
-	// Cancel line draw
-	else if (name == "map_edit_cancel")
-	{
-		context_->input().setMouseState(Input::MouseState::Normal);
-	}
-
 	// Increase line split count
-	else if (name == "me2d_split_reg_inc")
+	if (name == "me2d_split_reg_inc")
 	{
 		context_->lineSplit().changeSplits(1);
 	}

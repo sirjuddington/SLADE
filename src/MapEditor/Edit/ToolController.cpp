@@ -85,6 +85,22 @@ ToolOverlay* ToolController::overlay()
 }
 
 // -----------------------------------------------------------------------------
+// Apply the changes introduced
+// -----------------------------------------------------------------------------
+void ToolController::apply()
+{
+	// default implementation does nothing
+}
+
+// -----------------------------------------------------------------------------
+// Cancel the operation
+// -----------------------------------------------------------------------------
+void ToolController::cancel()
+{
+	// default implementation does nothing
+}
+
+// -----------------------------------------------------------------------------
 // Handle mouse movement
 // -----------------------------------------------------------------------------
 bool ToolController::mouseMove(int new_x, int new_y)
