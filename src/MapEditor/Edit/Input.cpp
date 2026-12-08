@@ -722,7 +722,7 @@ void Input::handleKeyBind2dView(string_view name)
 		mouse_down_pos_ = mouse_pos_;
 		panning_        = true;
 		if (mouse_state_ == MouseState::Normal)
-			context_->selection().clearHilight();
+			context_->selection().clearHilight(false);
 		context_->setCursor(ui::MouseCursor::Move);
 	}
 
