@@ -68,7 +68,7 @@ LineSplitOverlay::LineSplitOverlay(MapEditContext &context):
 // -----------------------------------------------------------------------------
 void LineSplitOverlay::drawOverlay(Context& dc) const
 {
-	LineSplit& line_split = context_->lineSplit();
+	const LineSplit& line_split = context_->lineSplit();
 
 	auto &intermediate_points = line_split.intermediatePoints();
 

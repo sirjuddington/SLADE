@@ -40,7 +40,7 @@ namespace mapeditor
 		gl::Camera&    camera() const { return *camera_; }
 		void           setUIScale(float scale) { ui_scale_ = scale; }
 		void           setToolOverlay(gl::draw2d::ToolOverlay* overlay) { tool_overlay_ = overlay; }
-		void           clearToolOverlay() { tool_overlay_ = 0; }
+		void           clearToolOverlay() { tool_overlay_ = nullptr; }
 
 		void forceUpdate(bool update_2d = true, bool update_3d = true) const;
 		void clearTextureCache() const;
@@ -82,7 +82,7 @@ namespace mapeditor
 		unique_ptr<gl::View>      view_screen_;
 		float                     ui_scale_ = 1.0f;
 		unique_ptr<gl::Camera>    camera_;
-		gl::draw2d::ToolOverlay*  tool_overlay_ = 0;
+		gl::draw2d::ToolOverlay*  tool_overlay_ = nullptr;
 
 		// OpenGL
 		unique_ptr<gl::VertexBuffer2D> vb_grid_;

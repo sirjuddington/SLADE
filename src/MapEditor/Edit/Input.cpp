@@ -120,7 +120,7 @@ void Input::setMouseState(MouseState state)
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
 		tool_controller_->deactivate();
 
-	tool_controller_ = 0;
+	tool_controller_ = nullptr;
 	mouse_state_ = state;
 }
 

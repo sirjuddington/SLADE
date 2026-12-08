@@ -98,7 +98,7 @@ private:
 
 	// Mouse
 	MouseState      mouse_state_          = MouseState::Normal;
-	ToolController *tool_controller_      = 0;
+	ToolController *tool_controller_      = nullptr;
 	bool            mouse_button_down_[5] = { false, false, false, false, false };
 	Vec2i           mouse_pos_            = { 0, 0 };
 	Vec2d           mouse_pos_map_        = { 0, 0 };

@@ -64,6 +64,7 @@ bool ToolController::canActivate()
 // -----------------------------------------------------------------------------
 void ToolController::activate()
 {
+	// Perform activation activities (default implementation does nothing)
 }
 
 // -----------------------------------------------------------------------------
@@ -71,6 +72,7 @@ void ToolController::activate()
 // -----------------------------------------------------------------------------
 void ToolController::deactivate()
 {
+	// Perform deactivation activities (default implementation does nothing)
 }
 
 // -----------------------------------------------------------------------------
@@ -78,6 +80,7 @@ void ToolController::deactivate()
 // -----------------------------------------------------------------------------
 ToolOverlay* ToolController::overlay()
 {
+	// Default implementation does not provide an overlay
 	return nullptr;
 }
 

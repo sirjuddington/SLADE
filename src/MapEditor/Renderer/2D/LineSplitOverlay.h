@@ -8,20 +8,17 @@ namespace slade
 	namespace mapeditor {
 		class MapEditContext;
 	} // namespace mapeditor
-namespace gl
+namespace gl::draw2d
 {
-	namespace draw2d
-	{
-		struct Context;
+	struct Context;
 
-		class LineSplitOverlay: public ToolOverlay
-		{
-		public:
-			LineSplitOverlay(mapeditor::MapEditContext &context);
-			void drawOverlay(Context& dc) const override;
-		private:
-			slade::mapeditor::MapEditContext *context_;
-		};
-	} // namespace draw2d
-} // namespace gl
+	class LineSplitOverlay: public ToolOverlay
+	{
+	public:
+		explicit LineSplitOverlay(mapeditor::MapEditContext &context);
+		void drawOverlay(Context& dc) const override;
+	private:
+		slade::mapeditor::MapEditContext *context_;
+	};
+} // namespace gl::draw2d
 } // namespace slade

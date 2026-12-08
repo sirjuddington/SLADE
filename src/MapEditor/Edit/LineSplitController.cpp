@@ -66,9 +66,9 @@ LineSplitController::LineSplitController(MapEditContext &context):
 bool LineSplitController::canActivate()
 {
 	// Check if at least one line is selected
-	ItemSelection &selection = context_->selection();
+	const ItemSelection &selection = context_->selection();
 
-	for (auto &item: selection)
+	for (const auto &item: selection)
 	{
 		if (item.type == ItemType::Line)
 			// We have at least one line selected
@@ -85,8 +85,8 @@ bool LineSplitController::canActivate()
 void LineSplitController::activate()
 {
 	// Start the operation
-	ItemSelection &selection = context_->selection();
-	std::vector<MapLine*> lines = selection.selectedLines();
+	const ItemSelection &selection = context_->selection();
+	const std::vector<MapLine*> lines = selection.selectedLines();
 
 	if (lines.empty()) {
 		// Nothing selected to process -> do not enter line split mode

@@ -61,7 +61,7 @@ DCVAR(Int, linesplit_count, 1, CVar::Flag::Save, "Number of splits per line")
 // -----------------------------------------------------------------------------
 // Beging splitting a line
 // -----------------------------------------------------------------------------
-void LineSplit::activate(std::vector<MapLine*> lines)
+void LineSplit::activate(const std::vector<MapLine*>& lines)
 {
 	lines_                = lines;
 

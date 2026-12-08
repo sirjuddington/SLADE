@@ -11,7 +11,7 @@ public:
 
 	explicit LineSplit(MapEditContext& context) : context_(&context) {}
 
-	void activate(std::vector<MapLine*> lines);
+	void activate(const std::vector<MapLine*>& lines);
 	void apply();
 	void deactivate();
 
