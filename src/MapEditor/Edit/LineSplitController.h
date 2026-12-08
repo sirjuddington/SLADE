@@ -19,11 +19,15 @@ public:
 	explicit LineSplitController(MapEditContext &context);
 	~LineSplitController() override;
 
+	std::string toolName() override { return "Line Splitting"; }
+
 	bool canActivate() override;
 	void activate() override;
 	void deactivate() override;
 
 	gl::draw2d::ToolOverlay* overlay() override;
+
+	void populateFeatureHelp(std::vector<string>& help_lines) override;
 
 	void apply() override;
 

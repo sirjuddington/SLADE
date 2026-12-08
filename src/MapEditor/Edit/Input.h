@@ -94,6 +94,8 @@ public:
 	static string mouseButtonKBName(MouseButton button);
 
 private:
+	void deactivateToolController();
+
 	MapEditContext* context_ = nullptr;
 
 	// Mouse
