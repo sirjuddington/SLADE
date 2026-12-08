@@ -19,7 +19,7 @@ public:
 	explicit CurveToolController(MapEditContext &context);
 	~CurveToolController() override;
 
-	std::string toolName() { return "Curve Tool"; }
+	std::string toolName() override { return "Curve Tool"; }
 
 	bool canActivate() override;
 	void activate() override;

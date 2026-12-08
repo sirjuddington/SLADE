@@ -65,7 +65,7 @@ DCVAR(Float, curve_angle, 90, CVar::Flag::Save, "Angle between curve ends in deg
 // -----------------------------------------------------------------------------
 // Begin applying a curve to a line
 // -----------------------------------------------------------------------------
-void CurveTool::begin(std::vector<MapLine*> lines)
+void CurveTool::begin(const std::vector<MapLine*>& lines)
 {
 	for (MapLine *line: lines)
 		curves_.emplace_back(line);
@@ -82,49 +82,7 @@ void CurveTool::apply()
 	// Go through all curves
 	for (Curve& curve: curves_)
 	{
-		// First add the curve
-		auto &curve_points = curve.curve_points;
-		std::vector<Vec2d> points;
-		points.push_back(curve.lineStart());
-		points.insert(points.end(), curve_points.begin(), curve_points.end());
-		points.push_back(curve.lineEnd());
-		context_->map().createPolyline(points);
-
-		// Then update the sectors and remove the lines
-		MapSector *backSector = curve.backSector();
-
-		// Trace the outline of the front sector
-		SectorBuilder sectorBuilder;
-		sectorBuilder.traceSector(&context_->map(), curve.line, !curve_flip);
-
-		if (!backSector)
-		{
-			// There is no back sector, so removing the line will make the front face disappear
-			// This is independent of whether the front face was just created (due to closing
-			// the line with the curve), or whether there already was a face on that side
-
-			// Go through all inner sides of the front face and remove them
-			std::vector<unsigned> sides_to_remove;
-			for (const SectorBuilder::Edge& edge: sectorBuilder.edges())
-			{
-				MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
-
-				if (side)
-					sides_to_remove.push_back(side->index());
-			}
-
-			context_->map().removeSides(sides_to_remove);
-		}
-		else
-		{
-			// The back sector spills over into the front sector
-			// We copy the back sector to all parts of the front sector
-
-			sectorBuilder.createSector(backSector);
-		}
-
-		// Finally remove the original line
-		context_->map().removeLine(curve.line);
+		applyCurve(curve);
 	}
 
 	curves_.clear();
@@ -138,6 +96,56 @@ void CurveTool::cancel()
 	curves_.clear();
 }
 
+
+// -----------------------------------------------------------------------------
+// Applies a single curve
+// -----------------------------------------------------------------------------
+void CurveTool::applyCurve(Curve& curve)
+{
+	// First add the curve
+	auto &curve_points = curve.curve_points;
+	std::vector<Vec2d> points;
+	points.push_back(curve.lineStart());
+	points.insert(points.end(), curve_points.begin(), curve_points.end());
+	points.push_back(curve.lineEnd());
+	context_->map().createPolyline(points);
+
+	// Then update the sectors and remove the lines
+	MapSector *backSector = curve.backSector();
+
+	// Trace the outline of the front sector
+	SectorBuilder sectorBuilder;
+	sectorBuilder.traceSector(&context_->map(), curve.line, !curve_flip);
+
+	if (!backSector)
+	{
+		// There is no back sector, so removing the line will make the front face disappear
+		// This is independent of whether the front face was just created (due to closing
+		// the line with the curve), or whether there already was a face on that side
+
+		// Go through all inner sides of the front face and remove them
+		std::vector<unsigned> sides_to_remove;
+		for (const SectorBuilder::Edge& edge: sectorBuilder.edges())
+		{
+			const MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
+
+			if (side)
+				sides_to_remove.push_back(side->index());
+		}
+
+		context_->map().removeSides(sides_to_remove);
+	}
+	else
+	{
+		// The back sector spills over into the front sector
+		// We copy the back sector to all parts of the front sector
+
+		sectorBuilder.createSector(backSector);
+	}
+
+	// Finally remove the original line
+	context_->map().removeLine(curve.line);
+}
 
 // -----------------------------------------------------------------------------
 // Calculate the curve points
@@ -178,7 +186,7 @@ MapSide *CurveTool::Curve::backSide() const
 // -----------------------------------------------------------------------------
 MapSector* CurveTool::Curve::frontSector() const
 {
-	MapSide* side = frontSide();
+	const MapSide* side = frontSide();
 	if (!side)
 		return nullptr;
 	
@@ -190,7 +198,7 @@ MapSector* CurveTool::Curve::frontSector() const
 // -----------------------------------------------------------------------------
 MapSector* CurveTool::Curve::backSector() const
 {
-	MapSide* side = backSide();
+	const MapSide* side = backSide();
 	if (!side)
 		return nullptr;
 	
@@ -225,7 +233,7 @@ void CurveTool::Curve::calculatePoints()
 	// Vector along the line
 	const Vec2d xvec = end - start;
 	// The front side of a line in DOOM is turned CCW from the line direction
-	const Vec2d yvec = Vec2d(xvec.y, -xvec.x);
+	const auto yvec = Vec2d(xvec.y, -xvec.x);
 	const double xlength = glm::length(xvec);
 
 	const double half_angle = curve_angle * slade::math::PI / 180.0 / 2.0;

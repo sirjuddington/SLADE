@@ -73,7 +73,7 @@ CurveToolOverlay::~CurveToolOverlay() = default;
 // -----------------------------------------------------------------------------
 void CurveToolOverlay::drawOverlay(Context& dc) const
 {
-	CurveTool& curve_tool = context_->curveTool();
+	const auto& curve_tool = context_->curveTool();
 
 	auto& curves = curve_tool.curves();
 

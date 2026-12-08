@@ -1136,7 +1136,7 @@ void SLADEMap::createPolyline(const std::vector<Vec2d>& points)
 	}
 
 	// Create vertices
-	for (auto& draw_point : collected_points)
+	for (const auto& draw_point : collected_points)
 		createVertex(draw_point, 1);
 
 	// Create lines
