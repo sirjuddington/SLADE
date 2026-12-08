@@ -84,6 +84,11 @@ const string update_check_url{
 };
 } // namespace
 
+namespace slade::app
+{
+extern bool exception_handling;
+}
+
 #ifdef __WXMSW__
 // Exception info for the current fatal exception (defined in wxWidgets, only valid inside OnFatalException)
 extern EXCEPTION_POINTERS* wxGlobalSEInformation;
@@ -420,6 +425,7 @@ void SLADEWxApp::OnFatalException()
 {
 #ifndef _DEBUG
 	// Avoid re-entrancy
+	app::exception_handling              = true;
 	static bool handling_fatal_exception = false;
 	if (handling_fatal_exception)
 		return;

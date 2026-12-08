@@ -1,6 +1,7 @@
 
 #include "Main.h"
 #include "GLCanvas.h"
+#include "Application/App.h"
 #include "Graphics/Palette/Palette.h"
 #include "OpenGL/Draw2D.h"
 #include "OpenGL/GLTexture.h"
@@ -246,7 +247,7 @@ void GLCanvas::onPaint(wxPaintEvent& e)
 {
 	wxPaintDC dc(this);
 
-	if (!IsShown())
+	if (!IsShown() || app::handlingException())
 		return;
 
 	// Set context to this window

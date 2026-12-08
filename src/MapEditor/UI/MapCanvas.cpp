@@ -656,6 +656,9 @@ void MapCanvas::onMouseEnter(wxMouseEvent& e)
 // -----------------------------------------------------------------------------
 void MapCanvas::onIdle(wxIdleEvent& e)
 {
+	if (app::handlingException())
+		return;
+
 	update();
 
 	// If a frame is imminent (within ~15ms), keep requesting idle events so

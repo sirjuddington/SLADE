@@ -25,6 +25,7 @@ namespace app
 	void saveConfiguration();
 	void exit(bool save_config);
 	void handleException();
+	bool handlingException();
 
 	// Version
 	struct Version
