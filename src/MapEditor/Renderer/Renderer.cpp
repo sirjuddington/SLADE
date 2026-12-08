@@ -1250,6 +1250,8 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 // -----------------------------------------------------------------------------
 void Renderer::drawMap3d(bool focused) const
 {
+	gl::enableMSAA();
+
 	// Setup camera
 	camera_->setProjection(view_->size().x, view_->size().y, 2.0f, 40000.0f, map3d_fov);
 
@@ -1269,6 +1271,8 @@ void Renderer::drawMap3d(bool focused) const
 	for (auto& animation : animations_)
 		if (animation->mode3d())
 			animation->draw(*renderer_3d_, *camera_, *view_);
+
+	gl::enableMSAA(false);
 }
 
 // -----------------------------------------------------------------------------

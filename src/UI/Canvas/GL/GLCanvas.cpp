@@ -268,6 +268,9 @@ void GLCanvas::onPaint(wxPaintEvent& e)
 	// Set normal blending
 	gl::resetBlend();
 
+	// Disable MSAA by default
+	gl::enableMSAA(false);
+
 	// Draw checkered background if needed
 	if (bg_style_ == BGStyle::Checkered)
 		drawCheckeredBackground();
