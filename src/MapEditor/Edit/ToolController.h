@@ -15,11 +15,15 @@ class ToolController
 public:
 	virtual ~ToolController();
 
+	virtual std::string toolName() = 0;
+
 	virtual bool canActivate();
 	virtual void activate();
 	virtual void deactivate();
 
 	virtual gl::draw2d::ToolOverlay *overlay();
+
+	virtual void populateFeatureHelp(std::vector<string>& help_lines);
 	
 	virtual void apply();
 	virtual void cancel();

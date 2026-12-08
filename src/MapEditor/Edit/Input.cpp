@@ -116,14 +116,8 @@ void Input::setMouseState(MouseState state)
 		return;
 	}
 
-	// Deactivate the previous tool controller, if any
-	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
-	{
-		tool_controller_->deactivate();
-		context_->renderer().clearToolOverlay();
-	}
+	deactivateToolController();
 
-	tool_controller_ = nullptr;
 	mouse_state_ = state;
 }
 
@@ -135,22 +129,33 @@ void Input::setToolController(ToolController *delegate)
 	if (!delegate->canActivate())
 		return;
 
-	// Deactivate the previous tool controller, if any
-	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
-	{
-		tool_controller_->deactivate();
-		context_->renderer().clearToolOverlay();
-	}
+	deactivateToolController();
 
 	// Activate the new controller
 	mouse_state_ = MouseState::GenericTool;
 	tool_controller_ = delegate;
 	tool_controller_->activate();
 
+	// Activate the tool overlay, if any
 	if (auto *overlay = tool_controller_->overlay())
 	{
 		context_->renderer().setToolOverlay(overlay);
 	}
+
+	// Populate the feature help
+	std::vector<string> added_context_help;
+	tool_controller_->populateFeatureHelp(added_context_help);
+	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
+	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
+
+	std::vector<string> context_help;
+	context_help.push_back(tool_controller_->toolName());
+	context_help.push_back(fmt::format("{} = Accept", key_accept));
+	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
+	context_help.insert(context_help.end(),
+						added_context_help.begin(),
+						added_context_help.end());
+	context_->setFeatureHelp(context_help);
 }
 
 // -----------------------------------------------------------------------------
@@ -1429,4 +1434,18 @@ string Input::mouseButtonKBName(MouseButton button)
 	case Mouse5: return "mouse5";
 	default:     return fmt::format("mouse{}", static_cast<int>(button));
 	}
+}
+
+// -----------------------------------------------------------------------------
+// Deactivate the previous tool controller, if any
+// -----------------------------------------------------------------------------
+void Input::deactivateToolController()
+{
+	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
+	{
+		tool_controller_->deactivate();
+		context_->renderer().clearToolOverlay();
+		context_->setFeatureHelp({});
+	}
+	tool_controller_ = nullptr;
 }
