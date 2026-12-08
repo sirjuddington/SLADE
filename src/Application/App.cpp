@@ -89,6 +89,7 @@ int             temp_fail_count = 0;
 bool            init_ok         = false;
 static bool     exiting         = false;
 std::thread::id main_thread_id;
+bool            exception_handling = false;
 
 // Version
 Version version_num{ 3, 3, 2, 0 };
@@ -869,6 +870,8 @@ void app::handleException()
 									 .snippets(true)
 									 .snippet_context(2);
 
+	exception_handling = true;
+
 	CPPTRACE_TRY
 	{
 		cpptrace::rethrow();
@@ -883,14 +886,25 @@ void app::handleException()
 			stack_trace_full = formatter_full.format(trace);
 		}
 
-		ui::ExceptionDialog dlg(wxTheApp->GetTopWindow(), ex.what(), stack_trace, stack_trace_full);
-		dlg.CenterOnParent();
-		dlg.ShowModal();
-
 		log::error("Unhandled exception: {}", ex.what());
 		if (!stack_trace.empty())
 			log::error(stack_trace);
+
+		ui::ExceptionDialog dlg(wxTheApp->GetTopWindow(), ex.what(), stack_trace, stack_trace_full);
+		dlg.CenterOnParent();
+		dlg.ShowModal();
 	}
+
+	exception_handling = false;
+}
+
+// -----------------------------------------------------------------------------
+// Returns true if the application is currently handling an exception
+// (eg. the exception or crash dialog is currently showing)
+// -----------------------------------------------------------------------------
+bool app::handlingException()
+{
+	return exception_handling;
 }
 
 // ----------------------------------------------------------------------------

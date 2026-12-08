@@ -402,6 +402,18 @@ gl::Info gl::sysInfo()
 }
 
 // -----------------------------------------------------------------------------
+// Enables or disables multisample anti-aliasing (MSAA) based on [enable]
+// -----------------------------------------------------------------------------
+void gl::enableMSAA(bool enable)
+{
+	const auto msaa_enabled = glIsEnabled(GL_MULTISAMPLE);
+	if (enable && !msaa_enabled)
+		glEnable(GL_MULTISAMPLE);
+	else if (!enable && msaa_enabled)
+		glDisable(GL_MULTISAMPLE);
+}
+
+// -----------------------------------------------------------------------------
 // Creates a new OpenGL buffer and returns its ID
 // -----------------------------------------------------------------------------
 unsigned gl::createBuffer()

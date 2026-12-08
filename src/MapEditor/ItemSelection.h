@@ -51,8 +51,10 @@ public:
 
 	unsigned size() const { return selection_.size(); }
 	bool     empty() const { return selection_.empty(); }
-	void     clearHilight()
+	void     clearHilight(bool unlock = true)
 	{
+		if (unlock)
+			hilight_lock_ = false;
 		if (!hilight_lock_)
 			hilight_ = {};
 	}

@@ -19,5 +19,6 @@ A `.clang-format` file is provided in the `src/` directory to keep the general c
 
 ## C++ Features
 
-- Prefer using `auto` for variable assignment, eg. `auto foo = bar();` instead of `int foo = bar();`
+- Prefer using `auto` for variable assignment, eg. `auto foo = bar();` instead of `SomeLongClassName foo = bar();`
   - Be careful to use `auto&` where a function returns a reference to avoid unintended copying
+- Use `nullptr` to represent null pointers, not `NULL` or `0`

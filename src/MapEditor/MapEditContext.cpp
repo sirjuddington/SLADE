@@ -538,7 +538,7 @@ void MapEditContext::update(double frametime)
 		// Update hilight
 		if (input_->mouseState() == Input::MouseState::MouseLook && !map3d_mlook_always)
 		{
-			selection_->clearHilight();
+			selection_->clearHilight(false);
 			info_showing_ = false;
 			mapeditor::openObjectProperties(nullptr);
 		}

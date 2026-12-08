@@ -52,6 +52,7 @@ namespace gl
 	void           setBlend(Blend blend);
 	void           resetBlend();
 	Info           sysInfo();
+	void           enableMSAA(bool enable = true);
 
 	inline glm::mat4 identityMatrix()
 	{
