@@ -15,6 +15,7 @@ namespace gl
 	namespace draw2d
 	{
 		struct Context;
+		class ToolOverlay;
 	}
 } // namespace gl
 
@@ -38,6 +39,8 @@ namespace mapeditor
 		float          uiScale() const { return ui_scale_; }
 		gl::Camera&    camera() const { return *camera_; }
 		void           setUIScale(float scale) { ui_scale_ = scale; }
+		void           setToolOverlay(gl::draw2d::ToolOverlay* overlay) { tool_overlay_ = overlay; }
+		void           clearToolOverlay() { tool_overlay_ = nullptr; }
 
 		void forceUpdate(bool update_2d = true, bool update_3d = true) const;
 		void clearTextureCache() const;
@@ -79,6 +82,7 @@ namespace mapeditor
 		unique_ptr<gl::View>      view_screen_;
 		float                     ui_scale_ = 1.0f;
 		unique_ptr<gl::Camera>    camera_;
+		gl::draw2d::ToolOverlay*  tool_overlay_ = nullptr;
 
 		// OpenGL
 		unique_ptr<gl::VertexBuffer2D> vb_grid_;
@@ -113,7 +117,6 @@ namespace mapeditor
 		void drawThingQuickAngleLines(gl::draw2d::Context& dc) const;
 		void drawLineLength(gl::draw2d::Context& dc, const Vec2d& p1, const Vec2d& p2) const;
 		void drawLineDrawLines(gl::draw2d::Context& dc, bool snap_nearest_vertex) const;
-		void drawLineSplitPoints(gl::draw2d::Context& dc) const;
 		void drawPasteLines(gl::draw2d::Context& dc) const;
 		void drawObjectEdit(gl::draw2d::Context& dc) const;
 		void drawMap2d(gl::draw2d::Context& dc, bool focused) const;
