@@ -851,7 +851,7 @@ bool CTexture::swapPatches(size_t p1, size_t p2)
 bool CTexture::replacePatches(vector<unique_ptr<CTPatch>>& new_patches)
 {
 	// Check patch type mismatch
-	if (!new_patches.empty() && new_patches[0]->isExtended() != patches_[0]->isExtended())
+	if (!new_patches.empty() && new_patches[0]->isExtended() != isExtended())
 		return false;
 
 	std::swap(patches_, new_patches);
