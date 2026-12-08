@@ -68,6 +68,12 @@ bool LineSplitController::canActivate()
 	// Check if at least one line is selected
 	const ItemSelection &selection = context_->selection();
 
+	if (selection.hilightedLine())
+	{
+		// We have at least a hilighted line
+		return true;
+	}
+
 	for (const auto &item: selection)
 	{
 		if (item.type == ItemType::Line)
