@@ -1,0 +1,34 @@
+#pragma once
+
+#include "Input.h"
+
+namespace slade
+{
+	namespace gl::draw2d {
+		class ToolOverlay;
+	} // namespace slade::gl::draw2d
+
+namespace mapeditor
+{
+class ToolController
+{
+public:
+	virtual ~ToolController();
+
+	virtual bool canActivate();
+	virtual void activate();
+	virtual void deactivate();
+
+	virtual gl::draw2d::ToolOverlay *overlay();
+	
+	virtual void apply();
+	virtual void cancel();
+	
+	virtual bool mouseMove(int new_x, int new_y);
+	virtual bool mouseDown(Input::MouseButton button, int x, int y, bool double_click = false);
+	virtual bool mouseUp(Input::MouseButton button);
+	virtual bool onKeyBindPress(string_view name);
+	virtual bool onKeyBindRelease(string_view name);
+};
+} // namespace slade::mapeditor
+} // namespace slade
