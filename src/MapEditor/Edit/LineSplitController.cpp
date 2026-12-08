@@ -31,7 +31,6 @@
 //
 // -----------------------------------------------------------------------------
 #include "Main.h"
-#include "Input.h"
 #include "General/KeyBind.h"
 #include "LineSplitController.h"
 #include "LineSplit.h"
@@ -67,6 +66,12 @@ bool LineSplitController::canActivate()
 {
 	// Check if at least one line is selected
 	const ItemSelection &selection = context_->selection();
+
+	if (selection.hilightedLine())
+	{
+		// We have at least a hilighted line
+		return true;
+	}
 
 	for (const auto &item: selection)
 	{
