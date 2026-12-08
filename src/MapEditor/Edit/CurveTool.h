@@ -18,7 +18,7 @@ namespace slade
 				MapLine  *line = nullptr;
 				std::vector<Vec2d>  curve_points;
 
-				Curve(MapLine *line, const std::vector<Vec2d>& initial_curve = std::vector<Vec2d>()):line(line), curve_points(initial_curve) {}
+				explicit Curve(MapLine *line, const std::vector<Vec2d>& initial_curve = std::vector<Vec2d>()):line(line), curve_points(initial_curve) {}
 
 				MapSide *frontSide() const;
 				MapSide *backSide() const;
@@ -34,7 +34,7 @@ namespace slade
 
 			explicit CurveTool(MapEditContext& context) : context_(&context) {}
 
-			void begin(std::vector<MapLine*> lines);
+			void begin(const std::vector<MapLine*>& lines);
 			void apply();
 			void cancel();
 
@@ -42,6 +42,8 @@ namespace slade
 
 			const std::vector<Curve>& curves() const { return curves_; }
 		private:
+			void applyCurve(Curve& curve);
+
 			MapEditContext*     context_;
 			std::vector<Curve>	curves_;
 

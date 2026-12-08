@@ -7,7 +7,7 @@ namespace slade
 class CurveToolPanel : public wxPanel
 {
 public:
-	CurveToolPanel(wxWindow* parent);
+	explicit CurveToolPanel(wxWindow* parent);
 	~CurveToolPanel() override = default;
 
 	bool Show(bool show = true) override;
