@@ -229,10 +229,10 @@ void SlopeSpecials::processThing(const MapThing& thing)
 void SlopeSpecials::clearSpecials()
 {
 	plane_align_specials_.clear();
+	sorted_slope_things_.clear();
 	line_slope_things_.clear();
 	sector_tilt_things_.clear();
 	vavoom_things_.clear();
-	sorted_slope_things_.clear();
 	copy_slope_things_.clear();
 	vertex_height_things_.clear();
 	plane_copy_specials_.clear();
@@ -386,6 +386,7 @@ void SlopeSpecials::sectorDeleted(const MapSector& sector)
 		if (line_slope_things_[i].containing_sector == &sector)
 		{
 			vectorAddUnique(sectors_to_update_, line_slope_things_[i].target);
+			sorted_slope_things_.clear();
 			line_slope_things_.erase(line_slope_things_.begin() + i);
 			specials_updated_ = true;
 			continue;

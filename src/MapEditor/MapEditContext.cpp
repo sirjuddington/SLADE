@@ -571,7 +571,10 @@ void MapEditContext::update(double frametime)
 						switch (baseItemType(hl.type))
 						{
 						case ItemType::Vertex: openObjectProperties(map().vertex(hl.index)); break;
-						case ItemType::Side:   openObjectProperties(map().side(hl.index)->parentLine()); break;
+						case ItemType::Side:
+							if (auto side = map().side(hl.index))
+								openObjectProperties(side->parentLine());
+							break;
 						case ItemType::Sector: openObjectProperties(map().sector(hl.index)); break;
 						case ItemType::Thing:  openObjectProperties(map().thing(hl.index)); break;
 						default:               openObjectProperties(nullptr); break;

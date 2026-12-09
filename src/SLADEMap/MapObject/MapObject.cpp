@@ -136,7 +136,6 @@ void MapObject::copy(MapObject* c)
 	if (!c->properties_.empty())
 	{
 		properties_ = c->properties_;
-		parent_map_ = c->parent_map_;
 		filtered_   = c->filtered_;
 	}
 }
