@@ -81,11 +81,10 @@ void SlopeSpecials::addLineSlopeThing(const MapThing& thing, SectorSurfaceType s
 		if (!lst.target)
 			continue;
 
+		sorted_slope_things_.clear();
 		line_slope_things_.push_back(lst);
 		specials_updated_ = true;
 	}
-
-	sorted_slope_things_.clear();
 }
 
 void SlopeSpecials::applyLineSlopeThing(const LineSlopeThing& special)
@@ -125,8 +124,8 @@ void SlopeSpecials::addSectorTiltThing(const MapThing& thing, SectorSurfaceType 
 		return;
 	}
 
-	sector_tilt_things_.push_back(stt);
 	sorted_slope_things_.clear();
+	sector_tilt_things_.push_back(stt);
 	specials_updated_ = true;
 }
 
@@ -203,8 +202,8 @@ void SlopeSpecials::addVavoomSlopeThing(const MapThing& thing, SectorSurfaceType
 		}
 
 		vst.line = lines[a];
-		vavoom_things_.push_back(vst);
 		sorted_slope_things_.clear();
+		vavoom_things_.push_back(vst);
 		specials_updated_ = true;
 
 		return;
@@ -233,20 +232,6 @@ void SlopeSpecials::applyVavoomSlopeThing(const VavoomSlopeThing& special)
 
 void SlopeSpecials::removeSlopeThing(const MapThing& thing)
 {
-	// Remove from combined slope things list
-	unsigned i = 0;
-	while (i < sorted_slope_things_.size())
-	{
-		if (sorted_slope_things_[i]->thing == &thing)
-		{
-			vectorAddUnique(sectors_to_update_, sorted_slope_things_[i]->target);
-			sorted_slope_things_.erase(sorted_slope_things_.begin() + i);
-			specials_updated_ = true;
-			continue;
-		}
-		i++;
-	}
-
 	// Remove from individual slope thing lists
 	auto remove_slope_thing = [this](const MapThing& thing, auto& vec)
 	{
@@ -256,6 +241,7 @@ void SlopeSpecials::removeSlopeThing(const MapThing& thing)
 			if (vec[i].thing == &thing)
 			{
 				vectorAddUnique(sectors_to_update_, vec[i].target);
+				sorted_slope_things_.clear();
 				vec.erase(vec.begin() + i);
 				specials_updated_ = true;
 				continue;

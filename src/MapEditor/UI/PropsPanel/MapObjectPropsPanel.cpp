@@ -1056,12 +1056,16 @@ void MapObjectPropsPanel::openObjects(vector<MapObject*>& objects)
 	{
 		bool has_side1 = false;
 		bool has_side2 = false;
-		if (auto prop = pg_properties_->GetProperty(wxS("sidefront"));
-			prop && !prop->IsValueUnspecified() && prop->GetValue().GetInteger() >= 0)
-			has_side1 = true;
-		if (auto prop = pg_properties_->GetProperty(wxS("sideback"));
-			prop && !prop->IsValueUnspecified() && prop->GetValue().GetInteger() >= 0)
-			has_side2 = true;
+		for (auto object : objects)
+		{
+			if (dynamic_cast<MapLine*>(object)->s1())
+				has_side1 = true;
+			if (dynamic_cast<MapLine*>(object)->s2())
+				has_side2 = true;
+
+			if (has_side1 && has_side2)
+				break;
+		}
 
 		// Enable/disable side properties
 		if (has_side1)
