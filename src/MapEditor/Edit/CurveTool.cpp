@@ -111,13 +111,13 @@ void CurveTool::applyCurve(Curve& curve)
 	context_->map().createPolyline(points);
 
 	// Then update the sectors and remove the lines
-	MapSector *backSector = curve.backSector();
+	MapSector *back_sector = curve.backSector();
 
 	// Trace the outline of the front sector
-	SectorBuilder sectorBuilder;
-	sectorBuilder.traceSector(&context_->map(), curve.line, !curve_flip);
+	SectorBuilder sector_builder;
+	sector_builder.traceSector(&context_->map(), curve.line, !curve_flip);
 
-	if (!backSector)
+	if (!back_sector)
 	{
 		// There is no back sector, so removing the line will make the front face disappear
 		// This is independent of whether the front face was just created (due to closing
@@ -125,7 +125,7 @@ void CurveTool::applyCurve(Curve& curve)
 
 		// Go through all inner sides of the front face and remove them
 		std::vector<unsigned> sides_to_remove;
-		for (const SectorBuilder::Edge& edge: sectorBuilder.edges())
+		for (const SectorBuilder::Edge& edge: sector_builder.edges())
 		{
 			const MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
 
@@ -140,7 +140,7 @@ void CurveTool::applyCurve(Curve& curve)
 		// The back sector spills over into the front sector
 		// We copy the back sector to all parts of the front sector
 
-		sectorBuilder.createSector(backSector);
+		sector_builder.createSector(back_sector);
 	}
 
 	// Finally remove the original line

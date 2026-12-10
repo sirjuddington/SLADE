@@ -92,11 +92,11 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent) : wxPanel{ parent, -1 }
 	split_count_->SetRange(1, 1000);
 
 	// Connect update handler
-	choice_shape_->Bind(wxEVT_CHOICE, &CurveToolPanel::OnShapeChanged, this);
-	check_flip_->Bind(wxEVT_CHECKBOX, &CurveToolPanel::OnChanged, this);
-	split_count_->Bind(wxEVT_SPINCTRL, &CurveToolPanel::OnChanged, this);
-	text_distance_->Bind(wxEVT_TEXT, &CurveToolPanel::OnChanged, this);
-	text_angle_->Bind(wxEVT_TEXT, &CurveToolPanel::OnChanged, this);
+	choice_shape_->Bind(wxEVT_CHOICE, &CurveToolPanel::onShapeChanged, this);
+	check_flip_->Bind(wxEVT_CHECKBOX, &CurveToolPanel::onChanged, this);
+	split_count_->Bind(wxEVT_SPINCTRL, &CurveToolPanel::onChanged, this);
+	text_distance_->Bind(wxEVT_TEXT, &CurveToolPanel::onChanged, this);
+	text_angle_->Bind(wxEVT_TEXT, &CurveToolPanel::onChanged, this);
 
 	// Layout
 	sizer_main_ = new wxWrapSizer(wxHORIZONTAL, wxREMOVE_LEADING_SPACES);
@@ -143,7 +143,7 @@ bool CurveToolPanel::Show(bool show)
 // -----------------------------------------------------------------------------
 // Update configuration and display when values change
 // -----------------------------------------------------------------------------
-void CurveToolPanel::OnChanged(wxCommandEvent&)
+void CurveToolPanel::onChanged(wxCommandEvent&)
 {
 	StoreValues();
 	mapeditor::editContext().curveTool().update();
@@ -153,7 +153,7 @@ void CurveToolPanel::OnChanged(wxCommandEvent&)
 // -----------------------------------------------------------------------------
 // Update configuration and display when shape selection changes
 // -----------------------------------------------------------------------------
-void CurveToolPanel::OnShapeChanged(wxCommandEvent&)
+void CurveToolPanel::onShapeChanged(wxCommandEvent&)
 {
 	StoreValues();
 	showOptions(curve_circular);
