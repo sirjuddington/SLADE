@@ -252,16 +252,14 @@ void CurveTool::Curve::calculatePoints()
 	// Center of the ellipse
 	const Vec2d center = (start + end) / 2.0 - yvec_ellipse * cos(half_angle);
 
-	// Generate the points
+	// Generate the points between the endpoints
 	const double angle_step = 2*half_angle/(1+curve_split_count);
 	double angle = -half_angle + angle_step;
 	
 	curve_points.clear();
-	curve_points.push_back(start);
 	for (unsigned i = 0; i < curve_split_count; i++)
 	{
 		curve_points.push_back(center + xvec_ellipse * sin(angle) + yvec_ellipse * cos(angle));
 		angle += angle_step;
 	}
-	curve_points.push_back(end);
 }
