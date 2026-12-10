@@ -12,8 +12,8 @@ public:
 
 	bool Show(bool show = true) override;
 private:
-	void OnChanged(wxCommandEvent&);
-	void OnShapeChanged(wxCommandEvent&);
+	void onChanged(wxCommandEvent&);
+	void onShapeChanged(wxCommandEvent&);
 	void LoadValues();
 	void StoreValues();
 
