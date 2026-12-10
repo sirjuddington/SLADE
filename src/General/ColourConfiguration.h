@@ -50,8 +50,6 @@ enum class MapEditor
 	ThingPath,
 	ThingPathDragon,
 	LineDraw,
-	LineSplit,
-	CurveTool,
 	Moving,
 	ObjectEdit,
 	SelBoxFill,

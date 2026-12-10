@@ -77,7 +77,7 @@ void CurveToolOverlay::drawOverlay(Context& dc) const
 
 	auto& curves = curve_tool.curves();
 
-	dc.setColourFromConfig(ccfg::MapEditor::CurveTool);
+	dc.setColourFromConfig(ccfg::MapEditor::LineDraw);
 
 	// Draw the lines
 	dc.line_thickness = 2.0f;
