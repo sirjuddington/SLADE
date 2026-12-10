@@ -74,7 +74,7 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent) : wxPanel{ parent, -1 }
 
 	val_distance.SetMin(0);
 	val_distance.SetPrecision(1);
-	val_angle.SetMin(0);
+	val_angle.SetMin(1);
 	val_angle.SetMax(180);
 	val_angle.SetPrecision(3);
 
