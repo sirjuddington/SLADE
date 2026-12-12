@@ -74,7 +74,7 @@ void LineSplitOverlay::drawOverlay(Context& dc) const
 
 	for (auto &points: intermediate_points)
 	{
-		dc.setColourFromConfig(colourconfig::MapEditor::LineSplit);
+		dc.setColourFromConfig(colourconfig::MapEditor::LineDraw);
 
 		// Draw points
 		auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;

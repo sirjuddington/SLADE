@@ -222,6 +222,14 @@ void mapeditor::showShapeDrawPanel(bool show)
 }
 
 // -----------------------------------------------------------------------------
+// Shows or hides the curve tool panel
+// -----------------------------------------------------------------------------
+void mapeditor::showCurveToolPanel(bool show)
+{
+	map_window->showCurveToolPanel(show);
+}
+
+// -----------------------------------------------------------------------------
 // Shows or hides the object edit panel and opens [group] if being shown
 // -----------------------------------------------------------------------------
 void mapeditor::showObjectEditPanel(bool show, ObjectEditGroup* group)

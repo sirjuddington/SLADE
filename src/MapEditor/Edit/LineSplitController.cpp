@@ -98,19 +98,6 @@ void LineSplitController::activate()
 		return;
 	}
 	context_->lineSplit().activate(lines);
-
-	// Setup help text
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
-	auto key_split_inc = KeyBind::bind("me2d_split_reg_inc").keysAsString();
-	auto key_split_dec = KeyBind::bind("me2d_split_reg_dec").keysAsString();
-	context_->setFeatureHelp(
-		{ "Line Splitting",
-			fmt::format("{} = Accept", key_accept),
-			fmt::format("{} = Cancel", key_cancel),
-			fmt::format("{} = Increase split count", key_split_inc),
-			fmt::format("{} = Decrease split count", key_split_dec)
-		});
 }
 
 // -----------------------------------------------------------------------------
@@ -120,9 +107,6 @@ void LineSplitController::deactivate()
 {
 	// End the operation
 	context_->lineSplit().deactivate();
-
-	// Clean up help text
-	context_->setFeatureHelp({});
 }
 
 // -----------------------------------------------------------------------------
@@ -131,6 +115,17 @@ void LineSplitController::deactivate()
 ToolOverlay* LineSplitController::overlay()
 {
 	return overlay_.get();
+}
+
+// -----------------------------------------------------------------------------
+// Provide key bind descriptions
+// -----------------------------------------------------------------------------
+void LineSplitController::populateFeatureHelp(std::vector<string>& help_lines)
+{
+	auto key_split_inc = KeyBind::bind("me2d_split_reg_inc").keysAsString();
+	auto key_split_dec = KeyBind::bind("me2d_split_reg_dec").keysAsString();
+	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
+	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
 }
 
 // -----------------------------------------------------------------------------

@@ -672,6 +672,7 @@ void KeyBind::initBinds()
 	addBind("me2d_split_lines", Keypress("S", KPM_CTRL | KPM_ALT), "Split line(s) at regular intervals", group);
 	addBind("me2d_split_reg_inc", Keypress("mwheelup", KPM_CTRL), "Increase number of splits", group);
 	addBind("me2d_split_reg_dec", Keypress("mwheeldown", KPM_CTRL), "Increase number of splits", group);
+	addBind("me2d_curve_tool", Keypress("C", KPM_CTRL | KPM_ALT), "Start curve tool", group);
 	addBind("me2d_lock_hilight", Keypress("H", KPM_CTRL), "Lock/unlock highlight", group);
 	addBind("me2d_begin_linedraw", Keypress("space"), "Begin line drawing", group);
 	addBind("me2d_begin_shapedraw", Keypress("space", KPM_SHIFT), "Begin shape drawing", group);
