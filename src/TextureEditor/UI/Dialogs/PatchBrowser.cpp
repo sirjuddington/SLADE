@@ -259,10 +259,9 @@ bool PatchBrowser::openPatchTable(PatchTable* table)
 
 // -----------------------------------------------------------------------------
 // Opens all loaded resource patches and textures, prioritising those from
-// [archive], except for the case of composite textures, which are ignored if
-// in [archive]
+// [archive], plus composite textures from [texture_lists]
 // -----------------------------------------------------------------------------
-bool PatchBrowser::openArchive(Archive* archive)
+bool PatchBrowser::openArchive(Archive* archive, const vector<const TextureXList*>& texture_lists)
 {
 	// Check archive was given
 	if (!archive)
@@ -425,6 +424,9 @@ bool PatchBrowser::openArchive(Archive* archive)
 			addItem(item, "Textures/" + parent->filename(false));
 		}
 	}
+
+	for (auto texture_list : texture_lists)
+		openTextureXList(texture_list, archive);
 
 	// Update tree control
 	populateItemTree();
