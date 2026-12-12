@@ -568,6 +568,7 @@ void BrowserWindow::populateItemTree(bool collapse_all)
 	tree_items_->AppendColumn(wxS("Categories"), wxCOL_WIDTH_AUTOSIZE);
 	auto item = tree_items_->AppendItem(tree_items_->GetRootItem(), wxS("All"));
 	tree_items_->SetItemData(item, new BrowserTreeItemData(items_root_));
+	items_root_->setTreeId(item);
 
 	// Add tree
 	addItemTree(items_root_, item);

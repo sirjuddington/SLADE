@@ -1120,12 +1120,13 @@ void TextureEditorPanel::initPatchBrowser()
 	{
 		// TEXTURES, load patches from the archive and resources, and any
 		// texture lists in the archive
-		patch_browser_->openArchive(editor_->archive());
+		vector<const TextureXList*> texture_lists;
 		for (auto i = 0; i < editor_->nTextureLists(); ++i)
 		{
 			if (auto tl = editor_->textureList(i))
-				patch_browser_->openTextureXList(tl, editor_->archive());
+				texture_lists.push_back(tl);
 		}
+		patch_browser_->openArchive(editor_->archive(), texture_lists);
 		patch_browser_->setFullPath(true);
 	}
 	else

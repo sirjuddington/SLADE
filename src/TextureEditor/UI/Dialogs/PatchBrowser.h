@@ -17,8 +17,7 @@ public:
 	~PatchBrowser() override = default;
 
 	bool openPatchTable(PatchTable* table);
-	bool openArchive(Archive* archive);
-	bool openTextureXList(const TextureXList* texturex, Archive* parent);
+	bool openArchive(Archive* archive, const vector<const TextureXList*>& texture_lists);
 	int  selectedPatch() const;
 	void selectPatch(int pt_index);
 	void selectPatch(string_view name);
@@ -27,6 +26,8 @@ public:
 private:
 	PatchTable* patch_table_ = nullptr;
 	bool        full_path_   = false; // Texture definition format supports full path texture and/or patch names
+
+	bool openTextureXList(const TextureXList* texturex, Archive* parent);
 
 	// Signal connections
 	sigslot::scoped_connection sc_palette_changed_;
