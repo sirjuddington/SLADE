@@ -1,13 +1,17 @@
 #pragma once
 
 class wxBoxSizer;
+#include "thirdparty/sigslot/signal.hpp"
 
 namespace slade
 {
+	namespace mapeditor {
+		class CurveToolController;
+	} // namespace slade::mapeditor
 class CurveToolPanel : public wxPanel
 {
 public:
-	explicit CurveToolPanel(wxWindow* parent);
+	explicit CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController* tool);
 	~CurveToolPanel() override = default;
 
 	bool Show(bool show = true) override;
@@ -26,5 +30,7 @@ private:
 	wxChoice*   choice_shape_;
 	wxPanel*    panel_distance_;
 	wxTextCtrl* text_distance_;
+
+	sigslot::scoped_connection config_connection_;
 };
 } // namespace slade

@@ -35,6 +35,9 @@ public:
 	virtual bool mouseUp(Input::MouseButton button);
 	virtual bool onKeyBindPress(string_view name);
 	virtual bool onKeyBindRelease(string_view name);
+
+	// Signals
+	sigslot::signal<> config_changed;
 };
 } // namespace slade::mapeditor
 } // namespace slade
