@@ -336,7 +336,10 @@ void MainWindow::setupLayout()
 bool MainWindow::exitProgram()
 {
 	// Confirm exit
-	if (!wxGetApp().isSessionEnding() && confirm_exit && !panel_archivemanager_->askedSaveUnchanged())
+	if (!wxGetApp().isSessionEnding()
+		&& confirm_exit
+		&& app::archiveManager().numArchives() > 0
+		&& !panel_archivemanager_->askedSaveUnchanged())
 	{
 		if (wxMessageBox(wxS("Are you sure you want to exit SLADE?"), wxS("SLADE"), wxICON_QUESTION | wxYES_NO, this)
 			!= wxYES)
