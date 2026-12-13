@@ -28,8 +28,12 @@ public:
 	gl::draw2d::ToolOverlay* overlay() const override;
 	wxWindow* toolPanel(wxWindow* parent) override;
 
+	void populateFeatureHelp(std::vector<string>& help_lines) override;
+
 	void apply() override;
 	void cancel() override;
+
+	bool onKeyBindPress(string_view name) override;
 private:
 	MapEditContext *context_;
 

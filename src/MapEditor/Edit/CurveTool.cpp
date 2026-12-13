@@ -158,6 +158,41 @@ void CurveTool::update()
 	}
 }
 
+// -----------------------------------------------------------------------------
+// Flip curve direction
+// -----------------------------------------------------------------------------
+void CurveTool::flipDirection()
+{
+	curve_flip = !curve_flip;
+
+	update();
+}
+
+// -----------------------------------------------------------------------------
+// Change number of splits
+// -----------------------------------------------------------------------------
+void CurveTool::changeSplits(int amount)
+{
+	curve_split_count = wxMax(1, curve_split_count + amount);
+
+	update();
+}
+
+// -----------------------------------------------------------------------------
+// Change curve distance of splits
+// -----------------------------------------------------------------------------
+void CurveTool::changeCurveDistance(double amount)
+{
+	// Update only if in ellipse mode, otherwise change is invisible
+	// any may be surprising when switching back
+	if (!curve_circular)
+	{
+		curve_distance = curve_distance + amount;
+
+		update();
+	}
+}
+
 
 // -----------------------------------------------------------------------------
 //

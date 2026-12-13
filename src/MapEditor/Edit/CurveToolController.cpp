@@ -113,9 +113,29 @@ gl::draw2d::ToolOverlay* CurveToolController::overlay() const
 	return view_.get();
 }
 
+// -----------------------------------------------------------------------------
+// Provide the tool panel
+// -----------------------------------------------------------------------------
 wxWindow* CurveToolController::toolPanel(wxWindow* parent)
 {
 	return new CurveToolPanel(parent, this);
+}
+
+// -----------------------------------------------------------------------------
+// Provide key bind descriptions
+// -----------------------------------------------------------------------------
+void CurveToolController::populateFeatureHelp(std::vector<string>& help_lines)
+{
+	auto curve_flip = KeyBind::bind("me2d_line_flip").keysAsString();
+	auto key_split_inc = KeyBind::bind("me2d_line_split_inc").keysAsString();
+	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
+	auto curve_dist_inc = KeyBind::bind("me2d_curve_dist_inc").keysAsString();
+	auto curve_dist_dec = KeyBind::bind("me2d_curve_dist_dec").keysAsString();
+	help_lines.push_back(fmt::format("{} = Flip curve direction", curve_flip));
+	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
+	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
+	help_lines.push_back(fmt::format("{} = Increase curve distance", curve_dist_inc));
+	help_lines.push_back(fmt::format("{} = Decrease curve distance", curve_dist_dec));
 }
 
 // -----------------------------------------------------------------------------
@@ -139,4 +159,52 @@ void CurveToolController::cancel()
 {
 	// Cancel the operation
 	context_->curveTool().cancel();
+}
+
+// -----------------------------------------------------------------------------
+// Handle key press
+// -----------------------------------------------------------------------------
+bool CurveToolController::onKeyBindPress(string_view name)
+{
+	// Flip curve direction
+	if (name == "me2d_line_flip")
+	{
+		context_->curveTool().flipDirection();
+		config_changed();
+		return true;
+	}
+
+	// Decrease line split count
+	else if (name == "me2d_line_split_inc")
+	{
+		context_->curveTool().changeSplits(1);
+		config_changed();
+		return true;
+	}
+
+	// Decrease line split count
+	else if (name == "me2d_line_split_dec")
+	{
+		context_->curveTool().changeSplits(-1);
+		config_changed();
+		return true;
+	}
+
+	// Increase curve distance
+	else if (name == "me2d_curve_dist_inc")
+	{
+		context_->curveTool().changeCurveDistance(context_->gridSize());
+		config_changed();
+		return true;
+	}
+
+	// Decrease curve distance
+	else if (name == "me2d_curve_dist_dec")
+	{
+		context_->curveTool().changeCurveDistance(-context_->gridSize());
+		config_changed();
+		return true;
+	}
+
+	return ToolController::onKeyBindPress(name);
 }

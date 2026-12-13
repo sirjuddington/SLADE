@@ -40,6 +40,10 @@ namespace slade
 
 			void update();
 
+			void flipDirection();
+			void changeSplits(int amount);
+			void changeCurveDistance(double amount);
+
 			const std::vector<Curve>& curves() const { return curves_; }
 		private:
 			void applyCurve(Curve& curve);
