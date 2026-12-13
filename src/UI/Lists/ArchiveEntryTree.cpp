@@ -419,10 +419,10 @@ void ArchiveViewModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 				if (auto dir = ArchiveDir::findDirByDirEntry(root_dir_.lock(), *entry))
 					variant = WX_FMT("{}", dir->numEntries(true));
 				else
-					variant = "";
+					variant = wxEmptyString;
 			}
 			else
-				variant = "";
+				variant = wxEmptyString;
 		}
 		else
 			variant = wxString::FromUTF8(entry->sizeString());
@@ -439,7 +439,7 @@ void ArchiveViewModel::GetValue(wxVariant& variant, const wxDataViewItem& item, 
 
 	// Invalid
 	else
-		variant = "Invalid Column";
+		variant = wxS("Invalid Column");
 }
 
 // -----------------------------------------------------------------------------

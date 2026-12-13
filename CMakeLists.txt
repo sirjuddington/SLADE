@@ -48,7 +48,7 @@ if (BUILD_WX)
 		wxWidgets
 		GIT_REPOSITORY https://github.com/wxWidgets/wxWidgets.git
 		#GIT_TAG 68cef639a55be406e764015787c90169ac888135 # master as of 2026-07-07
-		GIT_TAG v3.3.4
+		GIT_TAG v3.4.0
 	)
 	FetchContent_GetProperties(wxwidgets)
 	FetchContent_MakeAvailable(wxwidgets)
