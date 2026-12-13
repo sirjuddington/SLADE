@@ -37,6 +37,7 @@
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/Renderer/2D/CurveToolOverlay.h"
+#include "MapEditor/UI/CurveToolPanel.h"
 #include "MapEditor/UI/MapEditorWindow.h"
 
 using namespace slade;
@@ -102,25 +103,19 @@ void CurveToolController::activate()
 	}
 	
 	context_->curveTool().begin(lines);
-	
-	// Show settings panel
-	mapeditor::window()->showCurveToolPanel(true);
-}
-
-// -----------------------------------------------------------------------------
-// Deactivate the controller
-// -----------------------------------------------------------------------------
-void CurveToolController::deactivate()
-{
-	mapeditor::window()->showCurveToolPanel(false);
 }
 
 // -----------------------------------------------------------------------------
 // Provide the overlay
 // -----------------------------------------------------------------------------
-gl::draw2d::ToolOverlay* CurveToolController::overlay()
+gl::draw2d::ToolOverlay* CurveToolController::overlay() const
 {
 	return view_.get();
+}
+
+wxWindow* CurveToolController::toolPanel(wxWindow* parent)
+{
+	return new CurveToolPanel(parent);
 }
 
 // -----------------------------------------------------------------------------

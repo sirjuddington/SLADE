@@ -12,6 +12,7 @@ namespace mapeditor
 {
 	class MapEditContext;
 	class ObjectEditGroup;
+	class ToolController;
 } // namespace mapeditor
 } // namespace slade
 
@@ -65,7 +66,7 @@ void resetObjectPropertiesPanel();
 
 // Other Panels
 void showShapeDrawPanel(bool show = true);
-void showCurveToolPanel(bool show = true);
+void showToolPanel(ToolController* tool, bool show = true);
 void showObjectEditPanel(bool show = true, ObjectEditGroup* group = nullptr);
 
 // Browser

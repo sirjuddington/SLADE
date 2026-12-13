@@ -41,13 +41,14 @@
 #include "General/SAction.h"
 #include "MainEditor/MainEditor.h"
 #include "MapEditor/Edit/Input.h"
+#include "MapEditor/Edit/CurveToolController.h"
+#include "MapEditor/Edit/ToolController.h"
 #include "MapEditor/MapBackupManager.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/NodeBuilders.h"
 #include "MapEditor/Renderer/Renderer.h"
-#include "MapEditor/UI/CurveToolPanel.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapChecksPanel.h"
 #include "MapEditor/UI/ObjectEditPanel.h"
@@ -58,10 +59,12 @@
 #include "SLADEWxApp.h"
 #include "Scripting/ScriptManager.h"
 #include "UI/Controls/ConsolePanel.h"
+#include "UI/Controls/SIconButton.h"
 #include "UI/Controls/UndoManagerHistoryPanel.h"
 #include "UI/Dialogs/MapEditorConfigDialog.h"
 #include "UI/Dialogs/RunDialog.h"
 #include "UI/Dialogs/SettingsDialog.h"
+#include "UI/Layout.h"
 #include "UI/SAuiManager.h"
 #include "UI/SAuiToolBar.h"
 #include "UI/State.h"
@@ -376,25 +379,7 @@ void MapEditorWindow::setupLayout()
 
 
 	// --- Curve Tool Options Panel ---
-	auto panel_curvetool = new CurveToolPanel(this);
-
-	// Setup panel info & add panel
-	msize = panel_curvetool->GetMinSize();
-	p_inf.DefaultPane();
-	p_inf.Bottom();
-	p_inf.Dock();
-	p_inf.CloseButton(false);
-	p_inf.CaptionVisible(false);
-	p_inf.Resizable(false);
-	p_inf.Layer(2);
-	p_inf.BestSize(msize.x, msize.y);
-	p_inf.FloatingSize(msize.x, msize.y);
-	p_inf.FloatingPosition(140, 140);
-	p_inf.MinSize(msize.x, msize.y);
-	p_inf.Show(false);
-	p_inf.Caption(wxS("Curve Tool"));
-	p_inf.Name(wxS("_curve_tool"));
-	aui_mgr_->AddPane(panel_curvetool, p_inf);
+	setupToolPane(&mapeditor::editContext().curveToolController());
 
 
 	// --- Object Edit Panel ---
@@ -1138,13 +1123,17 @@ void MapEditorWindow::showShapeDrawPanel(bool show)
 }
 
 // -----------------------------------------------------------------------------
-// Shows/hides the curve tool panel
+// Shows/hides a tool panel, if any
 // -----------------------------------------------------------------------------
-void MapEditorWindow::showCurveToolPanel(bool show)
+void MapEditorWindow::showToolPanel(const ToolController *tool, bool show)
 {
 	// Get panel
-	auto  m_mgr = wxAuiManager::GetManager(this);
-	auto& p_inf = m_mgr->GetPane(wxS("_curve_tool"));
+	auto& p_inf = aui_mgr_->GetPane(toolPaneName(tool));
+	if (!p_inf.IsOk())
+	{
+		// The tool does not seem to have a panel, so ignore the request
+		return;
+	}
 
 	// Save current y offset
 	double top = editContext().renderer().view().canvasY(0);
@@ -1154,13 +1143,14 @@ void MapEditorWindow::showCurveToolPanel(bool show)
 
 	// Update layout
 	map_canvas_->Enable(false);
-	m_mgr->Update();
+	aui_mgr_->Update();
 
 	// Restore y offset
 	editContext().renderer().setTopY(top);
 	map_canvas_->Enable(true);
 	map_canvas_->SetFocus();
 }
+
 
 // -----------------------------------------------------------------------------
 // Handles the action [id].
@@ -1426,3 +1416,68 @@ void MapEditorWindow::onSize(wxSizeEvent& e)
 
 	e.Skip();
 }
+
+// -----------------------------------------------------------------------------
+// Get the name for the tool pane
+// -----------------------------------------------------------------------------
+wxString MapEditorWindow::toolPaneName(const ToolController* tool)
+{
+	return "_tool_"+tool->toolID();
+}
+
+void MapEditorWindow::setupToolPane(ToolController* tool)
+{
+	auto p_inf = aui_mgr_->GetPane(toolPaneName(tool));
+	if (p_inf.IsOk())
+	{
+		// The pane already exists
+		return;
+	}
+
+	// Create the parent containing the buttons and the panel itself
+	auto panel      = new wxPanel(this);
+	auto tool_panel = tool->toolPanel(panel);
+
+	if (!tool_panel)
+	{
+		// The tool does not have a panel -> Why were we calld?
+		log::warning("Trying to install tool panel for tool {}, which does not provide one",
+			tool->toolName());
+		panel->Destroy();
+		return;
+	}
+
+	auto btn_cancel = new SIconButton(panel, "close", "Cancel");
+	auto btn_apply  = new SIconButton(panel, "tick", "Apply");
+
+	// Layout the panel
+	auto sizer = new wxBoxSizer(wxHORIZONTAL);
+	panel->SetSizer(sizer);
+
+	auto lh = ui::LayoutHelper(panel);
+	sizer->Add(tool_panel, lh.sfWithLargeBorder().Expand());
+	sizer->Add(btn_cancel, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
+	sizer->Add(btn_apply, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
+
+	// Bind additional buttons
+	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { mapeditor::editContext().input().acceptTool(); });
+	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { mapeditor::editContext().input().cancelTool(); });
+
+	// Setup panel info & add panel
+	auto msize = panel->GetMinSize();
+	p_inf.DefaultPane();
+	p_inf.Bottom();
+	p_inf.Dock();
+	p_inf.CloseButton(false);
+	p_inf.CaptionVisible(false);
+	p_inf.Layer(2);
+	p_inf.BestSize(msize.x, msize.y);
+	p_inf.FloatingSize(msize.x, msize.y);
+	p_inf.FloatingPosition(140, 140);
+	p_inf.MinSize(msize.x, msize.y);
+	p_inf.Show(false);
+	p_inf.Caption(tool->toolName());
+	p_inf.Name(toolPaneName(tool));
+	aui_mgr_->AddPane(panel, p_inf);
+}
+

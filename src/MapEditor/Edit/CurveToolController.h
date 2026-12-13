@@ -19,13 +19,14 @@ public:
 	explicit CurveToolController(MapEditContext &context);
 	~CurveToolController() override;
 
-	std::string toolName() override { return "Curve Tool"; }
+	std::string toolName() const override { return "Curve Tool"; }
+	std::string toolID() const override { return "curve"; }
 
 	bool canActivate() override;
 	void activate() override;
-	void deactivate() override;
 
-	gl::draw2d::ToolOverlay* overlay() override;
+	gl::draw2d::ToolOverlay* overlay() const override;
+	wxWindow* toolPanel(wxWindow* parent) override;
 
 	void apply() override;
 	void cancel() override;

@@ -22,6 +22,7 @@ struct MapDesc;
 namespace mapeditor
 {
 	class ObjectEditGroup;
+	class ToolController;
 }
 
 class MapEditorWindow : public STopWindow, public SActionHandler
@@ -50,7 +51,8 @@ public:
 
 	void showObjectEditPanel(bool show, mapeditor::ObjectEditGroup* group);
 	void showShapeDrawPanel(bool show = true);
-	void showCurveToolPanel(bool show);
+
+	void showToolPanel(const mapeditor::ToolController *tool, bool show = true);
 	
 	// SAction handler
 	bool handleAction(string_view id) override;
@@ -73,5 +75,9 @@ private:
 	// Events
 	void onClose(wxCloseEvent& e);
 	void onSize(wxSizeEvent& e);
+
+	// Tool panes
+	wxString toolPaneName(const mapeditor::ToolController* tool);
+	void setupToolPane(mapeditor::ToolController* tool);
 };
 } // namespace slade
