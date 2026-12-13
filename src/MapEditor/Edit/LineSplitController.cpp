@@ -107,7 +107,7 @@ void LineSplitController::deactivate()
 // -----------------------------------------------------------------------------
 // Provide the overlay
 // -----------------------------------------------------------------------------
-ToolOverlay* LineSplitController::overlay()
+ToolOverlay* LineSplitController::overlay() const
 {
 	return overlay_.get();
 }

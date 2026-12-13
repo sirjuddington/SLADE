@@ -99,7 +99,7 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent) : wxPanel{ parent, -1 }
 	text_angle_->Bind(wxEVT_TEXT, &CurveToolPanel::onChanged, this);
 
 	// Layout
-	sizer_main_ = new wxWrapSizer(wxHORIZONTAL, wxREMOVE_LEADING_SPACES);
+	sizer_main_ = new wxBoxSizer(wxHORIZONTAL);
 	SetSizer(sizer_main_);
 
 	sizer_main_->Add(wxutil::createLabelHBox(this, "Number of Splits:", split_count_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());

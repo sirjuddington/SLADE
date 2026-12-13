@@ -63,7 +63,6 @@ public:
 
 	// Mouse handling
 	void setMouseState(MouseState state);
-	void setToolController(ToolController *delegate);
 	void setMousePos(const Vec2i& pos);
 	bool mouseMove(int new_x, int new_y);
 	bool mouseDown(MouseButton button, int x, int y, bool double_click = false);
@@ -71,6 +70,11 @@ public:
 	void mouseWheel(double amount);
 	void mouseLeave();
 	void blockMouseDrag() { block_mouse_drag_ = true; }
+
+	// Tool handling
+	void setToolController(ToolController *delegate);
+	void acceptTool();
+	void cancelTool();
 
 	// Keyboard handling
 	void updateKeyModifiers(bool shift, bool ctrl, bool alt)

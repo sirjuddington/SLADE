@@ -122,43 +122,6 @@ void Input::setMouseState(MouseState state)
 }
 
 // -----------------------------------------------------------------------------
-// Change to a generic tool controller
-// -----------------------------------------------------------------------------
-void Input::setToolController(ToolController *delegate)
-{
-	if (!delegate->canActivate())
-		return;
-
-	deactivateToolController();
-
-	// Activate the new controller
-	mouse_state_ = MouseState::GenericTool;
-	tool_controller_ = delegate;
-	tool_controller_->activate();
-
-	// Activate the tool overlay, if any
-	if (auto *overlay = tool_controller_->overlay())
-	{
-		context_->renderer().setToolOverlay(overlay);
-	}
-
-	// Populate the feature help
-	std::vector<string> added_context_help;
-	tool_controller_->populateFeatureHelp(added_context_help);
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
-
-	std::vector<string> context_help;
-	context_help.push_back(tool_controller_->toolName());
-	context_help.push_back(fmt::format("{} = Accept", key_accept));
-	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
-	context_help.insert(context_help.end(),
-						added_context_help.begin(),
-						added_context_help.end());
-	context_->setFeatureHelp(context_help);
-}
-
-// -----------------------------------------------------------------------------
 // Sets the current mouse position to [pos], does not update anything else
 // -----------------------------------------------------------------------------
 void Input::setMousePos(const Vec2i& pos)
@@ -662,6 +625,71 @@ void Input::mouseLeave()
 }
 
 // -----------------------------------------------------------------------------
+// Change to a generic tool controller
+// -----------------------------------------------------------------------------
+void Input::setToolController(ToolController *delegate)
+{
+	if (!delegate->canActivate())
+		return;
+
+	deactivateToolController();
+
+	// Activate the new controller
+	mouse_state_ = MouseState::GenericTool;
+	tool_controller_ = delegate;
+	tool_controller_->activate();
+
+	// Activate the tool overlay, if any
+	if (auto *overlay = tool_controller_->overlay())
+	{
+		context_->renderer().setToolOverlay(overlay);
+	}
+
+	// Activate the tool pane, if any
+	mapeditor::showToolPanel(tool_controller_);
+
+	// Populate the feature help
+	std::vector<string> added_context_help;
+	tool_controller_->populateFeatureHelp(added_context_help);
+	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
+	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
+
+	std::vector<string> context_help;
+	context_help.push_back(tool_controller_->toolName());
+	context_help.push_back(fmt::format("{} = Accept", key_accept));
+	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
+	context_help.insert(context_help.end(),
+						added_context_help.begin(),
+						added_context_help.end());
+	context_->setFeatureHelp(context_help);
+}
+
+// -----------------------------------------------------------------------------
+// Perform accept action on current tool controller, if any
+// -----------------------------------------------------------------------------
+void Input::acceptTool()
+{
+	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
+	{
+		tool_controller_->apply();
+		setMouseState(Input::MouseState::Normal);
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Perform accept action on current tool controller, if any
+// -----------------------------------------------------------------------------
+void Input::cancelTool()
+{
+	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
+	{
+		tool_controller_->cancel();
+		setMouseState(Input::MouseState::Normal);
+	}
+}
+
+
+// -----------------------------------------------------------------------------
 // Updates key modifier variables based on a wxWidgets key modifier bit field
 // -----------------------------------------------------------------------------
 void Input::updateKeyModifiersWx(int modifiers)
@@ -744,16 +772,14 @@ void Input::onKeyBindPress(string_view name)
 		// Accept changes done by tool and deactivate tool
 		if (name == "map_edit_accept")
 		{
-			tool_controller_->apply();
-			setMouseState(Input::MouseState::Normal);
+			acceptTool();
 			return;
 		}
 
 		// Cancel changes done by tool and deactivate tool
 		else if (name == "map_edit_cancel")
 		{
-			tool_controller_->cancel();
-			setMouseState(Input::MouseState::Normal);
+			cancelTool();
 			return;
 		}
 
@@ -1047,9 +1073,6 @@ void Input::handleKeyBind2d(string_view name)
 			context_->edit2D().splitLine(
 				mouse_pos_map_.x, mouse_pos_map_.y, 16 / context_->renderer().view().scale().x);
 
-		// Begin regular line splitting
-		else if (name == "me2d_split_lines")
-			setToolController(&context_->lineSplitController());
 
 		// Begin line drawing
 		else if (name == "me2d_begin_linedraw")
@@ -1445,6 +1468,7 @@ void Input::deactivateToolController()
 	{
 		tool_controller_->deactivate();
 		context_->renderer().clearToolOverlay();
+		mapeditor::showToolPanel(tool_controller_, false);
 		context_->setFeatureHelp({});
 	}
 	tool_controller_ = nullptr;

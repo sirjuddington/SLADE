@@ -222,11 +222,11 @@ void mapeditor::showShapeDrawPanel(bool show)
 }
 
 // -----------------------------------------------------------------------------
-// Shows or hides the curve tool panel
+// Shows or hides the tool panel
 // -----------------------------------------------------------------------------
-void mapeditor::showCurveToolPanel(bool show)
+void mapeditor::showToolPanel(ToolController* tool, bool show)
 {
-	map_window->showCurveToolPanel(show);
+	map_window->showToolPanel(tool, show);
 }
 
 // -----------------------------------------------------------------------------
