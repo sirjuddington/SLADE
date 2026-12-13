@@ -103,10 +103,21 @@ void SAuiManager::loadLayout()
 			LoadPaneInfo(wxString::FromUTF8(component.second), pane);
 
 			// Set the dock size to the saved best size, if it was set
-			const auto size = pane.dock_direction == wxAUI_DOCK_LEFT || pane.dock_direction == wxAUI_DOCK_RIGHT
-								  ? pane.best_size.x
-								  : pane.best_size.y;
-			pane.dock_size  = size > 0 ? size : 0;
+			const bool vertical = pane.dock_direction == wxAUI_DOCK_LEFT || pane.dock_direction == wxAUI_DOCK_RIGHT;
+			auto       size     = vertical ? pane.best_size.x : pane.best_size.y;
+			if (size > 0)
+			{
+				// Adjust the size to include any decorations (border, caption, gripper)
+				// (the docked size includes these but best_size does not)
+				auto* art = GetArtProvider();
+				if (pane.HasBorder())
+					size += 2 * art->GetMetricForWindow(wxAUI_DOCKART_PANE_BORDER_SIZE, pane.window);
+				if (!vertical && pane.HasCaption())
+					size += art->GetMetricForWindow(wxAUI_DOCKART_CAPTION_SIZE, pane.window);
+				if (pane.HasGripper() && pane.HasGripperTop() != vertical)
+					size += art->GetMetricForWindow(wxAUI_DOCKART_GRIPPER_SIZE, pane.window);
+			}
+			pane.dock_size = size > 0 ? size : 0;
 		}
 
 	Update();
@@ -121,7 +132,12 @@ void SAuiManager::saveLayout()
 
 	for (auto pane : GetAllPanes())
 		if (pane.IsOk() && !pane.name.empty() && !pane.name.StartsWith(wxS("_")))
+		{
+			if (pane.IsShown())
+				pane.BestSize(pane.rect.GetSize());
+
 			layout.emplace_back(pane.name.utf8_string(), SavePaneInfo(pane).utf8_string());
+		}
 
 	setWindowLayout(parent_->id().c_str(), layout);
 }

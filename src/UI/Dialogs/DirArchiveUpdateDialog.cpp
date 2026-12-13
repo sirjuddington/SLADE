@@ -107,11 +107,11 @@ void DirArchiveUpdateDialog::populateChangeList() const
 		row.push_back(wxVariant(true));
 		switch (change.action)
 		{
-		case DirEntryChange::Action::AddedFile:   row.push_back(wxVariant("Added")); break;
-		case DirEntryChange::Action::AddedDir:    row.push_back(wxVariant("Added")); break;
-		case DirEntryChange::Action::DeletedFile: row.push_back(wxVariant("Deleted")); break;
-		case DirEntryChange::Action::DeletedDir:  row.push_back(wxVariant("Deleted")); break;
-		case DirEntryChange::Action::Updated:     row.push_back(wxVariant("Modified")); break;
+		case DirEntryChange::Action::AddedFile:   row.push_back(wxVariant(wxS("Added"))); break;
+		case DirEntryChange::Action::AddedDir:    row.push_back(wxVariant(wxS("Added"))); break;
+		case DirEntryChange::Action::DeletedFile: row.push_back(wxVariant(wxS("Deleted"))); break;
+		case DirEntryChange::Action::DeletedDir:  row.push_back(wxVariant(wxS("Deleted"))); break;
+		case DirEntryChange::Action::Updated:     row.push_back(wxVariant(wxS("Modified"))); break;
 		default:                                  break;
 		}
 		row.push_back(wxVariant(change.file_path));
