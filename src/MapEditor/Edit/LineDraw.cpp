@@ -310,68 +310,8 @@ void LineDraw::end(bool apply)
 	// Begin undo level
 	context_->beginUndoRecord("Line Draw");
 
-	// Add extra points if any lines overlap existing vertices
-	auto& map = context_->map();
-	for (unsigned a = 0; a < draw_points_.size() - 1; a++)
-	{
-		auto v = map.vertices().firstCrossed({ draw_points_[a], draw_points_[a + 1] });
-		while (v)
-		{
-			draw_points_.insert(draw_points_.begin() + a + 1, Vec2d(v->xPos(), v->yPos()));
-			a++;
-			v = map.vertices().firstCrossed({ draw_points_[a], draw_points_[a + 1] });
-		}
-	}
-
-	// Create vertices
-	for (auto& draw_point : draw_points_)
-		map.createVertex(draw_point, 1);
-
-	// Create lines
-	unsigned nl_start = map.nLines();
-	for (unsigned a = 0; a < draw_points_.size() - 1; a++)
-	{
-		// Check for intersections
-		Seg2d line_seg{ draw_points_[a], draw_points_[a + 1] };
-		auto  intersect = map.lines().cutPoints(line_seg);
-		log::info(2, "{} intersect points", intersect.size());
-
-		// Create line normally if no intersections
-		if (intersect.empty())
-			map.createLine(line_seg.tl, line_seg.br, 1);
-		else
-		{
-			// Intersections exist, create multiple lines between intersection points
-
-			// From first point to first intersection
-			map.createLine(line_seg.tl, line_seg.br, 1);
-
-			// Between intersection points
-			for (unsigned p = 0; p < intersect.size() - 1; p++)
-				map.createLine(intersect[p], intersect[p + 1], 1);
-
-			// From last intersection to next point
-			map.createLine(intersect.back(), draw_points_[a + 1], 1);
-		}
-	}
-
-	// Build new sectors
-	vector<MapLine*> new_lines;
-	for (unsigned a = nl_start; a < map.nLines(); a++)
-		new_lines.push_back(map.line(a));
-	map.correctSectors(new_lines);
-
-	// Check for and attempt to correct invalid lines
-	vector<MapLine*> invalid_lines;
-	for (auto& new_line : new_lines)
-	{
-		if (new_line->s1())
-			continue;
-
-		new_line->flip();
-		invalid_lines.push_back(new_line);
-	}
-	map.correctSectors(invalid_lines);
+	// Create the lines
+	context_->map().createPolyline(draw_points_);
 
 	// End recording undo level
 	context_->endUndoRecord(true);
