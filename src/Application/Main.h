@@ -32,6 +32,7 @@ using std::string_view;
 using std::unique_ptr;
 using std::vector;
 using std::weak_ptr;
+using tl::expected; // Change to std::expected once we update to C++23
 
 // A macro to check if a value exists in a vector
 #define VECTOR_EXISTS(vec, val) find((vec).begin(), (vec).end(), val) != (vec).end()

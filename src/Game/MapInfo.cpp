@@ -114,15 +114,15 @@ bool MapInfo::readMapInfo(const Archive& archive)
 	for (const auto& entry : archive.rootDir()->entries())
 	{
 		// ZMapInfo
-		if (entry->type()->id() == "zmapinfo")
+		if (entry->typeId() == "zmapinfo")
 			return parseZMapInfo(entry.get());
 
 		// TODO: EMapInfo
-		if (entry->type()->id() == "emapinfo")
+		if (entry->typeId() == "emapinfo")
 			log::info("EMAPINFO parsing not yet implemented");
 
 		// MapInfo
-		else if (entry->type()->id() == "mapinfo")
+		else if (entry->typeId() == "mapinfo")
 		{
 			// Detect format
 			switch (detectMapInfoType(entry.get()))
@@ -519,7 +519,7 @@ bool MapInfo::parseDoomEdNums(Tokenizer& tz)
 // -----------------------------------------------------------------------------
 // Attempts to detect the port-specific MAPINFO format of [entry]
 // -----------------------------------------------------------------------------
-MapInfo::Format MapInfo::detectMapInfoType(const ArchiveEntry* entry) const
+MapInfo::Format MapInfo::detectMapInfoType(const ArchiveEntry* entry)
 {
 	Tokenizer tz;
 	tz.openMem(entry->data(), entry->name());

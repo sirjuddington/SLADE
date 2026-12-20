@@ -37,21 +37,9 @@
     "icon": "mapeditor",
     "help_text": "Open the map editor"
   },
-  "arch_clean_patches": {
-    "text": "Remove Unused &Patches",
-    "help_text": "Remove any unused patches, and their associated entries"
-  },
   "arch_clean_textures": {
-    "text": "Remove Unused &Textures",
-    "help_text": "Remove any unused textures"
-  },
-  "arch_clean_flats": {
-    "text": "Remove Unused &Flats",
-    "help_text": "Remove any unused flats"
-  },
-  "arch_clean_zdoom_textures": {
-    "text": "Remove Unused &ZDoom Textures",
-    "help_text": "Remove any unused textures, flats, and patches in a ZDoom archive."
+    "text": "Unused &Texture Cleanup",
+    "help_text": "A tool to scan for and remove any unused textures, patches and flats in the archive."
   },
   "arch_check_zdoom_texture_duplicates": {
     "text": "Check Duplicate &ZDoom Texture Entry Names",

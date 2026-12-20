@@ -20,7 +20,8 @@ public:
 	enum class ColumnType
 	{
 		Text,
-		IconAndText
+		IconAndText,
+		Toggle
 	};
 
 	SDataViewCtrl(wxWindow* parent, long style);

@@ -336,6 +336,15 @@ wxDataViewColumn* SDataViewCtrl::addColumn(
 			wxALIGN_NOT,
 			colstyle);
 		break;
+	case ColumnType::Toggle:
+		column = AppendToggleColumn(
+			wxString::FromUTF8(title.data(), title.size()),
+			model_column,
+			cellmode,
+			FromDIP(width),
+			wxALIGN_CENTER,
+			colstyle);
+		break;
 	default: return nullptr;
 	}
 

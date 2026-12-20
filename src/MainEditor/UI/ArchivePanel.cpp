@@ -42,6 +42,7 @@
 #include "Archive/EntryType/EntryType.h"
 #include "Archive/MapDesc.h"
 #include "ArchiveManagerPanel.h"
+#include "Dialogs/UnusedTextureCleanupDialog.h"
 #include "EntryPanel/ANSIEntryPanel.h"
 #include "EntryPanel/AudioEntryPanel.h"
 #include "EntryPanel/DataEntryPanel.h"
@@ -2375,20 +2376,12 @@ bool ArchivePanel::handleAction(string_view id)
 	else if (id == "arch_convert")
 		convertArchiveTo();
 
-	// Archive->Maintenance->Remove Unused Patches
-	else if (id == "arch_clean_patches")
-		archiveoperations::removeUnusedPatches(archive.get());
-
-	// Archive->Maintenance->Remove Unused Textures
+	// Archive->Maintenance->Unused Texture Cleanup
 	else if (id == "arch_clean_textures")
-		archiveoperations::removeUnusedTextures(archive.get());
-
-	// Archive->Maintenance->Remove Unused Flats
-	else if (id == "arch_clean_flats")
-		archiveoperations::removeUnusedFlats(archive.get());
-
-	else if (id == "arch_clean_zdoom_textures")
-		archiveoperations::removeUnusedZDoomTextures(archive.get());
+	{
+		UnusedTextureCleanupDialog dlg(this, *archive, undo_manager_.get());
+		dlg.ShowModal();
+	}
 
 	// Archive->Maintenance->Check Duplicate Entry Names
 	else if (id == "arch_check_duplicates")
@@ -2655,20 +2648,23 @@ EntryPanel* ArchivePanel::createPanelForEntry(const ArchiveEntry* entry, wxWindo
 // -----------------------------------------------------------------------------
 wxMenu* ArchivePanel::createMaintenanceMenu()
 {
-	auto menu_clean = new wxMenu();
-	SAction::fromId("arch_clean_patches")->addToMenu(menu_clean);
-	SAction::fromId("arch_clean_textures")->addToMenu(menu_clean);
-	SAction::fromId("arch_clean_flats")->addToMenu(menu_clean);
-	SAction::fromId("arch_clean_zdoom_textures")->addToMenu(menu_clean);
-	SAction::fromId("arch_clean_iwaddupes")->addToMenu(menu_clean);
-	SAction::fromId("arch_check_iwadoverrides")->addToMenu(menu_clean);
-	SAction::fromId("arch_check_zdoomiwadtexoverrides")->addToMenu(menu_clean);
-	SAction::fromId("arch_check_duplicates")->addToMenu(menu_clean);
-	SAction::fromId("arch_check_duplicates2")->addToMenu(menu_clean);
-	SAction::fromId("arch_check_zdoom_texture_duplicates")->addToMenu(menu_clean);
-	SAction::fromId("arch_check_zdoom_patch_duplicates")->addToMenu(menu_clean);
-	SAction::fromId("arch_replace_maps")->addToMenu(menu_clean);
-	return menu_clean;
+	auto menu_maintenance = new wxMenu();
+
+	SAction::fromId("arch_clean_textures")->addToMenu(menu_maintenance);
+	SAction::fromId("arch_clean_iwaddupes")->addToMenu(menu_maintenance);
+	menu_maintenance->AppendSeparator();
+
+	SAction::fromId("arch_check_iwadoverrides")->addToMenu(menu_maintenance);
+	SAction::fromId("arch_check_zdoomiwadtexoverrides")->addToMenu(menu_maintenance);
+	SAction::fromId("arch_check_duplicates")->addToMenu(menu_maintenance);
+	SAction::fromId("arch_check_duplicates2")->addToMenu(menu_maintenance);
+	SAction::fromId("arch_check_zdoom_texture_duplicates")->addToMenu(menu_maintenance);
+	SAction::fromId("arch_check_zdoom_patch_duplicates")->addToMenu(menu_maintenance);
+	menu_maintenance->AppendSeparator();
+
+	SAction::fromId("arch_replace_maps")->addToMenu(menu_maintenance);
+
+	return menu_maintenance;
 }
 
 // -----------------------------------------------------------------------------

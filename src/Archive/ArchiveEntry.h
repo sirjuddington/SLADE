@@ -44,6 +44,7 @@ public:
 	Archive*                 topParent() const;
 	string                   path(bool name = false) const;
 	EntryType*               type() const { return type_; }
+	string                   typeId() const;
 	PropertyList&            exProps() { return ex_props_; }
 	const PropertyList&      exProps() const { return ex_props_; }
 	Property&                exProp(const string& key) { return ex_props_[key]; }
@@ -63,7 +64,7 @@ public:
 		type_        = type;
 		reliability_ = r;
 	}
-	void setState(EntryState state, bool silent = false);
+	void setState(EntryState state, bool silent = false, bool force = false);
 	void setEncryption(EntryEncryption enc) { encrypted_ = enc; }
 	void lock();
 	void unlock();
