@@ -15,8 +15,8 @@ public:
 	MemChunk(const MemChunk& copy) = default;
 	~MemChunk() override           = default;
 
-	u8&       operator[](int a) { return data_[a]; }
-	const u8& operator[](int a) const { return data_[a]; }
+	u8&       operator[](const u64 a) { return data_[a]; }
+	const u8& operator[](const u64 a) const { return data_[a]; }
 
 	// Accessors
 	const u8* data() const { return data_.data(); }
