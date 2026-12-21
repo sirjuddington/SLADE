@@ -38,6 +38,7 @@ private:
 	wxButton*   btn_scan_       = nullptr;
 
 	TabControl*         tabs_                 = nullptr;
+	wxStaticText*       label_unused_status_  = nullptr;
 	wxDataViewCtrl*     list_unused_textures_ = nullptr;
 	wxDataViewListCtrl* list_used_textures_   = nullptr;
 	wxButton*           btn_remove_checked_   = nullptr;
@@ -48,6 +49,7 @@ private:
 	void populateTextureUsageList() const;
 	void populateUnusedTextureList() const;
 	void refreshUnusedTextureList() const;
+	void updateUnusedStatusLabel() const;
 
 	// Events
 	void onBtnScan(wxCommandEvent& event);

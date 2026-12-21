@@ -153,10 +153,15 @@ wxPanel* UnusedTextureCleanupDialog::createUnusedTexturesPanel(wxWindow* parent,
 	auto sizer = new wxBoxSizer(wxVERTICAL);
 	panel->SetSizer(sizer);
 
+	// Status label
+	label_unused_status_ = new wxStaticText(panel, wxID_ANY, wxS("Click 'Scan Archive' to scan for unused textures"));
+	sizer->Add(label_unused_status_, lh.sfWithLargeBorder(0, wxLEFT | wxTOP | wxRIGHT).Expand());
+	sizer->AddSpacer(lh.pad());
+
 	// Unused textures list
 	list_unused_textures_ = new wxDataViewCtrl(
 		panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE | wxDV_NO_HEADER);
-	sizer->Add(list_unused_textures_, lh.sfWithLargeBorder(1).Expand());
+	sizer->Add(list_unused_textures_, lh.sfWithLargeBorder(1, wxLEFT | wxBOTTOM | wxRIGHT).Expand());
 
 	// Create & associate model
 	wxObjectDataPtr model(new UnusedTexturesModel());
@@ -285,6 +290,46 @@ void UnusedTextureCleanupDialog::refreshUnusedTextureList() const
 	btn_remove_checked_->Enable(!model->empty());
 }
 
+// -----------------------------------------------------------------------------
+// Updates the unused textures status label
+// -----------------------------------------------------------------------------
+void UnusedTextureCleanupDialog::updateUnusedStatusLabel() const
+{
+	if (auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel()); model->empty())
+	{
+		label_unused_status_->SetLabel(wxS("No unused textures found"));
+		return;
+	}
+
+	// Get unused counts
+	unsigned unused_tex = 0;
+	for (const auto tx_entry : utc_->textureXEntries())
+		unused_tex += utc_->unusedTextures(tx_entry).size();
+	auto unused_patches = utc_->unusedPatches().size();
+	auto unused_flats   = utc_->unusedFlats().size();
+
+	// Build status message for unused textures, patches, and flats
+	string status = "Found ";
+	if (unused_tex > 0 && (cb_texturex_->GetValue() || cb_textures_->GetValue() || cb_sa_textures_->GetValue()))
+		status += fmt::format("{} unused textures", unused_tex);
+	if (unused_patches > 0 && cb_patches_->GetValue())
+	{
+		if (unused_tex > 0 && unused_flats > 0)
+			status += ", ";
+		else if (unused_tex > 0)
+			status += " and ";
+		status += fmt::format("{} unused patches", unused_patches);
+	}
+	if (unused_flats > 0 && cb_flats_->GetValue())
+	{
+		if (unused_tex > 0 || unused_patches > 0)
+			status += " and ";
+		status += fmt::format("{} unused flats", unused_flats);
+	}
+
+	label_unused_status_->SetLabel(wxString::FromUTF8(status));
+}
+
 
 // -----------------------------------------------------------------------------
 //
@@ -319,6 +364,8 @@ void UnusedTextureCleanupDialog::onBtnScan(wxCommandEvent& event)
 		wxMessageBox(wxS("No unused textures were found"), wxS("Unused Texture Cleanup"), wxOK | wxICON_INFORMATION);
 		tabs_->SetSelection(1);
 	}
+
+	updateUnusedStatusLabel();
 }
 
 // -----------------------------------------------------------------------------
@@ -421,4 +468,6 @@ void UnusedTextureCleanupDialog::onBtnRemoveSelected(wxCommandEvent& event)
 	}
 	else
 		refreshUnusedTextureList();
+
+	updateUnusedStatusLabel();
 }
