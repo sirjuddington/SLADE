@@ -154,7 +154,8 @@ wxPanel* UnusedTextureCleanupDialog::createUnusedTexturesPanel(wxWindow* parent,
 	panel->SetSizer(sizer);
 
 	// Unused textures list
-	list_unused_textures_ = new wxDataViewCtrl(panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE);
+	list_unused_textures_ = new wxDataViewCtrl(
+		panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE | wxDV_NO_HEADER);
 	sizer->Add(list_unused_textures_, lh.sfWithLargeBorder(1).Expand());
 
 	// Create & associate model
@@ -162,10 +163,10 @@ wxPanel* UnusedTextureCleanupDialog::createUnusedTexturesPanel(wxWindow* parent,
 	list_unused_textures_->AssociateModel(model.get());
 
 	// Add columns
+	list_unused_textures_->AppendToggleColumn(
+		wxS(""), 1, wxDATAVIEW_CELL_ACTIVATABLE, wxCOL_WIDTH_AUTOSIZE, wxALIGN_RIGHT, wxDATAVIEW_COL_RESIZABLE);
 	list_unused_textures_->AppendTextColumn(
 		wxS("Name"), 0, wxDATAVIEW_CELL_INERT, FromDIP(100), wxALIGN_NOT, wxDATAVIEW_COL_RESIZABLE);
-	list_unused_textures_->AppendToggleColumn(
-		wxS("Remove"), 1, wxDATAVIEW_CELL_ACTIVATABLE, wxCOL_WIDTH_AUTOSIZE, wxALIGN_RIGHT, wxDATAVIEW_COL_RESIZABLE);
 
 	// Post-removal options
 	auto hbox = new wxBoxSizer(wxHORIZONTAL);
@@ -240,7 +241,6 @@ void UnusedTextureCleanupDialog::populateTextureUsageList() const
 		list_used_textures_->AppendItem(row);
 	}
 
-	list_used_textures_->GetColumn(0)->SetWidth(list_used_textures_->GetBestColumnWidth(0));
 	list_used_textures_->GetColumn(1)->SetWidth(wxCOL_WIDTH_AUTOSIZE);
 	list_used_textures_->Thaw();
 }
@@ -282,7 +282,6 @@ void UnusedTextureCleanupDialog::refreshUnusedTextureList() const
 	auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
 	model->Cleared();
 	wxutil::expandAll(list_unused_textures_);
-	list_unused_textures_->GetColumn(0)->SetWidth(list_unused_textures_->GetBestColumnWidth(0));
 	btn_remove_checked_->Enable(!model->empty());
 }
 

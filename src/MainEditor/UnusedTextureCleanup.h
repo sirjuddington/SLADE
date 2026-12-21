@@ -37,7 +37,7 @@ public:
 		bool map_mix_tex_flats   = true;
 		bool patches_only        = false;
 	};
-	bool                  findUnusedTextures(const Options& options = {});
+	bool                  findUnusedTextures(const Options& options);
 	vector<string>        unusedTextures(const ArchiveEntry* tx_entry) const;
 	vector<ArchiveEntry*> unusedStandaloneTextures() const;
 	vector<ArchiveEntry*> unusedPatches() const;
