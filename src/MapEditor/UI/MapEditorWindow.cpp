@@ -1422,7 +1422,7 @@ void MapEditorWindow::onSize(wxSizeEvent& e)
 // -----------------------------------------------------------------------------
 wxString MapEditorWindow::toolPaneName(const ToolController* tool)
 {
-	return "_tool_"+tool->toolID();
+	return wxString::FromUTF8("_tool_"+tool->toolID());
 }
 
 void MapEditorWindow::setupToolPane(ToolController* tool)
@@ -1476,7 +1476,7 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	p_inf.FloatingPosition(140, 140);
 	p_inf.MinSize(msize.x, msize.y);
 	p_inf.Show(false);
-	p_inf.Caption(tool->toolName());
+	p_inf.Caption(wxString::FromUTF8(tool->toolName()));
 	p_inf.Name(toolPaneName(tool));
 	aui_mgr_->AddPane(panel, p_inf);
 }
