@@ -978,13 +978,18 @@ bool Class::parseDefaults(vector<ParsedStatement>& defaults)
 		unsigned count = statement.tokens.size();
 		while (t < count)
 		{
-			if (statement.tokens[t] == '+')
-				default_properties_[strutil::lower(statement.tokens[++t])] = true;
-			else if (statement.tokens[t] == '-')
-				default_properties_[strutil::lower(statement.tokens[++t])] = false;
-			else
+			const bool enabled = statement.tokens[t] == '+';
+			if (!enabled && statement.tokens[t] != '-')
 				break;
 
+			if (t + 1 >= count)
+			{
+				logParserMessage(statement, log::MessageType::Warning, "Missing default flag name");
+				++t;
+				break;
+			}
+
+			default_properties_[strutil::lower(statement.tokens[++t])] = enabled;
 			t++;
 		}
 
