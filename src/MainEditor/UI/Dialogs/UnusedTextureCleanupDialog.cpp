@@ -305,6 +305,7 @@ void UnusedTextureCleanupDialog::updateUnusedStatusLabel() const
 	unsigned unused_tex = 0;
 	for (const auto tx_entry : utc_->textureXEntries())
 		unused_tex += utc_->unusedTextures(tx_entry).size();
+	unused_tex += utc_->unusedStandaloneTextures().size();
 	auto unused_patches = utc_->unusedPatches().size();
 	auto unused_flats   = utc_->unusedFlats().size();
 

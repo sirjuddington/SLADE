@@ -259,10 +259,11 @@ void UnusedTexturesModel::GetValue(wxVariant& variant, const wxDataViewItem& ite
 bool UnusedTexturesModel::GetAttr(const wxDataViewItem& item, unsigned int col, wxDataViewItemAttr& attr) const
 {
 	auto ut = static_cast<UnusedTexture*>(item.GetID());
-	if (col == 0 && ut->remove && !IsContainer(item))
-	{
-		attr.SetColour(ui::textColour(ui::TextColour::Error));
-	}
+	if (col == 0 && !ut->remove && !IsContainer(item))
+		attr.SetColour(wxSystemSettings().GetColour(wxSYS_COLOUR_GRAYTEXT));
+
+	if (IsContainer(item))
+		attr.SetBold(true);
 
 	return wxDataViewModel::GetAttr(item, col, attr);
 }

@@ -179,8 +179,8 @@ bool UnusedTextureCleanup::findUnusedTextures(const Options& options)
 				continue;
 
 			for (const auto& tex : tex_list.tx_list->textures())
-				if (!vectorContains(base_resource_textures_, tex->name()))
-					textures_.insert({ tex->name(), TextureUsageInfo() });
+				if (auto name_upper = strutil::upper(tex->name()); !vectorContains(base_resource_textures_, name_upper))
+					textures_.insert({ name_upper, TextureUsageInfo() });
 		}
 	}
 
@@ -237,7 +237,8 @@ vector<string> UnusedTextureCleanup::unusedTextures(const ArchiveEntry* tx_entry
 		if (tx.tx_entry == tx_entry)
 		{
 			for (const auto& tex : tx.tx_list->textures())
-				if (textures_.contains(tex->name()) && textures_.at(tex->name()).useCount() == 0)
+				if (auto name_upper = strutil::upper(tex->name());
+					textures_.contains(name_upper) && textures_.at(name_upper).useCount() == 0)
 					unused.push_back(tex->name());
 
 			break;
@@ -253,7 +254,7 @@ vector<ArchiveEntry*> UnusedTextureCleanup::unusedStandaloneTextures() const
 {
 	vector<ArchiveEntry*> unused;
 	for (auto entry : sa_tx_entries_)
-		if (string name{ entry->nameNoExt() }; textures_.contains(name) && textures_.at(name).useCount() == 0)
+		if (string name{ entry->upperNameNoExt() }; textures_.contains(name) && textures_.at(name).useCount() == 0)
 			unused.push_back(entry);
 	return unused;
 }
@@ -265,7 +266,7 @@ vector<ArchiveEntry*> UnusedTextureCleanup::unusedPatches() const
 {
 	vector<ArchiveEntry*> unused;
 	for (auto entry : patch_entries_)
-		if (string name{ entry->nameNoExt() }; patches_.contains(name) && patches_.at(name).useCount() == 0)
+		if (string name{ entry->upperNameNoExt() }; patches_.contains(name) && patches_.at(name).useCount() == 0)
 			unused.push_back(entry);
 	return unused;
 }
@@ -277,7 +278,7 @@ vector<ArchiveEntry*> UnusedTextureCleanup::unusedFlats() const
 {
 	vector<ArchiveEntry*> unused;
 	for (auto entry : flat_entries_)
-		if (string name{ entry->nameNoExt() }; flats_.contains(name) && flats_.at(name).useCount() == 0)
+		if (string name{ entry->upperNameNoExt() }; flats_.contains(name) && flats_.at(name).useCount() == 0)
 			unused.push_back(entry);
 	return unused;
 }
@@ -400,7 +401,11 @@ expected<vector<string>, string> UnusedTextureCleanup::removeUnusedPNAMES()
 		// Re-write all TEXTUREx entries
 		for (const auto& [tx_entry, tx_list] : texturex_)
 			if (tx_entry->typeId() == "texturex")
+			{
+				if (undo_manager_ && undo_manager_->currentlyRecording())
+					undo_manager_->recordUndoStep<EntryDataUS>(tx_entry);
 				tx_list->writeTEXTUREXData(tx_entry, *patch_table_);
+			}
 	}
 
 	return removed;
@@ -442,7 +447,7 @@ void UnusedTextureCleanup::loadTextureXLists()
 	for (auto entry : base_resource->findAll({ .match_type = EntryType::fromId("texturex") }))
 		if (const auto tx_list = std::make_unique<TextureXList>(); tx_list->readTEXTUREXData(entry, *patch_table_))
 			for (const auto& tex : tx_list->textures())
-				vectorAddUnique(base_resource_textures_, tex->name());
+				vectorAddUnique(base_resource_textures_, strutil::upper(tex->name()));
 }
 
 // -----------------------------------------------------------------------------
@@ -459,7 +464,7 @@ void UnusedTextureCleanup::addNamespaceEntriesToMap(
 		if (entry->typeId() == "marker")
 			continue; // Ignore markers
 
-		map.insert({ string{ entry->nameNoExt() }, TextureUsageInfo() });
+		map.insert({ string{ entry->upperNameNoExt() }, TextureUsageInfo() });
 	}
 }
 
@@ -564,8 +569,8 @@ void UnusedTextureCleanup::addTextureUsage(
 	const string&               source,
 	bool                        inc_count)
 {
-	if (usage_map.contains(texture))
-		usage_map.at(texture).addUsage(type, source, inc_count);
+	if (auto tex_upper = strutil::upper(texture); usage_map.contains(tex_upper))
+		usage_map.at(tex_upper).addUsage(type, source, inc_count);
 }
 
 // -----------------------------------------------------------------------------
@@ -751,10 +756,11 @@ void UnusedTextureCleanup::scanSectors(const ArchiveEntry& entry, const string& 
 // -----------------------------------------------------------------------------
 void UnusedTextureCleanup::addMapTextureUsage(const string& tex_name, const string& map_name, bool tex, bool flat)
 {
-	if ((tex || options_.map_mix_tex_flats) && textures_.contains(tex_name))
-		textures_.at(tex_name).addUsage(TextureUsageInfo::UsageType::Map, map_name);
-	if ((flat || options_.map_mix_tex_flats) && flats_.contains(tex_name))
-		flats_.at(tex_name).addUsage(TextureUsageInfo::UsageType::Map, map_name);
+	auto tex_upper = strutil::upper(tex_name);
+	if ((tex || options_.map_mix_tex_flats) && textures_.contains(tex_upper))
+		textures_.at(tex_upper).addUsage(TextureUsageInfo::UsageType::Map, map_name);
+	if ((flat || options_.map_mix_tex_flats) && flats_.contains(tex_upper))
+		flats_.at(tex_upper).addUsage(TextureUsageInfo::UsageType::Map, map_name);
 }
 
 // -----------------------------------------------------------------------------
