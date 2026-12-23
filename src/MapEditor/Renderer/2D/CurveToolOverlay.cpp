@@ -84,14 +84,14 @@ void CurveToolOverlay::drawOverlay(Context& dc) const
 	vector<Rectf> lines_to_draw;
 	for (auto& curve: curves)
 	{
-		Vec2d last = curve.lineStart();
+		Vec2d last = curve.curveStart();
 
 		for (Vec2d point: curve.curve_points)
 		{
 			lines_to_draw.emplace_back(last, point);
 			last = point;
 		}
-		lines_to_draw.emplace_back(last, curve.lineEnd());
+		lines_to_draw.emplace_back(last, curve.curveEnd());
 	}
 	dc.drawLines(lines_to_draw);
 

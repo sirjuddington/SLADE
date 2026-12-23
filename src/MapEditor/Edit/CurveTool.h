@@ -26,8 +26,8 @@ namespace slade
 				MapSector* frontSector() const;
 				MapSector* backSector() const;
 
-				Vec2d lineStart() const;
-				Vec2d lineEnd() const;
+				Vec2d curveStart() const;
+				Vec2d curveEnd() const;
 
 				void calculatePoints();
 			};

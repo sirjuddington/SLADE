@@ -102,13 +102,20 @@ void CurveTool::cancel()
 // -----------------------------------------------------------------------------
 void CurveTool::applyCurve(Curve& curve)
 {
+	// Determine, which lines have been added
+	unsigned nl_start = context_->map().nLines();
 	// First add the curve
 	auto &curve_points = curve.curve_points;
 	std::vector<Vec2d> points;
-	points.push_back(curve.lineStart());
+	points.push_back(curve.curveStart());
 	points.insert(points.end(), curve_points.begin(), curve_points.end());
-	points.push_back(curve.lineEnd());
+	points.push_back(curve.curveEnd());
 	context_->map().createPolyline(points);
+
+	// Collect all lines added this way for later correction
+	std::vector<MapLine*> new_lines;
+	for (unsigned idx=nl_start; idx < context_->map().nLines(); idx++)
+		new_lines.push_back(context_->map().line(idx));
 
 	// Then update the sectors and remove the lines
 	MapSector *back_sector = curve.backSector();
@@ -145,6 +152,11 @@ void CurveTool::applyCurve(Curve& curve)
 
 	// Finally remove the original line
 	context_->map().removeLine(curve.line);
+
+	// Flip newly created lines if they do not have a front sector left
+	for (MapLine *line: new_lines)
+		if (!line->s1() && line->s2())
+			line->flip();
 }
 
 // -----------------------------------------------------------------------------
@@ -241,19 +253,19 @@ MapSector* CurveTool::Curve::backSector() const
 }
 
 // -----------------------------------------------------------------------------
-// Get the start point of the line (considers flipping)
+// Get the start point of the curve (considers flipping)
 // -----------------------------------------------------------------------------
-Vec2d CurveTool::Curve::lineStart() const
+Vec2d CurveTool::Curve::curveStart() const
 {
-	return (curve_flip ? line->end() :  line->start());
+	return (curve_flip ? line->start() : line->end());
 }
 
 // -----------------------------------------------------------------------------
-// Get the end point of the line (considers flipping)
+// Get the end point of the curve (considers flipping)
 // -----------------------------------------------------------------------------
-Vec2d CurveTool::Curve::lineEnd() const
+Vec2d CurveTool::Curve::curveEnd() const
 {
-	return (curve_flip ? line->start() :  line->end());
+	return (curve_flip ? line->end() : line->start());
 }
 
 
@@ -262,13 +274,18 @@ Vec2d CurveTool::Curve::lineEnd() const
 // -----------------------------------------------------------------------------
 void CurveTool::Curve::calculatePoints()
 {
-	const Vec2d start = lineStart();
-	const Vec2d end = lineEnd();
+	// Note that curveStart is the end of the line and vice versa
+	// We want to generate the points so that they are in CW direction,
+	// enclosing a new sector together with the edge selected according
+	// to the flip setting.
+	const Vec2d start = curveStart();
+	const Vec2d end = curveEnd();
 
-	// Vector along the line
+	// Vector in the reverse direction of the edge
 	const Vec2d xvec = end - start;
-	// The front side of a line in DOOM is turned CCW from the line direction
-	const auto yvec = Vec2d(xvec.y, -xvec.x);
+	// Ensure that yvec points right from the base edge
+	// (i.e., left from the curve direction)
+	const auto yvec = Vec2d(-xvec.y, xvec.x);
 	const double xlength = glm::length(xvec);
 
 	const double half_angle = curve_angle * slade::math::PI / 180.0 / 2.0;
