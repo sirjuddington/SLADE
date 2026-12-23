@@ -51,7 +51,8 @@ using namespace slade;
 EntryDataUS::EntryDataUS(ArchiveEntry* entry) :
 	path_{ entry->path() },
 	index_{ entry->index() },
-	archive_{ entry->parent() }
+	archive_{ entry->parent() },
+	prev_state_{ entry->state() }
 {
 	data_.importMem(entry->rawData(), entry->size());
 }
@@ -73,7 +74,8 @@ bool EntryDataUS::swapData()
 			return false;
 
 		// Backup data
-		MemChunk temp_data;
+		MemChunk   temp_data;
+		EntryState temp_state = entry->state();
 		temp_data.importMem(entry->rawData(), entry->size());
 		// log::info(1, "Backup current data, size %d", entry->getSize());
 
@@ -88,12 +90,14 @@ bool EntryDataUS::swapData()
 			entry->importMemChunk(data_);
 			// log::info(1, "Restored entry data, size %d", data.getSize());
 		}
+		entry->setState(prev_state_, true, true);
 
 		// Store previous entry data
 		if (temp_data.size() > 0)
 			data_.importMem(temp_data.data(), temp_data.size());
 		else
 			data_.clear();
+		prev_state_ = temp_state;
 
 		return true;
 	}

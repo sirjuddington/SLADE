@@ -37,6 +37,8 @@ public:
 		bool     operator!=(char cmp) const { return length != 1 || text[0] != cmp; }
 		char     operator[](unsigned index) const { return text[index]; }
 
+		bool equalCI(string_view cmp) const;
+
 		bool isInteger(bool allow_hex = false) const;
 		bool isHex() const;
 		bool isFloat() const;
@@ -61,14 +63,38 @@ public:
 			Whitespace
 		};
 
-		State    state        = State::Unknown;
-		unsigned position     = 0;
-		size_t   size         = 0;
-		unsigned current_line = 1;
-		unsigned comment_type = 0;
+		State    state              = State::Unknown;
+		unsigned position           = 0;
+		size_t   size               = 0;
+		unsigned current_line       = 1;
+		unsigned current_line_begin = 0; // Position of the start of the current line
+		unsigned comment_type       = 0;
 		Token    current_token;
 		bool     done   = false;
 		bool     to_eol = false;
+	};
+
+	// Exceptions
+	enum class ExceptionType
+	{
+		General,
+		UnexpectedEndOfFile,
+	};
+	class Exception : public std::runtime_error
+	{
+	public:
+		Exception(ExceptionType type, int line_no, int pos, const std::string& msg) :
+			std::runtime_error(msg),
+			type_(type),
+			line_no_(line_no),
+			pos_(pos)
+		{
+		}
+
+	private:
+		ExceptionType type_;
+		int           line_no_;
+		int           pos_;
 	};
 
 	static std::pair<string, string> parseEditorComment(string_view token);
@@ -80,7 +106,7 @@ public:
 	const string& source() const { return source_; }
 	bool          decorate() const { return editor_comments_; }
 	bool          readLowerCase() const { return read_lowercase_; }
-	const Token&  current() const { return token_current_; }
+	const Token&  current() const;
 	const Token&  peek() const;
 
 	// Modifiers
@@ -93,6 +119,7 @@ public:
 	void setReadLowerCase(bool lower) { read_lowercase_ = lower; }
 	void enableEditorComments(bool enable = true) { editor_comments_ = enable; }
 	void enableDebug(bool enable = true) { debug_ = enable; }
+	void enableExceptions(bool enable = true) { enable_exceptions_ = enable; }
 
 	// Token Iterating
 	const Token&  next();
@@ -100,21 +127,22 @@ public:
 	bool          advIf(const char* check, size_t inc = 1);
 	bool          advIf(const string& check, size_t inc = 1);
 	bool          advIf(char check, size_t inc = 1);
-	bool          advIfNC(const char* check, size_t inc = 1);
-	bool          advIfNC(const string& check, size_t inc = 1);
+	bool          advIfCI(const char* check, size_t inc = 1);
+	bool          advIfCI(const string& check, size_t inc = 1);
 	bool          advIfNext(const char* check, size_t inc = 1);
 	bool          advIfNext(const string& check, size_t inc = 1);
 	bool          advIfNext(char check, size_t inc = 1);
-	bool          advIfNextNC(const char* check, size_t inc = 1);
+	bool          advIfNextCI(const char* check, size_t inc = 1);
 	void          advToNextLine();
 	void          advToEndOfLine();
 	void          advUntil(const char* end);
-	void          advUntilNC(const char* end);
+	void          advUntilCI(const char* end);
 	void          skipSection(const char* begin, const char* end, bool allow_quoted = false);
 	vector<Token> getTokensUntil(const char* end);
-	vector<Token> getTokensUntilNC(const char* end);
+	vector<Token> getTokensUntilCI(const char* end);
 	vector<Token> getTokensUntilNextLine(bool from_start = false);
 	string        getLine(bool from_start = false);
+	vector<Token> getTokens(int count);
 
 	// Operators
 	void operator++() { adv(); }
@@ -128,12 +156,12 @@ public:
 	bool checkOrEnd(const char* check) const;
 	bool checkOrEnd(const string& check) const;
 	bool checkOrEnd(char check) const;
-	bool checkNC(const char* check) const;
-	bool checkOrEndNC(const char* check) const;
+	bool checkCI(const char* check) const;
+	bool checkOrEndCI(const char* check) const;
 	bool checkNext(const char* check) const;
 	bool checkNext(const string& check) const;
 	bool checkNext(char check) const;
-	bool checkNextNC(const char* check) const;
+	bool checkNextCI(const char* check) const;
 
 	// Load Data
 	bool openFile(string_view filename, size_t offset = 0, size_t length = 0);
@@ -142,9 +170,10 @@ public:
 	bool openMem(const MemChunk& mc, string_view source);
 
 	// General
-	bool isSpecialCharacter(char p) const { return VECTOR_EXISTS(special_characters_, p); }
-	bool atEnd() const { return !token_next_.valid; }
-	void reset();
+	bool     isSpecialCharacter(char p) const { return VECTOR_EXISTS(special_characters_, p); }
+	bool     atEnd() const { return !token_next_.valid; }
+	void     reset();
+	unsigned posOnLine(unsigned position) const;
 
 	// Old tokenizer interface bridge (don't use)
 	string getToken()
@@ -213,13 +242,14 @@ private:
 	TokenizeState state_         = {};
 
 	// Configuration
-	int          comment_types_;           // Types of comments to skip
-	vector<char> special_characters_;      // These will always be read as separate tokens
-	string       source_;                  // What file/entry/chunk is being tokenized
-	bool         editor_comments_ = false; // Special handling for //$ comments
-	bool         read_lowercase_  = false; // If true, tokens will all be read in lowercase
-										   // (except for quoted strings, obviously)
-	bool debug_ = false;                   // Log each token read
+	int          comment_types_;             // Types of comments to skip
+	vector<char> special_characters_;        // These will always be read as separate tokens
+	string       source_;                    // What file/entry/chunk is being tokenized
+	bool         editor_comments_   = false; // Special handling for //$ comments
+	bool         read_lowercase_    = false; // If true, tokens will all be read in lowercase
+											 // (except for quoted strings, obviously)
+	bool         debug_             = false; // Log each token read
+	bool         enable_exceptions_ = false; // If true, throw exceptions on errors (eg. unexpected EOF)
 
 	// Static
 	static Token invalid_token_;
@@ -232,6 +262,7 @@ private:
 	void     tokenizeWhitespace();
 	bool     readNext(Token* target);
 	bool     readNext() { return readNext(&token_next_); }
+	unsigned lineStart(unsigned position) const;
 	void     resetToLineStart();
 	bool     isEndOfToken() const;
 };

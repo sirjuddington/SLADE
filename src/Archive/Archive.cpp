@@ -729,7 +729,7 @@ shared_ptr<ArchiveEntry> Archive::addNewEntry(string_view name, string_view add_
 
 // -----------------------------------------------------------------------------
 // Removes [entry] from the archive.
-// If [delete_entry] is true, the entry will also be deleted.
+// If [set_deleted] is true, the entry will also be marked as deleted.
 // Returns true if the removal succeeded
 // -----------------------------------------------------------------------------
 bool Archive::removeEntry(ArchiveEntry* entry, bool set_deleted)

@@ -80,8 +80,8 @@ namespace game
 		bool parseZMap(Tokenizer& tz, string_view type);
 		bool parseDoomEdNums(Tokenizer& tz);
 
-		// General
-		Format detectMapInfoType(const ArchiveEntry* entry) const;
+		// Static
+		static Format detectMapInfoType(const ArchiveEntry* entry);
 
 		// Debug info
 		void dumpDoomEdNums() const;

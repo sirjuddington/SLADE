@@ -210,14 +210,14 @@ ArchiveEntry* EntryResource::getEntry(const Archive* priority, string_view nspac
 // -----------------------------------------------------------------------------
 // Adds a texture to this resource
 // -----------------------------------------------------------------------------
-void TextureResource::add(CTexture* tex, const Archive* parent)
+void TextureResource::add(CTexture* tex, const Archive* parent, const shared_ptr<ArchiveEntry>& tx_list)
 {
 	// Check args
 	auto parent_shared = app::archiveManager().shareArchive(parent);
-	if (!tex || !parent_shared)
+	if (!tex || !parent_shared || !tx_list)
 		return;
 
-	textures_.push_back(std::make_unique<Texture>(*tex, parent_shared));
+	textures_.push_back(std::make_unique<Texture>(*tex, parent_shared, tx_list));
 }
 
 // -----------------------------------------------------------------------------
@@ -464,7 +464,7 @@ void ResourceManager::addEntry(shared_ptr<ArchiveEntry>& entry)
 		for (unsigned a = 0; a < tx.size(); a++)
 		{
 			tex = tx.texture(a);
-			composites_[tex->name()].add(tex, entry->parent());
+			composites_[tex->name()].add(tex, entry->parent(), entry);
 		}
 	}
 }
@@ -734,13 +734,16 @@ ArchiveEntry* ResourceManager::getTextureEntry(string_view texture, string_view 
 
 // -----------------------------------------------------------------------------
 // Returns the most appropriate managed texture for [texture], or nullptr if no
-// match found
+// match found.
+// If [list_entry] is given, it will be set to the entry of the TEXTUREx list
+// that the returned texture was found in (if any)
 // -----------------------------------------------------------------------------
 CTexture* ResourceManager::getTexture(
 	string_view    texture,
 	string_view    type,
 	const Archive* priority,
-	const Archive* ignore)
+	const Archive* ignore,
+	ArchiveEntry** list_entry)
 {
 	// Check texture resource with matching name exists
 	auto& res = composites_[strutil::upper(texture)];
@@ -763,13 +766,21 @@ CTexture* ResourceManager::getTexture(
 
 		// If it's in the 'priority' archive, return it
 		if (priority && rt_parent == priority)
+		{
+			if (list_entry)
+				*list_entry = res_tex->tx_list.lock().get();
+
 			return &res_tex->tex;
+		}
 
 		// Otherwise, if it's in a 'later' archive than the current resource entry, set it
 		if (app::archiveManager().archiveIndex(parent) <= app::archiveManager().archiveIndex(rt_parent))
 		{
 			tex    = &res_tex->tex;
 			parent = rt_parent;
+
+			if (list_entry)
+				*list_entry = res_tex->tx_list.lock().get();
 		}
 	}
 

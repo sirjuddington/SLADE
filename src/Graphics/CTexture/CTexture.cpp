@@ -249,23 +249,23 @@ bool CTPatchEx::parse(Tokenizer& tz, Type type)
 		while (!tz.checkOrEnd("}"))
 		{
 			// FlipX
-			if (tz.checkNC("FlipX"))
+			if (tz.checkCI("FlipX"))
 				flip_x_ = true;
 
 			// FlipY
-			if (tz.checkNC("FlipY"))
+			if (tz.checkCI("FlipY"))
 				flip_y_ = true;
 
 			// UseOffsets
-			if (tz.checkNC("UseOffsets"))
+			if (tz.checkCI("UseOffsets"))
 				use_offsets_ = true;
 
 			// Rotate
-			if (tz.checkNC("Rotate"))
+			if (tz.checkCI("Rotate"))
 				rotation_ = tz.next().asInt();
 
 			// Translation
-			if (tz.checkNC("Translation"))
+			if (tz.checkCI("Translation"))
 			{
 				// Build translation string
 				string translate;
@@ -288,7 +288,7 @@ bool CTPatchEx::parse(Tokenizer& tz, Type type)
 			}
 
 			// Blend
-			if (tz.checkNC("Blend"))
+			if (tz.checkCI("Blend"))
 			{
 				double   val;
 				wxColour col;
@@ -339,11 +339,11 @@ bool CTPatchEx::parse(Tokenizer& tz, Type type)
 			}
 
 			// Alpha
-			if (tz.checkNC("Alpha"))
+			if (tz.checkCI("Alpha"))
 				alpha_ = tz.next().asFloat();
 
 			// Style
-			if (tz.checkNC("Style"))
+			if (tz.checkCI("Style"))
 				style_ = tz.next().text;
 
 			// Read next property name
@@ -865,7 +865,7 @@ bool CTexture::replacePatches(vector<unique_ptr<CTPatch>>& new_patches)
 bool CTexture::parse(Tokenizer& tz, string_view type)
 {
 	// Check if optional
-	if (tz.advIfNextNC("optional"))
+	if (tz.advIfNextCI("optional"))
 		setOptional(true);
 
 	// Read basic info
@@ -892,15 +892,15 @@ bool CTexture::parse(Tokenizer& tz, string_view type)
 			}
 
 			// XScale
-			if (tz.checkNC("XScale"))
+			if (tz.checkCI("XScale"))
 				scale_.x = tz.next().asFloat();
 
 			// YScale
-			else if (tz.checkNC("YScale"))
+			else if (tz.checkCI("YScale"))
 				scale_.y = tz.next().asFloat();
 
 			// Offset
-			else if (tz.checkNC("Offset"))
+			else if (tz.checkCI("Offset"))
 			{
 				offset_.x = tz.next().asInt();
 				tz.skipToken(); // Skip ,
@@ -908,23 +908,23 @@ bool CTexture::parse(Tokenizer& tz, string_view type)
 			}
 
 			// WorldPanning
-			else if (tz.checkNC("WorldPanning"))
+			else if (tz.checkCI("WorldPanning"))
 				setWorldPanning(true);
 
 			// NoDecals
-			else if (tz.checkNC("NoDecals"))
+			else if (tz.checkCI("NoDecals"))
 				setNoDecals(true);
 
 			// NullTexture
-			else if (tz.checkNC("NullTexture"))
+			else if (tz.checkCI("NullTexture"))
 				setNullTexture(true);
 
 			// NoTrim
-			else if (tz.checkNC("NoTrim"))
+			else if (tz.checkCI("NoTrim"))
 				setNoTrim(true);
 
 			// Patch
-			else if (tz.checkNC("Patch"))
+			else if (tz.checkCI("Patch"))
 			{
 				auto* patch = new CTPatchEx();
 				patch->parse(tz);
@@ -932,7 +932,7 @@ bool CTexture::parse(Tokenizer& tz, string_view type)
 			}
 
 			// Graphic
-			else if (tz.checkNC("Graphic"))
+			else if (tz.checkCI("Graphic"))
 			{
 				auto* patch = new CTPatchEx();
 				patch->parse(tz, CTPatchEx::Type::Graphic);

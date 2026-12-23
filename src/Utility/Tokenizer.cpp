@@ -113,6 +113,14 @@ std::pair<string, string> Tokenizer::parseEditorComment(string_view token)
 }
 
 // -----------------------------------------------------------------------------
+// Returns true if the token matches [cmp] (Case-Insensitive)
+// -----------------------------------------------------------------------------
+bool Tokenizer::Token::equalCI(string_view cmp) const
+{
+	return strutil::equalCI(text, cmp);
+}
+
+// -----------------------------------------------------------------------------
 // Returns true if the token is a valid integer. If [allow_hex] is true, can
 // also be a valid hex string
 // -----------------------------------------------------------------------------
@@ -215,6 +223,18 @@ Tokenizer::Tokenizer(int comments, const string& special_characters) :
 }
 
 // -----------------------------------------------------------------------------
+// Returns the current token, throwing an exception if it's invalid and
+// exceptions are enabled
+// -----------------------------------------------------------------------------
+const Tokenizer::Token& Tokenizer::current() const
+{
+	if (enable_exceptions_ && !token_current_.valid)
+		throw Exception(ExceptionType::General, state_.current_line, state_.position, "Current token is invalid");
+
+	return token_current_;
+}
+
+// -----------------------------------------------------------------------------
 // Returns the 'next' token but doesn't advance
 // -----------------------------------------------------------------------------
 const Tokenizer::Token& Tokenizer::peek() const
@@ -258,7 +278,7 @@ void Tokenizer::adv(size_t inc)
 // -----------------------------------------------------------------------------
 bool Tokenizer::advIf(const char* check, size_t inc)
 {
-	if (token_current_ == check)
+	if (current() == check)
 	{
 		adv(inc);
 		return true;
@@ -268,7 +288,7 @@ bool Tokenizer::advIf(const char* check, size_t inc)
 }
 bool Tokenizer::advIf(const string& check, size_t inc)
 {
-	if (token_current_ == check)
+	if (current() == check)
 	{
 		adv(inc);
 		return true;
@@ -278,7 +298,7 @@ bool Tokenizer::advIf(const string& check, size_t inc)
 }
 bool Tokenizer::advIf(char check, size_t inc)
 {
-	if (token_current_ == check)
+	if (current() == check)
 	{
 		adv(inc);
 		return true;
@@ -290,9 +310,9 @@ bool Tokenizer::advIf(char check, size_t inc)
 // -----------------------------------------------------------------------------
 // Advances [inc] tokens if the current token matches [check] (Case-Insensitive)
 // -----------------------------------------------------------------------------
-bool Tokenizer::advIfNC(const char* check, size_t inc)
+bool Tokenizer::advIfCI(const char* check, size_t inc)
 {
-	if (strutil::equalCI(token_current_.text, check))
+	if (strutil::equalCI(current().text, check))
 	{
 		adv(inc);
 		return true;
@@ -300,9 +320,9 @@ bool Tokenizer::advIfNC(const char* check, size_t inc)
 
 	return false;
 }
-bool Tokenizer::advIfNC(const string& check, size_t inc)
+bool Tokenizer::advIfCI(const string& check, size_t inc)
 {
-	if (strutil::equalCI(token_current_.text, check))
+	if (strutil::equalCI(current().text, check))
 	{
 		adv(inc);
 		return true;
@@ -357,7 +377,7 @@ bool Tokenizer::advIfNext(char check, size_t inc)
 // -----------------------------------------------------------------------------
 // Advances [inc] tokens if the next token matches [check] (Case-Insensitive)
 // -----------------------------------------------------------------------------
-bool Tokenizer::advIfNextNC(const char* check, size_t inc)
+bool Tokenizer::advIfNextCI(const char* check, size_t inc)
 {
 	if (!token_next_.valid)
 		return false;
@@ -438,7 +458,7 @@ void Tokenizer::advUntil(const char* end)
 			break;
 	}
 }
-void Tokenizer::advUntilNC(const char* end)
+void Tokenizer::advUntilCI(const char* end)
 {
 	while (!atEnd())
 	{
@@ -499,7 +519,7 @@ vector<Tokenizer::Token> Tokenizer::getTokensUntil(const char* end)
 // -----------------------------------------------------------------------------
 // Returns a vector of tokens until [end] is found, ignoring case
 // -----------------------------------------------------------------------------
-vector<Tokenizer::Token> Tokenizer::getTokensUntilNC(const char* end)
+vector<Tokenizer::Token> Tokenizer::getTokensUntilCI(const char* end)
 {
 	vector<Token> tokens;
 	while (!atEnd())
@@ -557,8 +577,11 @@ string Tokenizer::getLine(bool from_start)
 	// Otherwise reset to start of next token
 	else
 	{
-		state_.position     = token_next_.pos_start;
-		state_.current_line = token_next_.line_no;
+		state_.position           = token_next_.pos_start;
+		state_.current_line       = token_next_.line_no;
+		state_.current_line_begin = lineStart(token_next_.pos_start);
+		state_.state              = TokenizeState::State::Unknown;
+		state_.to_eol             = false;
 	}
 
 	string line;
@@ -572,6 +595,25 @@ string Tokenizer::getLine(bool from_start)
 }
 
 // -----------------------------------------------------------------------------
+// Returns a vector of the next [count] tokens (including the current token),
+// advancing to the token after the last one returned.
+// If there are fewer than [count] tokens remaining, returns all remaining
+// tokens.
+// -----------------------------------------------------------------------------
+vector<Tokenizer::Token> Tokenizer::getTokens(int count)
+{
+	vector<Token> tokens;
+
+	for (int i = 0; i < count && !atEnd(); ++i)
+	{
+		tokens.push_back(current());
+		adv();
+	}
+
+	return tokens;
+}
+
+// -----------------------------------------------------------------------------
 // Returns true if the current token matches [check] or if at the end
 // -----------------------------------------------------------------------------
 bool Tokenizer::checkOrEnd(const char* check) const
@@ -580,7 +622,7 @@ bool Tokenizer::checkOrEnd(const char* check) const
 	if (!token_next_.valid)
 		return true;
 
-	return token_current_ == check;
+	return current() == check;
 }
 bool Tokenizer::checkOrEnd(const string& check) const
 {
@@ -588,7 +630,7 @@ bool Tokenizer::checkOrEnd(const string& check) const
 	if (!token_next_.valid)
 		return true;
 
-	return token_current_ == check;
+	return current() == check;
 }
 bool Tokenizer::checkOrEnd(char check) const
 {
@@ -596,28 +638,28 @@ bool Tokenizer::checkOrEnd(char check) const
 	if (!token_next_.valid)
 		return true;
 
-	return token_current_ == check;
+	return current() == check;
 }
 
 // -----------------------------------------------------------------------------
 // Returns true if the current token matches [check] (Case-Insensitive)
 // -----------------------------------------------------------------------------
-bool Tokenizer::checkNC(const char* check) const
+bool Tokenizer::checkCI(const char* check) const
 {
-	return strutil::equalCI(token_current_.text, check);
+	return strutil::equalCI(current().text, check);
 }
 
 // -----------------------------------------------------------------------------
 // Returns true if the current token matches [check] (Case-Insensitive) or if at
 // the end
 // -----------------------------------------------------------------------------
-bool Tokenizer::checkOrEndNC(const char* check) const
+bool Tokenizer::checkOrEndCI(const char* check) const
 {
 	// At end, return true
 	if (!token_next_.valid)
 		return true;
 
-	return strutil::equalCI(token_current_.text, check);
+	return strutil::equalCI(current().text, check);
 }
 
 // -----------------------------------------------------------------------------
@@ -645,7 +687,7 @@ bool Tokenizer::checkNext(char check) const
 	return token_next_ == check;
 }
 
-bool Tokenizer::checkNextNC(const char* check) const
+bool Tokenizer::checkNextCI(const char* check) const
 {
 	if (!token_next_.valid)
 		return false;
@@ -746,6 +788,15 @@ void Tokenizer::reset()
 	// Read first tokens
 	readNext(&token_current_);
 	readNext(&token_next_);
+}
+
+// -----------------------------------------------------------------------------
+// Returns [position] relative to the start of the line it's on
+// (beginning at 1, not 0)
+// -----------------------------------------------------------------------------
+unsigned Tokenizer::posOnLine(unsigned position) const
+{
+	return position - lineStart(position) + 1;
 }
 
 // -----------------------------------------------------------------------------
@@ -865,7 +916,7 @@ void Tokenizer::tokenizeToken()
 		}
 
 		// Escape backslash+double-quote
-		if (state_.position < state_.size && data_[state_.position] == '\\' && data_[state_.position + 1] == '\"')
+		if (state_.position + 1 < state_.size && data_[state_.position] == '\\' && data_[state_.position + 1] == '\"')
 			++state_.position;
 
 		// Continue token
@@ -959,9 +1010,7 @@ bool Tokenizer::readNext(Token* target)
 	state_.done = false;
 	while (state_.position < state_.size && !state_.done)
 	{
-		// Check for newline
-		if (data_[state_.position] == '\n' && state_.state != TokenizeState::State::Token)
-			++state_.current_line;
+		const auto previous_position = state_.position;
 
 		// Process current character depending on state
 		switch (state_.state)
@@ -970,6 +1019,16 @@ bool Tokenizer::readNext(Token* target)
 		case TokenizeState::State::Whitespace: tokenizeWhitespace(); break;
 		case TokenizeState::State::Token:      tokenizeToken(); break;
 		case TokenizeState::State::Comment:    tokenizeComment(); break;
+		}
+
+		// Count line endings only once they have actually been consumed.
+		for (auto pos = previous_position; pos < state_.position; ++pos)
+		{
+			if (data_[pos] == '\n' || (data_[pos] == '\r' && (pos + 1 == state_.size || data_[pos + 1] != '\n')))
+			{
+				++state_.current_line;
+				state_.current_line_begin = pos + 1;
+			}
 		}
 	}
 
@@ -998,7 +1057,7 @@ bool Tokenizer::readNext(Token* target)
 	}
 
 	// Skip closing " if it was a quoted string
-	if (state_.current_token.quoted_string)
+	if (state_.current_token.quoted_string && state_.position < state_.size)
 		++state_.position;
 
 	if (debug_)
@@ -1008,27 +1067,28 @@ bool Tokenizer::readNext(Token* target)
 }
 
 // -----------------------------------------------------------------------------
+// Returns the start of the line containing [position]
+// -----------------------------------------------------------------------------
+unsigned Tokenizer::lineStart(unsigned position) const
+{
+	while (position > 0 && data_[position - 1] != '\n' && data_[position - 1] != '\r')
+		--position;
+	return position;
+}
+
+// -----------------------------------------------------------------------------
 // Resets the tokenizer to the start of the current line
 // -----------------------------------------------------------------------------
 void Tokenizer::resetToLineStart()
 {
-	// Reset state to start of current token
-	state_.position     = token_current_.pos_start;
-	state_.current_line = token_current_.line_no;
-	state_.state        = TokenizeState::State::Unknown;
-
-	while (true)
+	if (token_current_.valid)
 	{
-		if (state_.position == 0)
-			return;
-		if (data_[state_.position] == '\n')
-		{
-			++state_.position;
-			return;
-		}
-
-		--state_.position;
+		state_.current_line       = token_current_.line_no;
+		state_.current_line_begin = lineStart(token_current_.pos_start);
 	}
+	state_.position = state_.current_line_begin;
+	state_.state    = TokenizeState::State::Unknown;
+	state_.to_eol   = false;
 }
 
 // -----------------------------------------------------------------------------

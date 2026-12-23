@@ -114,6 +114,9 @@
 // Cpptrace
 #include <cpptrace/from_current.hpp>
 
+// expected (use std once we update to C++23)
+#include "thirdparty/tl/expected.hpp"
+
 
 // C++ -------------------------------------------------------------------------
 

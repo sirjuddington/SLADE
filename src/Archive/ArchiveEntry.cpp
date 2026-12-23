@@ -192,6 +192,14 @@ string ArchiveEntry::path(bool include_name) const
 }
 
 // -----------------------------------------------------------------------------
+// Returns the entry's EntryType ID
+// -----------------------------------------------------------------------------
+string ArchiveEntry::typeId() const
+{
+	return type_ ? type_->id() : "";
+}
+
+// -----------------------------------------------------------------------------
 // Returns the 'next' entry from this (ie. index + 1) in its parent ArchiveDir,
 // or nullptr if it is the last entry or has no parent dir
 // -----------------------------------------------------------------------------
@@ -240,14 +248,14 @@ void ArchiveEntry::setName(string_view name)
 // Sets the entry's state. Won't change state if the change would be redundant
 // (eg new->modified, unmodified->unmodified)
 // -----------------------------------------------------------------------------
-void ArchiveEntry::setState(EntryState state, bool silent)
+void ArchiveEntry::setState(EntryState state, bool silent, bool force)
 {
 	if (state_locked_ || (state == EntryState::Unmodified && state_ == EntryState::Unmodified))
 		return;
 
 	if (state == EntryState::Unmodified)
 		state_ = EntryState::Unmodified;
-	else if (state > state_)
+	else if (force || state > state_)
 		state_ = state;
 
 	// Notify parent archive this entry has been modified

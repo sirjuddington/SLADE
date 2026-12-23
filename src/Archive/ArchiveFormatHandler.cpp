@@ -188,7 +188,8 @@ public:
 		archive_{ entry->parent() },
 		entry_copy_{ new ArchiveEntry(*entry) },
 		path_{ entry->path() },
-		index_{ entry->index() }
+		index_{ entry->index() },
+		prev_state_{ entry->state() }
 	{
 	}
 
@@ -204,7 +205,9 @@ public:
 		// Get parent dir
 		if (const auto dir = archive_->dirAtPath(path_))
 		{
-			archive_->addEntry(std::make_shared<ArchiveEntry>(*entry_copy_), index_, dir);
+			auto new_entry = archive_->addEntry(std::make_shared<ArchiveEntry>(*entry_copy_), index_, dir);
+			if (!created_)
+				new_entry->setState(prev_state_, true, true);
 			return true;
 		}
 
@@ -221,6 +224,7 @@ private:
 	unique_ptr<ArchiveEntry> entry_copy_;
 	string                   path_;
 	int                      index_;
+	EntryState               prev_state_;
 };
 
 
@@ -663,7 +667,7 @@ shared_ptr<ArchiveEntry> ArchiveFormatHandler::addNewEntry(
 
 // -----------------------------------------------------------------------------
 // Removes [entry] from the archive.
-// If [delete_entry] is true, the entry will also be deleted.
+// If [set_deleted] is true, the entry will also be marked as deleted.
 // Returns true if the removal succeeded
 // -----------------------------------------------------------------------------
 bool ArchiveFormatHandler::removeEntry(Archive& archive, ArchiveEntry* entry, bool set_deleted)

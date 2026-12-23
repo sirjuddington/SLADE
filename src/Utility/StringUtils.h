@@ -125,6 +125,7 @@ bool        toFloat(string_view str, float& target);
 bool        toDouble(string_view str, double& target);
 string      toString(string_view str);
 string_view viewFromChars(const char* chars, unsigned max_length);
+void        writeChars(string_view str, char* chars, unsigned chars_length);
 
 // Path class
 class Path

@@ -1733,6 +1733,19 @@ string_view strutil::viewFromChars(const char* chars, unsigned max_length)
 }
 
 // -----------------------------------------------------------------------------
+// Writes the given [str] to the given [chars] buffer, up to [max_length]
+// If [str] is shorter than [max_length], the rest of the buffer is filled with
+// nulls
+// -----------------------------------------------------------------------------
+void strutil::writeChars(string_view str, char* chars, unsigned max_length)
+{
+	auto size = std::min(static_cast<string_view::size_type>(max_length), str.size());
+	std::ranges::copy(str.substr(0, size), chars);
+	if (size < max_length)
+		std::fill(chars + size, chars + max_length, '\0');
+}
+
+// -----------------------------------------------------------------------------
 // Splits [str] into tokens, using given [options]
 // -----------------------------------------------------------------------------
 vector<strutil::Token> strutil::tokenize(const string& str, const TokenizeOptions& options)

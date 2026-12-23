@@ -116,30 +116,34 @@ void TLFunction::addContext(
 	contexts_.emplace_back(context, return_type, description);
 	auto& ctx = contexts_.back();
 
-	// Parse args
 	Tokenizer tz;
 	tz.setSpecialCharacters("[],");
-	tz.openString(args);
 
-	vector<string> arg_tokens;
-	while (true)
+	if (!args.empty())
 	{
-		while (!tz.check(","))
+		// Parse args
+		tz.openString(args);
+
+		vector<string> arg_tokens;
+		while (true)
 		{
-			arg_tokens.push_back(tz.current().text);
+			while (!tz.check(","))
+			{
+				arg_tokens.push_back(tz.current().text);
+				if (tz.atEnd())
+					break;
+				tz.adv();
+			}
+
+			ctx.params.emplace_back();
+			ctx.params.back().parse(arg_tokens);
+			arg_tokens.clear();
+
 			if (tz.atEnd())
 				break;
+
 			tz.adv();
 		}
-
-		ctx.params.emplace_back();
-		ctx.params.back().parse(arg_tokens);
-		arg_tokens.clear();
-
-		if (tz.atEnd())
-			break;
-
-		tz.adv();
 	}
 
 	if (!deprecated_f.empty())
