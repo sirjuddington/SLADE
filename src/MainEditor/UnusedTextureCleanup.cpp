@@ -42,6 +42,7 @@
 #include "Archive/MapDesc.h"
 #include "Game/Animdefs.h"
 #include "Game/MapInfo.h"
+#include "General/ResourceManager.h"
 #include "General/UndoRedo.h"
 #include "General/UndoSteps/EntryDataUS.h"
 #include "Graphics/CTexture/CTexture.h"
@@ -169,7 +170,7 @@ bool UnusedTextureCleanup::findUnusedTextures(const Options& options)
 
 	// Add all TEXTUREx and ZDoom TEXTURES to textures map
 	// (if enabled in options)
-	if ((options.texturex || options.zdtextures) && !options.patches_only)
+	if ((options.texturex || options.zdtextures))
 	{
 		for (const auto& tex_list : texturex_)
 		{
@@ -186,23 +187,22 @@ bool UnusedTextureCleanup::findUnusedTextures(const Options& options)
 
 	// Add all standalone textures (TX_/textures namespace) to textures map
 	// (if enabled in options)
-	if (options.standalone_textures && !options.patches_only)
+	if (options.standalone_textures)
 		addNamespaceEntriesToMap("textures", textures_, sa_tx_entries_);
 
 	// Add all patches (in P_/patches namespace) to patches map
 	// (if enabled in options)
-	if (options.patches || options.patches_only)
+	if (options.patches)
 		addNamespaceEntriesToMap("patches", patches_, patch_entries_);
 
 	// Add all flats (in F_/flats namespace) to flats map
 	// (if enabled in options)
-	if (options.flats && !options.patches_only)
+	if (options.flats)
 		addNamespaceEntriesToMap("flats", flats_, flat_entries_);
 
 	// Scan all texture/patch/flat usage depending on options
-	if (!options.patches_only)
-		scanTextureUsage();
-	if (options.patches || options.patches_only)
+	scanTextureUsage();
+	if (options.patches)
 		scanPatchUsage();
 
 	// Check for any unused textures
@@ -412,6 +412,42 @@ expected<vector<string>, string> UnusedTextureCleanup::removeUnusedPNAMES()
 }
 
 // -----------------------------------------------------------------------------
+// Removes patch entries from the archive that correspond to the given
+// [patch_names].
+// Returns a list of removed entries
+// -----------------------------------------------------------------------------
+vector<ArchiveEntry*> UnusedTextureCleanup::removePatchEntries(const vector<string>& patch_names) const
+{
+	vector<ArchiveEntry*> removed_entries;
+
+	// Remove associated patch entries from the archive if requested
+	for (const auto& name : patch_names)
+	{
+		// Find patch entry in archive
+		auto patch_entry = app::resources().getPatchEntry(name, "patches", archive_);
+		if (!patch_entry || patch_entry->parent() != archive_)
+			patch_entry = app::resources().getPatchEntry(name, "", archive_);
+
+		// Check if we found it (and it's actually in the archive)
+		if (!patch_entry || patch_entry->parent() != archive_)
+		{
+			log::warning("Unable to find patch entry for {}", name);
+			continue;
+		}
+
+		if (!archive_->removeEntry(patch_entry))
+		{
+			log::warning("Failed to remove patch entry for {}", name);
+			continue;
+		}
+
+		removed_entries.push_back(patch_entry);
+	}
+
+	return removed_entries;
+}
+
+// -----------------------------------------------------------------------------
 // Loads all TEXTUREx and ZDoom TEXTURES entries from the archive
 // -----------------------------------------------------------------------------
 void UnusedTextureCleanup::loadTextureXLists()
@@ -463,6 +499,9 @@ void UnusedTextureCleanup::addNamespaceEntriesToMap(
 	{
 		if (entry->typeId() == "marker")
 			continue; // Ignore markers
+
+		if (!entry->type()->extraProps().contains("image"))
+			continue; // Ignore non-image entries
 
 		map.insert({ string{ entry->upperNameNoExt() }, TextureUsageInfo() });
 	}

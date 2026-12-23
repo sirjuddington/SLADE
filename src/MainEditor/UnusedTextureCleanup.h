@@ -35,7 +35,6 @@ public:
 		bool patches             = true;
 		bool flats               = true;
 		bool map_mix_tex_flats   = true;
-		bool patches_only        = false;
 	};
 	bool                  findUnusedTextures(const Options& options);
 	vector<string>        unusedTextures(const ArchiveEntry* tx_entry) const;
@@ -50,6 +49,7 @@ public:
 	bool removeUnusedTextures(ArchiveEntry* tx_entry, const vector<string>& to_remove) const;
 	void removeUnusedTextureEntries(const vector<ArchiveEntry*>& to_remove) const;
 	expected<vector<string>, string> removeUnusedPNAMES();
+	vector<ArchiveEntry*>            removePatchEntries(const vector<string>& patch_names) const;
 
 private:
 	Archive*     archive_      = nullptr;

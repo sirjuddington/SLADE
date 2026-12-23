@@ -125,6 +125,7 @@ UnusedTextureCleanupDialog::UnusedTextureCleanupDialog(wxWindow* parent, Archive
 	cb_sa_textures_->SetValue(true);
 	cb_flats_->SetValue(true);
 	cb_pnames_->SetValue(true);
+	cb_pnames_patches_->SetValue(true);
 	cb_patches_->SetValue(true);
 	btn_scan_->SetFocus();
 
@@ -176,8 +177,9 @@ wxPanel* UnusedTextureCleanupDialog::createUnusedTexturesPanel(wxWindow* parent,
 	// Post-removal options
 	auto hbox = new wxBoxSizer(wxHORIZONTAL);
 	sizer->Add(hbox, lh.sfWithLargeBorder(0, wxLEFT | wxRIGHT | wxBOTTOM).Expand());
-	cb_pnames_ = new wxCheckBox(panel, wxID_ANY, wxS("Remove unused PNAMES after removing textures"));
-	hbox->Add(cb_pnames_, lh.sfWithBorder(1, wxRIGHT));
+	cb_pnames_         = new wxCheckBox(panel, wxID_ANY, wxS("Remove unused PNAMES after removing textures"));
+	cb_pnames_patches_ = new wxCheckBox(panel, wxID_ANY, wxS("Also remove patch gfx entries for removed PNAMES"));
+	hbox->Add(lh.layoutVertically({ cb_pnames_, cb_pnames_patches_ }), lh.sfWithBorder(1, wxRIGHT));
 
 	// Remove selected textures button
 	btn_remove_checked_ = new wxButton(panel, wxID_ANY, wxS("Remove Selected"));
@@ -422,16 +424,20 @@ void UnusedTextureCleanupDialog::onBtnRemoveSelected(wxCommandEvent& event)
 	}
 
 	// Remove unused PNAMES if selected
-	bool pnames_removed = false;
 	if (cb_pnames_->GetValue())
 	{
-		if (auto removed = utc_->removeUnusedPNAMES(); !removed)
-			log.push_back("Unable to remove unused PNAMES: " + removed.error());
-		else
+		if (auto removed = utc_->removeUnusedPNAMES(); removed.has_value())
 		{
-			pnames_removed = !removed.value().empty();
 			log.push_back(fmt::format("Removed {} unused PNAMES", removed.value().size()));
+
+			if (cb_pnames_patches_->GetValue())
+			{
+				auto removed_entries = utc_->removePatchEntries(removed.value());
+				log.push_back(fmt::format("Removed {} patch entries for removed PNAMES", removed_entries.size()));
+			}
 		}
+		else
+			log.push_back("Unable to remove unused PNAMES: " + removed.error());
 	}
 
 	if (undo_manager_)
@@ -445,30 +451,6 @@ void UnusedTextureCleanupDialog::onBtnRemoveSelected(wxCommandEvent& event)
 	// Clear unused textures list of ticked items
 	model->removeCheckedItems();
 
-	// If we removed any PNAMES entries, prompt to re-scan for unused patches
-	if (pnames_removed)
-	{
-		if (wxMessageBox(
-				wxS("Unused PNAMES were removed. Do you want to re-scan for unused patch entries?"),
-				wxS("Unused Texture Cleanup"),
-				wxYES_NO | wxICON_QUESTION)
-			== wxYES)
-		{
-			if (utc_->findUnusedTextures({ .patches_only = true }))
-			{
-				wxMessageBox(
-					WX_FMT("Found {} unused patch entries.", utc_->unusedPatches().size()),
-					wxS("Unused Texture Cleanup"),
-					wxOK | wxICON_INFORMATION);
-				populateUnusedTextureList();
-			}
-			else
-				wxMessageBox(
-					wxS("No unused patch entries found."), wxS("Unused Texture Cleanup"), wxOK | wxICON_INFORMATION);
-		}
-	}
-	else
-		refreshUnusedTextureList();
-
+	refreshUnusedTextureList();
 	updateUnusedStatusLabel();
 }

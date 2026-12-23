@@ -29,13 +29,14 @@ private:
 	UndoManager*                     undo_manager_ = nullptr;
 	unique_ptr<UnusedTextureCleanup> utc_;
 
-	wxCheckBox* cb_texturex_    = nullptr; // Remove unused TEXTURE1/2 textures
-	wxCheckBox* cb_textures_    = nullptr; // Remove unused TEXTURES textures
-	wxCheckBox* cb_sa_textures_ = nullptr; // Remove unused standalone textures (TX_)
-	wxCheckBox* cb_flats_       = nullptr; // Remove unused flats
-	wxCheckBox* cb_pnames_      = nullptr; // Remove unused PNAMES entries
-	wxCheckBox* cb_patches_     = nullptr; // Remove unused patch gfx entries
-	wxButton*   btn_scan_       = nullptr;
+	wxCheckBox* cb_texturex_       = nullptr; // Remove unused TEXTURE1/2 textures
+	wxCheckBox* cb_textures_       = nullptr; // Remove unused TEXTURES textures
+	wxCheckBox* cb_sa_textures_    = nullptr; // Remove unused standalone textures (TX_)
+	wxCheckBox* cb_patches_        = nullptr; // Remove unused patch gfx entries
+	wxCheckBox* cb_flats_          = nullptr; // Remove unused flats
+	wxCheckBox* cb_pnames_         = nullptr; // Remove unused PNAMES entries
+	wxCheckBox* cb_pnames_patches_ = nullptr; // Remove associated patch entries with PNAMES
+	wxButton*   btn_scan_          = nullptr;
 
 	TabControl*         tabs_                 = nullptr;
 	wxStaticText*       label_unused_status_  = nullptr;
