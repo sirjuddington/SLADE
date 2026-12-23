@@ -47,7 +47,7 @@ public:
 	vector<StringPair> flatsInUse() const;
 
 	bool removeUnusedTextures(ArchiveEntry* tx_entry, const vector<string>& to_remove) const;
-	void removeUnusedTextureEntries(const vector<ArchiveEntry*>& to_remove) const;
+	void removeUnusedTextureEntries(const vector<ArchiveEntry*>& to_remove);
 	expected<vector<string>, string> removeUnusedPNAMES();
 	vector<ArchiveEntry*>            removePatchEntries(const vector<string>& patch_names) const;
 

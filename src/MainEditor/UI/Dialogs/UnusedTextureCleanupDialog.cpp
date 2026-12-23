@@ -222,9 +222,9 @@ void UnusedTextureCleanupDialog::populateTextureUsageList() const
 	for (const auto& [name, usage_info] : utc_->texturesInUse())
 	{
 		row.clear();
-		row.push_back(wxS("Texture"));
-		row.push_back(wxString::FromUTF8(name));
-		row.push_back(wxString::FromUTF8(usage_info));
+		row.emplace_back(wxS("Texture"));
+		row.emplace_back(wxString::FromUTF8(name));
+		row.emplace_back(wxString::FromUTF8(usage_info));
 		list_used_textures_->AppendItem(row);
 	}
 
@@ -232,9 +232,9 @@ void UnusedTextureCleanupDialog::populateTextureUsageList() const
 	for (const auto& [name, usage_info] : utc_->patchesInUse())
 	{
 		row.clear();
-		row.push_back(wxS("Patch"));
-		row.push_back(wxString::FromUTF8(name));
-		row.push_back(wxString::FromUTF8(usage_info));
+		row.emplace_back(wxS("Patch"));
+		row.emplace_back(wxString::FromUTF8(name));
+		row.emplace_back(wxString::FromUTF8(usage_info));
 		list_used_textures_->AppendItem(row);
 	}
 
@@ -242,9 +242,9 @@ void UnusedTextureCleanupDialog::populateTextureUsageList() const
 	for (const auto& [name, usage_info] : utc_->flatsInUse())
 	{
 		row.clear();
-		row.push_back(wxS("Flat"));
-		row.push_back(wxString::FromUTF8(name));
-		row.push_back(wxString::FromUTF8(usage_info));
+		row.emplace_back(wxS("Flat"));
+		row.emplace_back(wxString::FromUTF8(name));
+		row.emplace_back(wxString::FromUTF8(usage_info));
 		list_used_textures_->AppendItem(row);
 	}
 
@@ -257,7 +257,7 @@ void UnusedTextureCleanupDialog::populateTextureUsageList() const
 // -----------------------------------------------------------------------------
 void UnusedTextureCleanupDialog::populateUnusedTextureList() const
 {
-	auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
+	auto model = dynamic_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
 
 	model->clear();
 
@@ -286,7 +286,7 @@ void UnusedTextureCleanupDialog::populateUnusedTextureList() const
 // -----------------------------------------------------------------------------
 void UnusedTextureCleanupDialog::refreshUnusedTextureList() const
 {
-	auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
+	auto model = dynamic_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
 	model->Cleared();
 	wxutil::expandAll(list_unused_textures_);
 	btn_remove_checked_->Enable(!model->empty());
@@ -297,7 +297,7 @@ void UnusedTextureCleanupDialog::refreshUnusedTextureList() const
 // -----------------------------------------------------------------------------
 void UnusedTextureCleanupDialog::updateUnusedStatusLabel() const
 {
-	if (auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel()); model->empty())
+	if (auto model = dynamic_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel()); model->empty())
 	{
 		label_unused_status_->SetLabel(wxS("No unused textures found"));
 		return;
@@ -361,7 +361,7 @@ void UnusedTextureCleanupDialog::onBtnScan(wxCommandEvent& event)
 	ui::hideSplash();
 
 	// Check if we found any unused textures
-	if (auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel()); model->empty())
+	if (auto model = dynamic_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel()); model->empty())
 	{
 		// None found, show message and switch to the used textures tab
 		wxMessageBox(wxS("No unused textures were found"), wxS("Unused Texture Cleanup"), wxOK | wxICON_INFORMATION);
@@ -376,7 +376,7 @@ void UnusedTextureCleanupDialog::onBtnScan(wxCommandEvent& event)
 // -----------------------------------------------------------------------------
 void UnusedTextureCleanupDialog::onBtnRemoveSelected(wxCommandEvent& event)
 {
-	auto model = static_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
+	auto model = dynamic_cast<UnusedTexturesModel*>(list_unused_textures_->GetModel());
 
 	if (!model->hasCheckedItems())
 	{

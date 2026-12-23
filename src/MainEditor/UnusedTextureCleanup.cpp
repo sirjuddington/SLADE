@@ -291,7 +291,7 @@ vector<StringPair> UnusedTextureCleanup::texturesInUse() const
 	vector<StringPair> result;
 	for (const auto& [tex_name, usage_info] : textures_)
 		if (usage_info.useCount() > 0)
-			result.push_back({ tex_name, usage_info.usedIn() });
+			result.emplace_back(tex_name, usage_info.usedIn());
 	return result;
 }
 
@@ -303,7 +303,7 @@ vector<StringPair> UnusedTextureCleanup::patchesInUse() const
 	vector<StringPair> result;
 	for (const auto& [patch_name, usage_info] : patches_)
 		if (usage_info.useCount() > 0)
-			result.push_back({ patch_name, usage_info.usedIn() });
+			result.emplace_back(patch_name, usage_info.usedIn());
 	return result;
 }
 
@@ -315,7 +315,7 @@ vector<StringPair> UnusedTextureCleanup::flatsInUse() const
 	vector<StringPair> result;
 	for (const auto& [flat_name, usage_info] : flats_)
 		if (usage_info.useCount() > 0)
-			result.push_back({ flat_name, usage_info.usedIn() });
+			result.emplace_back(flat_name, usage_info.usedIn());
 	return result;
 }
 
@@ -350,11 +350,18 @@ bool UnusedTextureCleanup::removeUnusedTextures(ArchiveEntry* tx_entry, const ve
 // -----------------------------------------------------------------------------
 // Removes [to_remove] entries from the archive
 // -----------------------------------------------------------------------------
-void UnusedTextureCleanup::removeUnusedTextureEntries(const vector<ArchiveEntry*>& to_remove) const
+void UnusedTextureCleanup::removeUnusedTextureEntries(const vector<ArchiveEntry*>& to_remove)
 {
 	for (auto entry : to_remove)
 		if (entry && archive_)
+		{
 			archive_->removeEntry(entry);
+
+			// Also remove from cached unused entry lists
+			vectorRemoveVal(sa_tx_entries_, entry);
+			vectorRemoveVal(patch_entries_, entry);
+			vectorRemoveVal(flat_entries_, entry);
+		}
 }
 
 // -----------------------------------------------------------------------------
