@@ -90,6 +90,9 @@ protected:
 		int  offset_x = 0;
 		int  offset_y = 0;
 
+		if (data.size() < (version > 1 ? 4u : 8u))
+			return false;
+
 		// Read header
 		uint8_t hdr_size = 0;
 		if (version > 1)
@@ -109,6 +112,10 @@ protected:
 			offset_y    = wxINT16_SWAP_ON_BE(header->top);
 			hdr_size    = 8;
 		}
+
+		// Check the column offsets table fits within the data
+		if (width <= 0 || height <= 0 || hdr_size + static_cast<unsigned>(width) * (version > 0 ? 2 : 4) > data.size())
+			return false;
 
 		// Create image
 		image.create(width, height, SImage::Type::PalMask);
@@ -157,6 +164,7 @@ protected:
 		}
 
 		// Load data
+		const uint8_t* gfx_end = gfx_data + data.size();
 		for (int c = 0; c < width; c++)
 		{
 			// Get current column offset (byteswap if needed)
@@ -174,6 +182,10 @@ protected:
 			int top = -1;
 			while (true)
 			{
+				// Stop if we've run past the end of the gfx data
+				if (bits >= gfx_end)
+					return false;
+
 				// Get row offset
 				auto row = *bits;
 
@@ -181,13 +193,15 @@ protected:
 					break;
 
 				// Tall patches support
-				if (row <= top && version == 0)
+				if (std::cmp_less_equal(row, top) && version == 0)
 					top += row;
 				else
 					top = row;
 
 				// Get no. of pixels
 				bits++;
+				if (bits >= gfx_end)
+					return false;
 				uint16_t n_pix = *bits;
 
 				// If this is a Pleiades sky, the height is 256.
@@ -207,7 +221,7 @@ protected:
 						break;
 
 					// Stop if for some reason we're outside the gfx data
-					if (bits >= gfx_data + data.size())
+					if (bits >= gfx_end)
 						break;
 
 					// Fail if bogus data gives a negative pos (this corrupts the heap!)

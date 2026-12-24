@@ -30,7 +30,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED TRUE)
 if (ENABLE_ASAN)
 	add_compile_options(-fsanitize=address)
 	add_link_options(-fsanitize=address)
-	add_compile_definitions(_DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION)
+	add_compile_definitions(_DISABLE_VECTOR_ANNOTATION _DISABLE_STRING_ANNOTATION _DISABLE_OPTIONAL_ANNOTATION)
 endif ()
 
 if (BUILD_WX)
