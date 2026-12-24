@@ -56,6 +56,12 @@ DCVAR(Float, curve_angle, 90, CVar::Flag::Save, "Angle between curve ends in deg
 
 
 // -----------------------------------------------------------------------------
+// Predeclarations
+// -----------------------------------------------------------------------------
+static void copySides(MapSide* side1, MapSide *side2, MapSector* match_sector, MapSide *template1, MapSide *template2);
+
+
+// -----------------------------------------------------------------------------
 //
 // CurveTool Class Functions
 //
@@ -259,9 +265,27 @@ void CurveTool::Curve::calculatePoints()
 // -----------------------------------------------------------------------------
 void CurveTool::Curve::apply(SLADEMap& map)
 {
-	// Determine, which lines have been added
+	// Copy front and back side properties of the base line
+	// We will apply them to the front and back side of newly
+	// generated lines.
+	// We need a copy here, because they may be changed by
+	// changes in the map (e.g., midtextures being removed).
+	auto front_side_copy = std::make_unique<MapSide>();
+	auto back_side_copy = std::make_unique<MapSide>();
+
+	if (frontSide())
+		front_side_copy->copy(frontSide());
+	if (backSide())
+		back_side_copy->copy(backSide());
+	
+	// Ensure we only use them as templates when the sides actually existed
+	MapSide *front_template = frontSide() ? front_side_copy.get() : nullptr;
+	MapSide *back_template = backSide() ? back_side_copy.get() : nullptr;
+
+	// Determine added lines
 	unsigned nl_start = map.nLines();
-	// First add the curve
+
+	// Add the curve
 	std::vector<Vec2d> points;
 	points.push_back(curveStart());
 	points.insert(points.end(), curve_points.begin(), curve_points.end());
@@ -273,16 +297,14 @@ void CurveTool::Curve::apply(SLADEMap& map)
 	for (unsigned idx=nl_start; idx < map.nLines(); idx++)
 		new_lines.push_back(map.line(idx));
 
-	// Then update the sectors and remove the lines
+	// Handle joining of the front sector with the back sector
 	MapSector *back_sector = backSector();
-
-	// Trace the outline of the front sector
 	SectorBuilder sector_builder;
 	sector_builder.traceSector(&map, line, !curve_flip);
 
 	if (!back_sector)
 	{
-		// There is no back sector, so removing the line will make the front face disappear
+		// There is no back sector, so removing the line will make the front face disappear.
 		// This is independent of whether the front face was just created (due to closing
 		// the line with the curve), or whether there already was a face on that side
 
@@ -306,6 +328,21 @@ void CurveTool::Curve::apply(SLADEMap& map)
 		sector_builder.createSector(back_sector);
 	}
 
+	// Supply new lines with proper side properties
+	for (MapLine* new_line: new_lines)
+	{
+		// If a side is adjacent to the back sector (or the void),
+		// the other side is the new front.
+		// Copy the back properties to the side, and the front
+		// properties to the opposite
+		// If neither is adjacent to the back sector, they are part
+		// of completely new sectors. We let the map check highlight
+		// these so the user can chose for their own.
+
+		copySides(new_line->s1(), new_line->s2(), back_sector, back_template, front_template);
+		copySides(new_line->s2(), new_line->s1(), back_sector, back_template, front_template);
+	}
+
 	// Finally remove the original line
 	map.removeLine(line);
 
@@ -313,4 +350,19 @@ void CurveTool::Curve::apply(SLADEMap& map)
 	for (MapLine *line: new_lines)
 		if (!line->s1() && line->s2())
 			line->flip();
+}
+
+
+// -----------------------------------------------------------------------------
+// Copy properties from sides if s1 is adjacent to match_sector
+// -----------------------------------------------------------------------------
+static void copySides(MapSide* side1, MapSide *side2, MapSector* match_sector, MapSide *template1, MapSide *template2)
+{
+	MapSector *sector1 = (side1 ? side1->sector() : nullptr);
+	if (sector1 != match_sector)
+		return;
+	if (side1 && template1)
+		side1->copy(template1);
+	if (side2 && template2)
+		side2->copy(template2);
 }
