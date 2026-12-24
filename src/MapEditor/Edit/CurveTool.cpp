@@ -82,7 +82,7 @@ void CurveTool::apply()
 	// Go through all curves
 	for (Curve& curve: curves_)
 	{
-		applyCurve(curve);
+		curve.apply(context_->map());
 	}
 
 	curves_.clear();
@@ -94,69 +94,6 @@ void CurveTool::apply()
 void CurveTool::cancel()
 {
 	curves_.clear();
-}
-
-
-// -----------------------------------------------------------------------------
-// Applies a single curve
-// -----------------------------------------------------------------------------
-void CurveTool::applyCurve(Curve& curve)
-{
-	// Determine, which lines have been added
-	unsigned nl_start = context_->map().nLines();
-	// First add the curve
-	auto &curve_points = curve.curve_points;
-	std::vector<Vec2d> points;
-	points.push_back(curve.curveStart());
-	points.insert(points.end(), curve_points.begin(), curve_points.end());
-	points.push_back(curve.curveEnd());
-	context_->map().createPolyline(points);
-
-	// Collect all lines added this way for later correction
-	std::vector<MapLine*> new_lines;
-	for (unsigned idx=nl_start; idx < context_->map().nLines(); idx++)
-		new_lines.push_back(context_->map().line(idx));
-
-	// Then update the sectors and remove the lines
-	MapSector *back_sector = curve.backSector();
-
-	// Trace the outline of the front sector
-	SectorBuilder sector_builder;
-	sector_builder.traceSector(&context_->map(), curve.line, !curve_flip);
-
-	if (!back_sector)
-	{
-		// There is no back sector, so removing the line will make the front face disappear
-		// This is independent of whether the front face was just created (due to closing
-		// the line with the curve), or whether there already was a face on that side
-
-		// Go through all inner sides of the front face and remove them
-		std::vector<unsigned> sides_to_remove;
-		for (const SectorBuilder::Edge& edge: sector_builder.edges())
-		{
-			const MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
-
-			if (side)
-				sides_to_remove.push_back(side->index());
-		}
-
-		context_->map().removeSides(sides_to_remove);
-	}
-	else
-	{
-		// The back sector spills over into the front sector
-		// We copy the back sector to all parts of the front sector
-
-		sector_builder.createSector(back_sector);
-	}
-
-	// Finally remove the original line
-	context_->map().removeLine(curve.line);
-
-	// Flip newly created lines if they do not have a front sector left
-	for (MapLine *line: new_lines)
-		if (!line->s1() && line->s2())
-			line->flip();
 }
 
 // -----------------------------------------------------------------------------
@@ -314,4 +251,66 @@ void CurveTool::Curve::calculatePoints()
 		curve_points.push_back(center + xvec_ellipse * sin(angle) + yvec_ellipse * cos(angle));
 		angle += angle_step;
 	}
+}
+
+
+// -----------------------------------------------------------------------------
+// Applies a single curve
+// -----------------------------------------------------------------------------
+void CurveTool::Curve::apply(SLADEMap& map)
+{
+	// Determine, which lines have been added
+	unsigned nl_start = map.nLines();
+	// First add the curve
+	std::vector<Vec2d> points;
+	points.push_back(curveStart());
+	points.insert(points.end(), curve_points.begin(), curve_points.end());
+	points.push_back(curveEnd());
+	map.createPolyline(points);
+
+	// Collect all lines added this way for later correction
+	std::vector<MapLine*> new_lines;
+	for (unsigned idx=nl_start; idx < map.nLines(); idx++)
+		new_lines.push_back(map.line(idx));
+
+	// Then update the sectors and remove the lines
+	MapSector *back_sector = backSector();
+
+	// Trace the outline of the front sector
+	SectorBuilder sector_builder;
+	sector_builder.traceSector(&map, line, !curve_flip);
+
+	if (!back_sector)
+	{
+		// There is no back sector, so removing the line will make the front face disappear
+		// This is independent of whether the front face was just created (due to closing
+		// the line with the curve), or whether there already was a face on that side
+
+		// Go through all inner sides of the front face and remove them
+		std::vector<unsigned> sides_to_remove;
+		for (const SectorBuilder::Edge& edge: sector_builder.edges())
+		{
+			const MapSide *side = (edge.front ? edge.line->s1() : edge.line->s2());
+
+			if (side)
+				sides_to_remove.push_back(side->index());
+		}
+
+		map.removeSides(sides_to_remove);
+	}
+	else
+	{
+		// The back sector spills over into the front sector
+		// We copy the back sector to all parts of the front sector
+
+		sector_builder.createSector(back_sector);
+	}
+
+	// Finally remove the original line
+	map.removeLine(line);
+
+	// Flip newly created lines if they do not have a front sector left
+	for (MapLine *line: new_lines)
+		if (!line->s1() && line->s2())
+			line->flip();
 }

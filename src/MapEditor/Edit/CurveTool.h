@@ -7,6 +7,7 @@ namespace slade
 	class MapLine;
 	class MapSector;
 	class MapSide;
+	class SLADEMap;
 
 	namespace mapeditor {
 		class MapEditContext;
@@ -30,6 +31,7 @@ namespace slade
 				Vec2d curveEnd() const;
 
 				void calculatePoints();
+				void apply(SLADEMap& map);
 			};
 
 			explicit CurveTool(MapEditContext& context) : context_(&context) {}
