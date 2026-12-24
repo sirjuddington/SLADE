@@ -620,12 +620,12 @@ bool SectorBuilder::traceSector(SLADEMap* map, MapLine* line, bool front)
 		if (!traceOutline(line, front))
 			break;
 
-		// Discard any vertices outside the traced outline
-		discardOutsideVertices();
-
 		// If it is clockwise, we've found the outmost outline
 		if (o_clockwise_)
+		{
+			discardOutsideVertices();
 			break;
+		}
 
 		// Otherwise, find the next edge outside the outline
 		auto next = findOuterEdge();
@@ -637,6 +637,9 @@ bool SectorBuilder::traceSector(SLADEMap* map, MapLine* line, bool front)
 			error_ = "Outside map area";
 			return false;
 		}
+
+		// Only filter vertices once we know the trace is not outside the map
+		discardOutsideVertices();
 
 		// Repeat with this edge
 		line  = next.line;
