@@ -100,6 +100,9 @@ void SAuiManager::loadLayout()
 		if (!component.first.empty() && !component.second.empty())
 		{
 			auto& pane = GetPane(wxString::FromUTF8(component.first));
+			if (!pane.IsOk())
+				continue;
+
 			LoadPaneInfo(wxString::FromUTF8(component.second), pane);
 
 			// Set the dock size to the saved best size, if it was set
