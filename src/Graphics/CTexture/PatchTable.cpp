@@ -212,6 +212,10 @@ bool PatchTable::replacePatch(unsigned index, string_view newname)
 // -----------------------------------------------------------------------------
 bool PatchTable::addPatch(string_view name, bool allow_dup)
 {
+	// Max 8 characters for patch names
+	if (name.size() > 8)
+		name = name.substr(0, 8);
+
 	// Check patch doesn't already exist
 	if (!allow_dup)
 	{
@@ -309,10 +313,11 @@ bool PatchTable::writePNAMES(ArchiveEntry* pnames) const
 	// Write patch names
 	for (auto& patch : patches_)
 	{
-		char name[8] = { 0, 0, 0, 0, 0, 0, 0, 0 }; // Init name to all zeros for XWE compatibility
-		strncpy(name, patch.name.data(), patch.name.size());
+		constexpr size_t length       = 8;
+		char             name[length] = { 0, 0, 0, 0, 0, 0, 0, 0 }; // Init name to all zeros for XWE compatibility
+		strncpy(name, patch.name.data(), std::min(patch.name.size(), length));
 
-		pndata.write(name, 8);
+		pndata.write(name, length);
 	}
 
 	// Load data to entry
