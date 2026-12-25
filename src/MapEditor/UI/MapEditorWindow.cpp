@@ -1463,13 +1463,16 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { mapeditor::editContext().input().acceptTool(); });
 	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { mapeditor::editContext().input().cancelTool(); });
 
+	panel->Layout();
+
 	// Setup panel info & add panel
-	auto msize = panel->GetMinSize();
+	auto msize = panel->GetBestSize();
 	p_inf.DefaultPane();
 	p_inf.Bottom();
 	p_inf.Dock();
 	p_inf.CloseButton(false);
 	p_inf.CaptionVisible(false);
+	p_inf.Resizable(false);
 	p_inf.Layer(2);
 	p_inf.BestSize(msize.x, msize.y);
 	p_inf.FloatingSize(msize.x, msize.y);
@@ -1480,4 +1483,3 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	p_inf.Name(toolPaneName(tool));
 	aui_mgr_->AddPane(panel, p_inf);
 }
-
