@@ -38,8 +38,8 @@
 #include "General/Clipboard.h"
 #include "General/KeyBind.h"
 #include "General/SAction.h"
+#include "CurveToolController.h"
 #include "LineDraw.h"
-#include "LineSplit.h"
 #include "LineSplitController.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
@@ -1181,6 +1181,19 @@ void Input::handleKeyBind2d(string_view name)
 						  "Left Click = Toggle tagged sector" });
 				}
 			}
+
+			// Begin line splitting
+			else if (name == "me2d_split_lines")
+			{
+				context_->input().setToolController(&context_->lineSplitController());
+			}
+
+			// Start curve tool
+			else if (name == "me2d_curve_tool")
+			{
+				context_->input().setToolController(&context_->curveToolController());
+			}
+
 		}
 
 
