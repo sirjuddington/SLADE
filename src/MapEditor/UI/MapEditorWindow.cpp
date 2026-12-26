@@ -802,9 +802,10 @@ bool MapEditorWindow::writeMap(Archive& wad, const string& name, bool nodes)
 		acs = false;
 	if (mdesc_current.format == MapFormat::Hexen)
 		acs = true;
-	bool dialogue = false;
-	if (game::configuration().scriptLanguage() == "usdf" || game::configuration().scriptLanguage() == "zsdf")
-		dialogue = true;
+	// TODO: Dialogue
+	// bool dialogue = false;
+	// if (game::configuration().scriptLanguage() == "usdf" || game::configuration().scriptLanguage() == "zsdf")
+	// 	dialogue = true;
 
 	// Add map data to temporary wad
 	wad.addNewEntry(name);
@@ -1026,7 +1027,7 @@ bool MapEditorWindow::tryClose()
 	if (editContext().map().isModified())
 	{
 		wxMessageDialog md{ this,
-							WX_FMT("Save changes to map {}?", mapeditor::editContext().mapDesc().name),
+							WX_FMT("Save changes to map {}?", editContext().mapDesc().name),
 							wxS("Unsaved Changes"),
 							wxYES_NO | wxCANCEL };
 		int             answer = md.ShowModal();
@@ -1425,6 +1426,9 @@ wxString MapEditorWindow::toolPaneName(const ToolController* tool)
 	return wxString::FromUTF8("_tool_" + tool->toolID());
 }
 
+// -----------------------------------------------------------------------------
+// Setup the tool pane for a given [tool]
+// -----------------------------------------------------------------------------
 void MapEditorWindow::setupToolPane(ToolController* tool)
 {
 	auto p_inf = aui_mgr_->GetPane(toolPaneName(tool));
@@ -1454,13 +1458,13 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	panel->SetSizer(sizer);
 
 	auto lh = ui::LayoutHelper(panel);
-	sizer->Add(tool_panel, lh.sfWithLargeBorder().Expand());
+	sizer->Add(tool_panel, lh.sfWithBorder().Expand());
 	sizer->Add(btn_cancel, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
 	sizer->Add(btn_apply, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
 
 	// Bind additional buttons
-	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { mapeditor::editContext().input().acceptTool(); });
-	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { mapeditor::editContext().input().cancelTool(); });
+	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().acceptTool(); });
+	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().cancelTool(); });
 
 	panel->Layout();
 

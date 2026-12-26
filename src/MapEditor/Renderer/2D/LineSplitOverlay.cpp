@@ -46,8 +46,15 @@ using namespace mapeditor;
 using namespace gl;
 using namespace draw2d;
 
+
+// -----------------------------------------------------------------------------
+//
+// External Variables
+//
+// -----------------------------------------------------------------------------
 EXTERN_CVAR(Bool, map2d_vertex_round)
 EXTERN_CVAR(Int, map2d_vertex_size)
+
 
 // -----------------------------------------------------------------------------
 //

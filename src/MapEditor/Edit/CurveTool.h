@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Geometry/Vectors.h"
-
 namespace slade
 {
 class MapLine;
@@ -55,8 +53,6 @@ namespace mapeditor
 		const std::vector<Curve>& curves() const { return curves_; }
 
 	private:
-		void applyCurve(Curve& curve);
-
 		MapEditContext*    context_;
 		std::vector<Curve> curves_;
 	};

@@ -32,9 +32,6 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "LineSplit.h"
-#include "General/KeyBind.h"
-#include "Input.h"
-#include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "SLADEMap/MapObject/MapLine.h"
 #include "SLADEMap/SLADEMap.h"
@@ -72,7 +69,7 @@ void LineSplit::activate(const std::vector<MapLine*>& lines)
 // -----------------------------------------------------------------------------
 // Apply the splits
 // -----------------------------------------------------------------------------
-void LineSplit::apply()
+void LineSplit::apply() const
 {
 	// Split the lines
 	for (unsigned line_idx = 0; line_idx < lines_.size(); line_idx++)

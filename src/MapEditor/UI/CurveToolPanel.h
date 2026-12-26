@@ -1,7 +1,6 @@
 #pragma once
 
 class wxBoxSizer;
-#include "thirdparty/sigslot/signal.hpp"
 
 namespace slade
 {
@@ -20,8 +19,8 @@ public:
 private:
 	void onChanged(wxCommandEvent&);
 	void onShapeChanged(wxCommandEvent&);
-	void LoadValues();
-	void StoreValues();
+	void loadValues() const;
+	void storeValues() const;
 
 	void showOptions(bool is_circular);
 

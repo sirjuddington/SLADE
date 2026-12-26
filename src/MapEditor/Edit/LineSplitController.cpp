@@ -55,7 +55,7 @@ LineSplitController::~LineSplitController() = default;
 // -----------------------------------------------------------------------------
 LineSplitController::LineSplitController(MapEditContext& context) :
 	context_(&context),
-	overlay_(std::make_unique<gl::draw2d::LineSplitOverlay>(context))
+	overlay_(std::make_unique<LineSplitOverlay>(context))
 {
 }
 

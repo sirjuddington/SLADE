@@ -17,12 +17,12 @@ namespace gl::draw2d
 	{
 	public:
 		explicit CurveToolOverlay(mapeditor::MapEditContext& context);
-		~CurveToolOverlay();
+		~CurveToolOverlay() override;
 
 		void drawOverlay(Context& dc) const override;
 
 	private:
-		slade::mapeditor::MapEditContext* context_;
+		mapeditor::MapEditContext* context_;
 	};
 } // namespace gl::draw2d
 } // namespace slade

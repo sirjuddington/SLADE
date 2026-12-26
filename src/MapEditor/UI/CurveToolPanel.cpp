@@ -39,8 +39,8 @@
 #include "UI/WxUtils.h"
 #include <wx/numformatter.h>
 
-
 using namespace slade;
+
 
 // -----------------------------------------------------------------------------
 //
@@ -99,7 +99,7 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController*
 	text_angle_->Bind(wxEVT_TEXT, &CurveToolPanel::onChanged, this);
 
 	// Connect config update handler
-	config_connection_ = controller->config_changed.connect(&CurveToolPanel::LoadValues, this);
+	config_connection_ = controller->config_changed.connect(&CurveToolPanel::loadValues, this);
 
 	// Layout
 	sizer_main_ = new wxBoxSizer(wxHORIZONTAL);
@@ -119,7 +119,7 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController*
 		lh.sfWithLargeBorder(0, wxRIGHT).Expand());
 
 	// Load current values
-	LoadValues();
+	loadValues();
 
 	// Perform layout with all items
 	showOptions(false);
@@ -139,7 +139,7 @@ bool CurveToolPanel::Show(bool show)
 
 	if (show)
 	{
-		LoadValues();
+		loadValues();
 		showOptions(curve_circular);
 	}
 
@@ -151,7 +151,7 @@ bool CurveToolPanel::Show(bool show)
 // -----------------------------------------------------------------------------
 void CurveToolPanel::onChanged(wxCommandEvent&)
 {
-	StoreValues();
+	storeValues();
 	mapeditor::editContext().curveTool().update();
 	mapeditor::forceRefresh();
 }
@@ -161,7 +161,7 @@ void CurveToolPanel::onChanged(wxCommandEvent&)
 // -----------------------------------------------------------------------------
 void CurveToolPanel::onShapeChanged(wxCommandEvent&)
 {
-	StoreValues();
+	storeValues();
 	showOptions(curve_circular);
 	mapeditor::editContext().curveTool().update();
 	mapeditor::forceRefresh();
@@ -170,7 +170,7 @@ void CurveToolPanel::onShapeChanged(wxCommandEvent&)
 // -----------------------------------------------------------------------------
 // Load values from global variables
 // -----------------------------------------------------------------------------
-void CurveToolPanel::LoadValues()
+void CurveToolPanel::loadValues() const
 {
 	choice_shape_->SetSelection(curve_circular ? 1 : 0);
 	check_flip_->SetValue(curve_flip);
@@ -182,9 +182,9 @@ void CurveToolPanel::LoadValues()
 // -----------------------------------------------------------------------------
 // Store values to global variables
 // -----------------------------------------------------------------------------
-void CurveToolPanel::StoreValues()
+void CurveToolPanel::storeValues() const
 {
-	curve_circular    = (bool)choice_shape_->GetSelection();
+	curve_circular    = static_cast<bool>(choice_shape_->GetSelection());
 	curve_flip        = check_flip_->GetValue();
 	curve_split_count = split_count_->GetValue();
 	wxNumberFormatter::FromString(text_distance_->GetValue(), &curve_distance.value);

@@ -8,11 +8,11 @@ namespace slade
 namespace mapeditor
 {
 	class MapEditContext;
-	class Item;
+	struct Item;
 	enum class ItemType;
-}; // namespace mapeditor
+} // namespace mapeditor
 class MapSide;
-}; // namespace slade
+} // namespace slade
 
 namespace slade::mapeditor
 {
@@ -52,9 +52,6 @@ private:
 
 	// Set of sides already processed
 	std::set<unsigned int> processed_sides;
-
-	void alignX(const AlignmentJob& job, int tex_width);
-	void alignY(const AlignmentJob& job, ItemType wall_type, int first_tex_top_height, int texture_height);
 
 	// Helper functions
 	void enqueueConnectedLines(const MapVertex* common_vertex, int tex_offset_x);

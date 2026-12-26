@@ -58,7 +58,12 @@ DCVAR(Float, curve_angle, 90, CVar::Flag::Save, "Angle between curve ends in deg
 // -----------------------------------------------------------------------------
 // Predeclarations
 // -----------------------------------------------------------------------------
-static void copySides(MapSide* side1, MapSide* side2, MapSector* match_sector, MapSide* template1, MapSide* template2);
+static void copySides(
+	MapSide*         side1,
+	MapSide*         side2,
+	const MapSector* match_sector,
+	MapSide*         template1,
+	MapSide*         template2);
 
 
 // -----------------------------------------------------------------------------
@@ -160,7 +165,7 @@ void CurveTool::changeCurveDistance(double amount)
 // -----------------------------------------------------------------------------
 MapSide* CurveTool::Curve::frontSide() const
 {
-	return (curve_flip ? line->s2() : line->s1());
+	return curve_flip ? line->s2() : line->s1();
 }
 
 // -----------------------------------------------------------------------------
@@ -168,7 +173,7 @@ MapSide* CurveTool::Curve::frontSide() const
 // -----------------------------------------------------------------------------
 MapSide* CurveTool::Curve::backSide() const
 {
-	return (curve_flip ? line->s1() : line->s2());
+	return curve_flip ? line->s1() : line->s2();
 }
 
 // -----------------------------------------------------------------------------
@@ -200,7 +205,7 @@ MapSector* CurveTool::Curve::backSector() const
 // -----------------------------------------------------------------------------
 Vec2d CurveTool::Curve::curveStart() const
 {
-	return (curve_flip ? line->start() : line->end());
+	return curve_flip ? line->start() : line->end();
 }
 
 // -----------------------------------------------------------------------------
@@ -208,7 +213,7 @@ Vec2d CurveTool::Curve::curveStart() const
 // -----------------------------------------------------------------------------
 Vec2d CurveTool::Curve::curveEnd() const
 {
-	return (curve_flip ? line->end() : line->start());
+	return curve_flip ? line->end() : line->start();
 }
 
 
@@ -231,10 +236,10 @@ void CurveTool::Curve::calculatePoints()
 	const auto   yvec    = Vec2d(-xvec.y, xvec.x);
 	const double xlength = glm::length(xvec);
 
-	const double half_angle = curve_angle * slade::math::PI / 180.0 / 2.0;
+	const double half_angle = curve_angle * math::PI / 180.0 / 2.0;
 	// Semi-axes in x- and y-direction
 	const double semi_x = xlength / (2 * sin(half_angle));
-	const double semi_y = (curve_circular ? semi_x : curve_distance / (1 - cos(half_angle)));
+	const double semi_y = curve_circular ? semi_x : curve_distance / (1 - cos(half_angle));
 
 	// X-Axis vector
 	const Vec2d xvec_ellipse = xvec * semi_x / xlength;
@@ -308,9 +313,7 @@ void CurveTool::Curve::apply(SLADEMap& map)
 		std::vector<unsigned> sides_to_remove;
 		for (const SectorBuilder::Edge& edge : sector_builder.edges())
 		{
-			const MapSide* side = (edge.front ? edge.line->s1() : edge.line->s2());
-
-			if (side)
+			if (const MapSide* side = edge.front ? edge.line->s1() : edge.line->s2())
 				sides_to_remove.push_back(side->index());
 		}
 
@@ -343,19 +346,23 @@ void CurveTool::Curve::apply(SLADEMap& map)
 	map.removeLine(line);
 
 	// Flip newly created lines if they do not have a front sector left
-	for (MapLine* line : new_lines)
-		if (!line->s1() && line->s2())
-			line->flip();
+	for (MapLine* new_line : new_lines)
+		if (!new_line->s1() && new_line->s2())
+			new_line->flip();
 }
 
 
 // -----------------------------------------------------------------------------
 // Copy properties from sides if s1 is adjacent to match_sector
 // -----------------------------------------------------------------------------
-static void copySides(MapSide* side1, MapSide* side2, MapSector* match_sector, MapSide* template1, MapSide* template2)
+static void copySides(
+	MapSide*         side1,
+	MapSide*         side2,
+	const MapSector* match_sector,
+	MapSide*         template1,
+	MapSide*         template2)
 {
-	MapSector* sector1 = (side1 ? side1->sector() : nullptr);
-	if (sector1 != match_sector)
+	if (MapSector* sector1 = side1 ? side1->sector() : nullptr; sector1 != match_sector)
 		return;
 	if (side1 && template1)
 		side1->copy(template1);

@@ -35,10 +35,8 @@
 #include "CurveTool.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
-#include "MapEditor/MapEditor.h"
 #include "MapEditor/Renderer/2D/CurveToolOverlay.h"
 #include "MapEditor/UI/CurveToolPanel.h"
-#include "MapEditor/UI/MapEditorWindow.h"
 
 using namespace slade;
 using namespace mapeditor;
