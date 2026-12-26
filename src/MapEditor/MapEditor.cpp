@@ -222,6 +222,14 @@ void mapeditor::showShapeDrawPanel(bool show)
 }
 
 // -----------------------------------------------------------------------------
+// Shows or hides the tool panel
+// -----------------------------------------------------------------------------
+void mapeditor::showToolPanel(ToolController* tool, bool show)
+{
+	map_window->showToolPanel(tool, show);
+}
+
+// -----------------------------------------------------------------------------
 // Shows or hides the object edit panel and opens [group] if being shown
 // -----------------------------------------------------------------------------
 void mapeditor::showObjectEditPanel(bool show, ObjectEditGroup* group)
