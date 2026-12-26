@@ -104,7 +104,7 @@ void ToolController::apply()
 // -----------------------------------------------------------------------------
 // Provide additional lines for the feature context help
 // -----------------------------------------------------------------------------
-void ToolController::populateFeatureHelp(std::vector<string>& help_lines)
+void ToolController::populateFeatureHelp(vector<string>& help_lines)
 {
 	// Note that help lines for standard actions (apply, cancel) are already added
 }

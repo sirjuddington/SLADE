@@ -16,10 +16,10 @@ namespace mapeditor
 	public:
 		struct Curve
 		{
-			MapLine*           line = nullptr;
-			std::vector<Vec2d> curve_points;
+			MapLine*      line = nullptr;
+			vector<Vec2d> curve_points;
 
-			explicit Curve(MapLine* line, const std::vector<Vec2d>& initial_curve = std::vector<Vec2d>()) :
+			explicit Curve(MapLine* line, const vector<Vec2d>& initial_curve = vector<Vec2d>()) :
 				line(line),
 				curve_points(initial_curve)
 			{
@@ -40,7 +40,7 @@ namespace mapeditor
 
 		explicit CurveTool(MapEditContext& context) : context_(&context) {}
 
-		void begin(const std::vector<MapLine*>& lines);
+		void begin(const vector<MapLine*>& lines);
 		void apply();
 		void cancel();
 
@@ -50,11 +50,11 @@ namespace mapeditor
 		void changeSplits(int amount);
 		void changeCurveDistance(double amount);
 
-		const std::vector<Curve>& curves() const { return curves_; }
+		const vector<Curve>& curves() const { return curves_; }
 
 	private:
-		MapEditContext*    context_;
-		std::vector<Curve> curves_;
+		MapEditContext* context_;
+		vector<Curve>   curves_;
 	};
 } // namespace mapeditor
 } // namespace slade

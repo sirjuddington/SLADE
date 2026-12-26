@@ -33,6 +33,7 @@
 #include "Main.h"
 #include "CurveToolOverlay.h"
 #include "CurveTool.h"
+#include "CurveToolController.h"
 #include "General/CVar.h"
 #include "General/ColourConfiguration.h"
 #include "MapEditor/MapEditContext.h"
@@ -65,7 +66,7 @@ EXTERN_CVAR(Int, map2d_vertex_size)
 // -----------------------------------------------------------------------------
 // CurveToolOverlay Constructor
 // -----------------------------------------------------------------------------
-CurveToolOverlay::CurveToolOverlay(MapEditContext& context) : context_(&context) {}
+CurveToolOverlay::CurveToolOverlay(CurveToolController& controller) : controller_(&controller) {}
 
 // -----------------------------------------------------------------------------
 // CurveToolOverlay destructor
@@ -77,9 +78,7 @@ CurveToolOverlay::~CurveToolOverlay() = default;
 // -----------------------------------------------------------------------------
 void CurveToolOverlay::drawOverlay(Context& dc) const
 {
-	const auto& curve_tool = context_->curveTool();
-
-	auto& curves = curve_tool.curves();
+	auto& curves = controller_->curveTool()->curves();
 
 	dc.setColourFromConfig(ccfg::MapEditor::LineDraw);
 
@@ -105,7 +104,7 @@ void CurveToolOverlay::drawOverlay(Context& dc) const
 		// Draw points
 		auto ps_type          = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;
-		dc.pointsprite_radius = map2d_vertex_size / context_->renderer().view().scale(true).x;
+		dc.pointsprite_radius = map2d_vertex_size / controller_->context()->renderer().view().scale(true).x;
 		dc.drawPointSprites(curve.curve_points);
 	}
 }

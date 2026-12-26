@@ -11,8 +11,7 @@ namespace gl::draw2d
 
 namespace mapeditor
 {
-	class MapEditContext;
-	class LineSplit;
+	class CurveTool;
 
 	class CurveToolController : public ToolController
 	{
@@ -20,8 +19,10 @@ namespace mapeditor
 		explicit CurveToolController(MapEditContext& context);
 		~CurveToolController() override;
 
-		std::string toolName() const override { return "Curve Tool"; }
-		std::string toolID() const override { return "curve"; }
+		string toolName() const override { return "Curve Tool"; }
+		string toolID() const override { return "curve"; }
+
+		CurveTool* curveTool() const { return curve_tool_.get(); }
 
 		bool canActivate() override;
 		void activate() override;
@@ -29,7 +30,7 @@ namespace mapeditor
 		gl::draw2d::ToolOverlay* overlay() const override;
 		wxWindow*                toolPanel(wxWindow* parent) override;
 
-		void populateFeatureHelp(std::vector<string>& help_lines) override;
+		void populateFeatureHelp(vector<string>& help_lines) override;
 
 		void apply() override;
 		void cancel() override;
@@ -37,9 +38,8 @@ namespace mapeditor
 		bool onKeyBindPress(string_view name) override;
 
 	private:
-		MapEditContext* context_;
-
-		std::unique_ptr<gl::draw2d::CurveToolOverlay> view_;
+		unique_ptr<CurveTool>                    curve_tool_;
+		unique_ptr<gl::draw2d::CurveToolOverlay> view_;
 	};
 } // namespace mapeditor
 } // namespace slade

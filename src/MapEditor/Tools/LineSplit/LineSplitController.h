@@ -20,8 +20,10 @@ namespace mapeditor
 		explicit LineSplitController(MapEditContext& context);
 		~LineSplitController() override;
 
-		std::string toolName() const override { return "Line Splitting"; }
-		std::string toolID() const override { return "line_split"; }
+		string toolName() const override { return "Line Splitting"; }
+		string toolID() const override { return "line_split"; }
+
+		LineSplit* lineSplit() const { return line_split_.get(); }
 
 		bool canActivate() override;
 		void activate() override;
@@ -29,16 +31,15 @@ namespace mapeditor
 
 		gl::draw2d::ToolOverlay* overlay() const override;
 
-		void populateFeatureHelp(std::vector<string>& help_lines) override;
+		void populateFeatureHelp(vector<string>& help_lines) override;
 
 		void apply() override;
 
 		bool onKeyBindPress(string_view name) override;
 
 	private:
-		MapEditContext* context_;
-
-		std::unique_ptr<gl::draw2d::LineSplitOverlay> overlay_;
+		unique_ptr<LineSplit>                    line_split_;
+		unique_ptr<gl::draw2d::LineSplitOverlay> overlay_;
 	};
 } // namespace mapeditor
 } // namespace slade

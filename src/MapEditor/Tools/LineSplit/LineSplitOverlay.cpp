@@ -35,6 +35,7 @@
 #include "General/CVar.h"
 #include "General/ColourConfiguration.h"
 #include "LineSplit.h"
+#include "LineSplitController.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/Renderer/Renderer.h"
 #include "OpenGL/Draw2D.h"
@@ -65,16 +66,14 @@ EXTERN_CVAR(Int, map2d_vertex_size)
 // -----------------------------------------------------------------------------
 // LineSplitOverlay Constructor
 // -----------------------------------------------------------------------------
-LineSplitOverlay::LineSplitOverlay(MapEditContext& context) : context_(&context) {}
+LineSplitOverlay::LineSplitOverlay(LineSplitController& controller) : controller_(&controller) {}
 
 // -----------------------------------------------------------------------------
 // Draw the line split points
 // -----------------------------------------------------------------------------
 void LineSplitOverlay::drawOverlay(Context& dc) const
 {
-	const LineSplit& line_split = context_->lineSplit();
-
-	auto& intermediate_points = line_split.intermediatePoints();
+	auto& intermediate_points = controller_->lineSplit()->intermediatePoints();
 
 	for (auto& points : intermediate_points)
 	{
@@ -83,7 +82,7 @@ void LineSplitOverlay::drawOverlay(Context& dc) const
 		// Draw points
 		auto ps_type          = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;
-		dc.pointsprite_radius = map2d_vertex_size / context_->renderer().view().scale(true).x;
+		dc.pointsprite_radius = map2d_vertex_size / controller_->context()->renderer().view().scale(true).x;
 		dc.drawPointSprites(points);
 	}
 }

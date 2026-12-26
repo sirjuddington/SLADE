@@ -52,8 +52,9 @@ using namespace mapeditor;
 // CurveToolController constructor
 // -----------------------------------------------------------------------------
 CurveToolController::CurveToolController(MapEditContext& context) :
-	context_(&context),
-	view_(std::make_unique<gl::draw2d::CurveToolOverlay>(context))
+	ToolController(context),
+	curve_tool_(std::make_unique<CurveTool>(context)),
+	view_(std::make_unique<gl::draw2d::CurveToolOverlay>(*this))
 {
 }
 
@@ -92,8 +93,8 @@ bool CurveToolController::canActivate()
 // -----------------------------------------------------------------------------
 void CurveToolController::activate()
 {
-	const ItemSelection&        selection = context_->selection();
-	const std::vector<MapLine*> lines     = selection.selectedLines();
+	const auto& selection = context_->selection();
+	const auto  lines     = selection.selectedLines();
 
 	if (lines.empty())
 	{
@@ -101,7 +102,7 @@ void CurveToolController::activate()
 		return;
 	}
 
-	context_->curveTool().begin(lines);
+	curve_tool_->begin(lines);
 }
 
 // -----------------------------------------------------------------------------
@@ -123,7 +124,7 @@ wxWindow* CurveToolController::toolPanel(wxWindow* parent)
 // -----------------------------------------------------------------------------
 // Provide key bind descriptions
 // -----------------------------------------------------------------------------
-void CurveToolController::populateFeatureHelp(std::vector<string>& help_lines)
+void CurveToolController::populateFeatureHelp(vector<string>& help_lines)
 {
 	auto curve_flip     = KeyBind::bind("me2d_line_flip").keysAsString();
 	auto key_split_inc  = KeyBind::bind("me2d_line_split_inc").keysAsString();
@@ -144,7 +145,7 @@ void CurveToolController::apply()
 {
 	// Apply the splits
 	context_->beginUndoRecord("Create curve from line", true, true, true);
-	context_->curveTool().apply();
+	curve_tool_->apply();
 	context_->endUndoRecord();
 
 	// Clear the selection, as the previously selected lines have been removed
@@ -157,7 +158,7 @@ void CurveToolController::apply()
 void CurveToolController::cancel()
 {
 	// Cancel the operation
-	context_->curveTool().cancel();
+	curve_tool_->cancel();
 }
 
 // -----------------------------------------------------------------------------
@@ -168,40 +169,40 @@ bool CurveToolController::onKeyBindPress(string_view name)
 	// Flip curve direction
 	if (name == "me2d_line_flip")
 	{
-		context_->curveTool().flipDirection();
-		config_changed();
+		curve_tool_->flipDirection();
+		signals_.config_changed();
 		return true;
 	}
 
 	// Decrease line split count
 	else if (name == "me2d_line_split_inc")
 	{
-		context_->curveTool().changeSplits(1);
-		config_changed();
+		curve_tool_->changeSplits(1);
+		signals_.config_changed();
 		return true;
 	}
 
 	// Decrease line split count
 	else if (name == "me2d_line_split_dec")
 	{
-		context_->curveTool().changeSplits(-1);
-		config_changed();
+		curve_tool_->changeSplits(-1);
+		signals_.config_changed();
 		return true;
 	}
 
 	// Increase curve distance
 	else if (name == "me2d_curve_dist_inc")
 	{
-		context_->curveTool().changeCurveDistance(context_->gridSize());
-		config_changed();
+		curve_tool_->changeCurveDistance(context_->gridSize());
+		signals_.config_changed();
 		return true;
 	}
 
 	// Decrease curve distance
 	else if (name == "me2d_curve_dist_dec")
 	{
-		context_->curveTool().changeCurveDistance(-context_->gridSize());
-		config_changed();
+		curve_tool_->changeCurveDistance(-context_->gridSize());
+		signals_.config_changed();
 		return true;
 	}
 

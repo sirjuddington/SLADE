@@ -74,8 +74,8 @@ string mb_ignore_entries[] = { "NODES",    "SSECTORS", "ZNODES",  "SEGS",     "R
 // -----------------------------------------------------------------------------
 bool MapBackupManager::writeBackup(
 	const vector<unique_ptr<ArchiveEntry>>& map_data,
-	std::string_view                        archive_name,
-	std::string_view                        map_name) const
+	string_view                             archive_name,
+	string_view                             map_name) const
 {
 	// Create backup directory if needed
 	auto backup_dir = app::path("backups", app::Dir::User);

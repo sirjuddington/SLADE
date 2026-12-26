@@ -14,10 +14,13 @@ namespace mapeditor
 	class ToolController
 	{
 	public:
+		ToolController(MapEditContext& context) : context_(&context) {}
 		virtual ~ToolController();
 
-		virtual std::string toolName() const = 0;
-		virtual std::string toolID() const   = 0;
+		virtual string toolName() const = 0;
+		virtual string toolID() const   = 0;
+
+		MapEditContext* context() const { return context_; }
 
 		virtual bool canActivate();
 		virtual void activate();
@@ -26,7 +29,7 @@ namespace mapeditor
 		virtual gl::draw2d::ToolOverlay* overlay() const;
 		virtual wxWindow*                toolPanel(wxWindow* parent);
 
-		virtual void populateFeatureHelp(std::vector<string>& help_lines);
+		virtual void populateFeatureHelp(vector<string>& help_lines);
 
 		virtual void apply();
 		virtual void cancel();
@@ -38,7 +41,16 @@ namespace mapeditor
 		virtual bool onKeyBindRelease(string_view name);
 
 		// Signals
-		sigslot::signal<> config_changed;
+		struct Signals
+		{
+			sigslot::signal<> config_changed;
+		};
+		Signals&       signals() { return signals_; }
+		const Signals& signals() const { return signals_; }
+
+	protected:
+		MapEditContext* context_ = nullptr;
+		Signals         signals_;
 	};
 } // namespace mapeditor
 } // namespace slade

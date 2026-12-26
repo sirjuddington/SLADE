@@ -350,8 +350,6 @@ MapEditContext::MapEditContext() :
 	edit_3d_      = std::make_unique<Edit3D>(*this);
 	input_        = std::make_unique<Input>(*this);
 	line_draw_    = std::make_unique<LineDraw>(*this);
-	line_split_   = std::make_unique<LineSplit>(*this);
-	curve_tool_   = std::make_unique<CurveTool>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
 	object_edit_  = std::make_unique<ObjectEdit>(*this);
 

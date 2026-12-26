@@ -54,8 +54,9 @@ LineSplitController::~LineSplitController() = default;
 // LineSplitController constructor
 // -----------------------------------------------------------------------------
 LineSplitController::LineSplitController(MapEditContext& context) :
-	context_(&context),
-	overlay_(std::make_unique<LineSplitOverlay>(context))
+	ToolController(context),
+	line_split_(std::make_unique<LineSplit>(context)),
+	overlay_(std::make_unique<LineSplitOverlay>(*this))
 {
 }
 
@@ -90,15 +91,15 @@ bool LineSplitController::canActivate()
 void LineSplitController::activate()
 {
 	// Start the operation
-	const ItemSelection&        selection = context_->selection();
-	const std::vector<MapLine*> lines     = selection.selectedLines();
+	const auto& selection = context_->selection();
+	const auto  lines     = selection.selectedLines();
 
 	if (lines.empty())
 	{
 		// Nothing selected to process -> do not enter line split mode
 		return;
 	}
-	context_->lineSplit().activate(lines);
+	line_split_->activate(lines);
 }
 
 // -----------------------------------------------------------------------------
@@ -107,7 +108,7 @@ void LineSplitController::activate()
 void LineSplitController::deactivate()
 {
 	// End the operation
-	context_->lineSplit().deactivate();
+	line_split_->deactivate();
 }
 
 // -----------------------------------------------------------------------------
@@ -121,7 +122,7 @@ ToolOverlay* LineSplitController::overlay() const
 // -----------------------------------------------------------------------------
 // Provide key bind descriptions
 // -----------------------------------------------------------------------------
-void LineSplitController::populateFeatureHelp(std::vector<string>& help_lines)
+void LineSplitController::populateFeatureHelp(vector<string>& help_lines)
 {
 	auto key_split_inc = KeyBind::bind("me2d_line_split_inc").keysAsString();
 	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
@@ -136,7 +137,7 @@ void LineSplitController::apply()
 {
 	// Apply the splits
 	context_->beginUndoRecord("Split lines", true, true, false);
-	context_->lineSplit().apply();
+	line_split_->apply();
 	context_->endUndoRecord();
 
 	// Clear the selection as the selected lines have been changed by the split
@@ -151,14 +152,14 @@ bool LineSplitController::onKeyBindPress(string_view name)
 	// Increase line split count
 	if (name == "me2d_line_split_inc")
 	{
-		context_->lineSplit().changeSplits(1);
+		line_split_->changeSplits(1);
 		return true;
 	}
 
 	// Decrease line split count
 	else if (name == "me2d_line_split_dec")
 	{
-		context_->lineSplit().changeSplits(-1);
+		line_split_->changeSplits(-1);
 		return true;
 	}
 

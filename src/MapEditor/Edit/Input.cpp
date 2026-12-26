@@ -649,12 +649,12 @@ void Input::setToolController(ToolController* delegate)
 	mapeditor::showToolPanel(tool_controller_);
 
 	// Populate the feature help
-	std::vector<string> added_context_help;
+	vector<string> added_context_help;
 	tool_controller_->populateFeatureHelp(added_context_help);
 	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
 	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
 
-	std::vector<string> context_help;
+	vector<string> context_help;
 	context_help.push_back(tool_controller_->toolName());
 	context_help.push_back(fmt::format("{} = Accept", key_accept));
 	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
