@@ -288,7 +288,7 @@ ArchiveEntry* GZipArchiveHandler::findFirst(const Archive& archive, const Archiv
 {
 	// Init search variables
 	auto match_name_upper = strutil::upper(options.match_name);
-	auto entry = archive.entryAt(0);
+	auto entry            = archive.entryAt(0);
 	if (entry == nullptr)
 		return entry;
 

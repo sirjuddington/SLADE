@@ -196,7 +196,10 @@ double cie::CIEDE2000(const ColLAB& col1, const ColLAB& col2)
 	}
 
 	// Compute T
-	double t = 1.0 - 0.17 * cos(hpavg - pi6) + 0.24 * cos(hpavg * 2.0) + 0.32 * cos(hpavg * 3.0 + pi30)
+	double t = 1.0
+			   - 0.17 * cos(hpavg - pi6)
+			   + 0.24 * cos(hpavg * 2.0)
+			   + 0.32 * cos(hpavg * 3.0 + pi30)
 			   - 0.20 * cos(hpavg * 4.0 - (21.0 * math::PI / 60.0));
 
 	// Compute Delta-Theta (we need to convert to degrees for proper exp())

@@ -43,7 +43,9 @@ private:
 
 		void checkHover(int x, int y, int halfsize)
 		{
-			if (x >= position.x - halfsize && x <= position.x + halfsize && y >= position.y - halfsize
+			if (x >= position.x - halfsize
+				&& x <= position.x + halfsize
+				&& y >= position.y - halfsize
 				&& y <= position.y + halfsize)
 				hover = true;
 			else

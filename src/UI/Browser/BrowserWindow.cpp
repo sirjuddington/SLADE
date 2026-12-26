@@ -597,7 +597,7 @@ void BrowserWindow::addItemTree(const BrowserTreeNode* node, const wxTreeListIte
 		// Add tree item
 		auto child = dynamic_cast<BrowserTreeNode*>(node->child(a));
 		auto id    = tree_items_->AppendItem(
-            item, wxString::FromUTF8(child->name()), -1, -1, new BrowserTreeItemData(child));
+			item, wxString::FromUTF8(child->name()), -1, -1, new BrowserTreeItemData(child));
 		child->setTreeId(id);
 
 		// Add children

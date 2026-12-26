@@ -293,14 +293,14 @@ wxAuiToolBarItem* SAuiToolBar::addButton(
 	auto id       = SAction::nextWxId();
 	auto icon_bmp = icons::getIcon(icons::Type::Any, icon, toolbar_size);
 	auto tool     = AddTool(
-        id,
-        wxutil::strFromView(text),
-        icon_bmp,
-        icon_bmp,
-        wxITEM_NORMAL,
-        wxutil::strFromView(text),
-        wxutil::strFromView(help_text),
-        nullptr);
+		id,
+		wxutil::strFromView(text),
+		icon_bmp,
+		icon_bmp,
+		wxITEM_NORMAL,
+		wxutil::strFromView(text),
+		wxutil::strFromView(help_text),
+		nullptr);
 
 	if (menu)
 		tool->SetHasDropDown(true);

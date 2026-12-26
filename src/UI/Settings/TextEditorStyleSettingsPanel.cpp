@@ -187,14 +187,14 @@ wxPanel* TextEditorStyleSettingsPanel::createStylePanel()
 	// Foreground colour
 	cb_override_foreground_ = new wxCheckBox(panel, -1, wxS("Foreground Colour:"));
 	cp_foreground_          = new wxColourPickerCtrl(
-        panel, -1, *wxBLACK, wxDefaultPosition, wxDefaultSize, wxCLRP_SHOW_LABEL | wxCLRP_USE_TEXTCTRL);
+		panel, -1, *wxBLACK, wxDefaultPosition, wxDefaultSize, wxCLRP_SHOW_LABEL | wxCLRP_USE_TEXTCTRL);
 	sizer->Add(cb_override_foreground_, { 2, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(cp_foreground_, { 2, 1 }, { 1, 1 }, wxEXPAND);
 
 	// Background colour
 	cb_override_background_ = new wxCheckBox(panel, -1, wxS("Background Colour:"));
 	cp_background_          = new wxColourPickerCtrl(
-        panel, -1, *wxBLACK, wxDefaultPosition, wxDefaultSize, wxCLRP_SHOW_LABEL | wxCLRP_USE_TEXTCTRL);
+		panel, -1, *wxBLACK, wxDefaultPosition, wxDefaultSize, wxCLRP_SHOW_LABEL | wxCLRP_USE_TEXTCTRL);
 	sizer->Add(cb_override_background_, { 3, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
 	sizer->Add(cp_background_, { 3, 1 }, { 1, 1 }, wxEXPAND);
 

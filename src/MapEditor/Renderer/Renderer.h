@@ -16,7 +16,7 @@ namespace gl
 	{
 		struct Context;
 		class ToolOverlay;
-	}
+	} // namespace draw2d
 } // namespace gl
 
 namespace mapeditor

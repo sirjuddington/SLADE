@@ -68,12 +68,12 @@ string releaseNotesHtml(string_view version)
 
 	string html;
 	auto   result = md_html(
-        markdown.data(),
-        static_cast<MD_SIZE>(markdown.size()),
-        [](const MD_CHAR* text, MD_SIZE size, void* userdata) { static_cast<string*>(userdata)->append(text, size); },
-        &html,
-        MD_DIALECT_GITHUB,
-        0);
+		markdown.data(),
+		static_cast<MD_SIZE>(markdown.size()),
+		[](const MD_CHAR* text, MD_SIZE size, void* userdata) { static_cast<string*>(userdata)->append(text, size); },
+		&html,
+		MD_DIALECT_GITHUB,
+		0);
 
 	if (result != 0)
 		return "<p>Failed to parse release notes.</p>";

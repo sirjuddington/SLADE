@@ -73,7 +73,9 @@ int NumberTextCtrl::number(int base) const
 	if (val.empty())
 		return 0;
 	else if (
-		strutil::startsWith(val, "--") || strutil::startsWith(val, "++") || strutil::startsWith(val, "**")
+		strutil::startsWith(val, "--")
+		|| strutil::startsWith(val, "++")
+		|| strutil::startsWith(val, "**")
 		|| strutil::startsWith(val, "//"))
 		val = val.substr(2);
 	else if (strutil::startsWith(val, "+") || strutil::startsWith(val, "*") || strutil::startsWith(val, "/"))

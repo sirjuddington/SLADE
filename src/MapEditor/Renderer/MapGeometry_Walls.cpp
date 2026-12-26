@@ -194,7 +194,7 @@ static void addQuad(
 	// Determine lighting
 	auto& map_specials = side->parentMap()->mapSpecials();
 	auto  lighting     = map_specials.sectorLightingAt(
-        sector ? *sector : *side->sector(), map::SectorPart::Interior, info.plane_top, true);
+		sector ? *sector : *side->sector(), map::SectorPart::Interior, info.plane_top, true);
 
 	// Setup & add quad
 	Quad3D quad{ .side          = side,
@@ -495,16 +495,16 @@ void buildWallPartQuads(LineQuadsContext& context, MapLine::Part part)
 		{
 			// Heights at line start
 			const auto height_top_start    = static_cast<int>(std::min(
-                side->sector()->ceiling().plane.heightAt(line->start()),
-                side_back->sector()->ceiling().plane.heightAt(line->start())));
+				side->sector()->ceiling().plane.heightAt(line->start()),
+				side_back->sector()->ceiling().plane.heightAt(line->start())));
 			const auto height_bottom_start = static_cast<int>(std::max(
 				side->sector()->floor().plane.heightAt(line->start()),
 				side_back->sector()->floor().plane.heightAt(line->start())));
 
 			// Heights at line end
 			const auto height_top_end    = static_cast<int>(std::min(
-                side->sector()->ceiling().plane.heightAt(line->end()),
-                side_back->sector()->ceiling().plane.heightAt(line->end())));
+				side->sector()->ceiling().plane.heightAt(line->end()),
+				side_back->sector()->ceiling().plane.heightAt(line->end())));
 			const auto height_bottom_end = static_cast<int>(std::max(
 				side->sector()->floor().plane.heightAt(line->end()),
 				side_back->sector()->floor().plane.heightAt(line->end())));

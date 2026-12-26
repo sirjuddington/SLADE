@@ -34,9 +34,9 @@ public:
 	void onKeyBindPress(string_view name) override;
 
 private:
-	mapeditor::MapEditContext* context_                = nullptr;
-	bool                       mouse_warp_             = false;
-	int                        mouse_warp_wait_        = 0;
+	mapeditor::MapEditContext* context_         = nullptr;
+	bool                       mouse_warp_      = false;
+	int                        mouse_warp_wait_ = 0;
 	Vec2i                      mouse_look_last_;
 	Vec2i                      mouse_warp_from_;
 	vector<int>                fps_avg_;

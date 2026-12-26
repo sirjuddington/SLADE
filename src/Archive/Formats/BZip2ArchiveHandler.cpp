@@ -155,7 +155,7 @@ ArchiveEntry* BZip2ArchiveHandler::findFirst(const Archive& archive, const Archi
 {
 	// Init search variables
 	auto match_name_upper = strutil::upper(options.match_name);
-	auto entry = archive.entryAt(0);
+	auto entry            = archive.entryAt(0);
 	if (entry == nullptr)
 		return entry;
 

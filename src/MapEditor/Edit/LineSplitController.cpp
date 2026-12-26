@@ -31,8 +31,8 @@
 //
 // -----------------------------------------------------------------------------
 #include "Main.h"
-#include "General/KeyBind.h"
 #include "LineSplitController.h"
+#include "General/KeyBind.h"
 #include "LineSplit.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
@@ -53,7 +53,7 @@ LineSplitController::~LineSplitController() = default;
 // -----------------------------------------------------------------------------
 // LineSplitController constructor
 // -----------------------------------------------------------------------------
-LineSplitController::LineSplitController(MapEditContext &context):
+LineSplitController::LineSplitController(MapEditContext& context) :
 	context_(&context),
 	overlay_(std::make_unique<gl::draw2d::LineSplitOverlay>(context))
 {
@@ -65,7 +65,7 @@ LineSplitController::LineSplitController(MapEditContext &context):
 bool LineSplitController::canActivate()
 {
 	// Check if at least one line is selected
-	const ItemSelection &selection = context_->selection();
+	const ItemSelection& selection = context_->selection();
 
 	if (selection.hilightedLine())
 	{
@@ -73,7 +73,7 @@ bool LineSplitController::canActivate()
 		return true;
 	}
 
-	for (const auto &item: selection)
+	for (const auto& item : selection)
 	{
 		if (item.type == ItemType::Line)
 			// We have at least one line selected
@@ -90,10 +90,11 @@ bool LineSplitController::canActivate()
 void LineSplitController::activate()
 {
 	// Start the operation
-	const ItemSelection &selection = context_->selection();
-	const std::vector<MapLine*> lines = selection.selectedLines();
+	const ItemSelection&        selection = context_->selection();
+	const std::vector<MapLine*> lines     = selection.selectedLines();
 
-	if (lines.empty()) {
+	if (lines.empty())
+	{
 		// Nothing selected to process -> do not enter line split mode
 		return;
 	}

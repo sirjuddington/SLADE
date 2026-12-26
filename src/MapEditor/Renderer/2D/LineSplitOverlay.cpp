@@ -32,10 +32,10 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "LineSplitOverlay.h"
-#include "General/ColourConfiguration.h"
 #include "General/CVar.h"
-#include "MapEditor/MapEditContext.h"
+#include "General/ColourConfiguration.h"
 #include "MapEditor/Edit/LineSplit.h"
+#include "MapEditor/MapEditContext.h"
 #include "MapEditor/Renderer/Renderer.h"
 #include "OpenGL/Draw2D.h"
 #include "OpenGL/OpenGL.h"
@@ -46,8 +46,8 @@ using namespace mapeditor;
 using namespace gl;
 using namespace draw2d;
 
-EXTERN_CVAR(Bool,map2d_vertex_round)
-EXTERN_CVAR(Int,map2d_vertex_size)
+EXTERN_CVAR(Bool, map2d_vertex_round)
+EXTERN_CVAR(Int, map2d_vertex_size)
 
 // -----------------------------------------------------------------------------
 //
@@ -58,10 +58,7 @@ EXTERN_CVAR(Int,map2d_vertex_size)
 // -----------------------------------------------------------------------------
 // LineSplitView Constructor
 // -----------------------------------------------------------------------------
-LineSplitOverlay::LineSplitOverlay(MapEditContext &context):
-	context_(&context)
-{
-}
+LineSplitOverlay::LineSplitOverlay(MapEditContext& context) : context_(&context) {}
 
 // -----------------------------------------------------------------------------
 // Draw the line split points
@@ -70,14 +67,14 @@ void LineSplitOverlay::drawOverlay(Context& dc) const
 {
 	const LineSplit& line_split = context_->lineSplit();
 
-	auto &intermediate_points = line_split.intermediatePoints();
+	auto& intermediate_points = line_split.intermediatePoints();
 
-	for (auto &points: intermediate_points)
+	for (auto& points : intermediate_points)
 	{
 		dc.setColourFromConfig(colourconfig::MapEditor::LineDraw);
 
 		// Draw points
-		auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
+		auto ps_type          = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;
 		dc.pointsprite_radius = map2d_vertex_size / context_->renderer().view().scale(true).x;
 		dc.drawPointSprites(points);

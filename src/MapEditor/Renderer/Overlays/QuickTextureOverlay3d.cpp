@@ -82,7 +82,8 @@ QuickTextureOverlay3d::QuickTextureOverlay3d(MapEditContext* editor) : MCOverlay
 			sel_walls_ = false;
 			for (unsigned a = 0; a < sel.size(); a++)
 			{
-				if (sel[a].type != ItemType::Thing && sel[a].type != ItemType::Ceiling
+				if (sel[a].type != ItemType::Thing
+					&& sel[a].type != ItemType::Ceiling
 					&& sel[a].type != ItemType::Floor)
 				{
 					sel_walls_ = true;
@@ -124,7 +125,8 @@ QuickTextureOverlay3d::QuickTextureOverlay3d(MapEditContext* editor) : MCOverlay
 					}
 				}
 
-				if (map_format == MapFormat::UDMF && game::configuration().featureSupported(game::Feature::LongNames)
+				if (map_format == MapFormat::UDMF
+					&& game::configuration().featureSupported(game::Feature::LongNames)
 					&& !strutil::equalCI(tex_info.short_name, tex_info.long_name))
 					tex_names.push_back(tex_info.long_name);
 
@@ -149,7 +151,8 @@ QuickTextureOverlay3d::QuickTextureOverlay3d(MapEditContext* editor) : MCOverlay
 					}
 				}
 
-				if (map_format == MapFormat::UDMF && game::configuration().featureSupported(game::Feature::LongNames)
+				if (map_format == MapFormat::UDMF
+					&& game::configuration().featureSupported(game::Feature::LongNames)
 					&& !strutil::equalCI(tex_info.short_name, tex_info.long_name))
 					tex_names.push_back(tex_info.long_name);
 

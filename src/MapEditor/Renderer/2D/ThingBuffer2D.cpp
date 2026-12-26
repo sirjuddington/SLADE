@@ -203,7 +203,7 @@ void ThingBuffer2D::setTexture(unsigned texture, bool sprite)
 	}
 	else
 	{
-		tex_size_ = glm::vec2{ 1.0f };
+		tex_size_    = glm::vec2{ 1.0f };
 		sprite_size_ = { -1.0f, -1.0f };
 	}
 }

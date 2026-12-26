@@ -556,8 +556,10 @@ bool SImage::loadBMF(const uint8_t* gfx_data, int size)
 					// Destination pixel
 					pixelb = (starty + v + mc->offsy) * width_ + startx + u + mc->offsx;
 					// Only paint if appropriate
-					if ((mc->cdata + pixela < eod) && (mc->cdata + pixela < mf.chars[i + 1].cdata - 6)
-						&& mc->cdata[pixela] && pixelb < pixels)
+					if ((mc->cdata + pixela < eod)
+						&& (mc->cdata + pixela < mf.chars[i + 1].cdata - 6)
+						&& mc->cdata[pixela]
+						&& pixelb < pixels)
 					{
 						data_[pixelb] = mc->cdata[pixela];
 						mask_[pixelb] = 0xFF;

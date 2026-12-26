@@ -615,8 +615,12 @@ void VirtualListView::onKeyChar(wxKeyEvent& e)
 		e.Skip();
 #else
 		// Only want to do default action on navigation key
-		if (e.GetKeyCode() == WXK_UP || e.GetKeyCode() == WXK_DOWN || e.GetKeyCode() == WXK_PAGEUP
-			|| e.GetKeyCode() == WXK_PAGEDOWN || e.GetKeyCode() == WXK_HOME || e.GetKeyCode() == WXK_END
+		if (e.GetKeyCode() == WXK_UP
+			|| e.GetKeyCode() == WXK_DOWN
+			|| e.GetKeyCode() == WXK_PAGEUP
+			|| e.GetKeyCode() == WXK_PAGEDOWN
+			|| e.GetKeyCode() == WXK_HOME
+			|| e.GetKeyCode() == WXK_END
 			|| e.GetKeyCode() == WXK_TAB)
 			e.Skip();
 #endif

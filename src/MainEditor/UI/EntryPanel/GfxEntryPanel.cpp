@@ -139,7 +139,7 @@ GfxEntryPanel::GfxEntryPanel(wxWindow* parent) :
 	// Gfx (offset) type
 	vector<string> offset_types = { "Auto", "Graphic", "Sprite", "HUD" };
 	choice_offset_type_         = new wxChoice(
-        this, -1, wxDefaultPosition, wxDefaultSize, wxutil::arrayStringStd(offset_types));
+		this, -1, wxDefaultPosition, wxDefaultSize, wxutil::arrayStringStd(offset_types));
 	choice_offset_type_->SetSelection(0);
 	sizer_bottom_->Add(choice_offset_type_, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
 
@@ -153,15 +153,15 @@ GfxEntryPanel::GfxEntryPanel(wxWindow* parent) :
 	text_imgnum_   = new wxStaticText(this, -1, wxS("Image: "));
 	text_imgoutof_ = new wxStaticText(this, -1, wxS(" out of XX"));
 	spin_curimg_   = new wxSpinCtrl(
-        this,
-        -1,
-        wxEmptyString,
-        wxDefaultPosition,
-        wxDefaultSize,
-        wxSP_ARROW_KEYS | wxTE_PROCESS_ENTER | wxSP_WRAP,
-        1,
-        1,
-        0);
+		this,
+		-1,
+		wxEmptyString,
+		wxDefaultPosition,
+		wxDefaultSize,
+		wxSP_ARROW_KEYS | wxTE_PROCESS_ENTER | wxSP_WRAP,
+		1,
+		1,
+		0);
 	spin_curimg_->SetMinSize(lh.spinSize());
 	sizer_bottom_->Add(text_imgnum_, wxSizerFlags().Center());
 	sizer_bottom_->Add(spin_curimg_, wxSizerFlags().Center()); // 0, wxSHRINK | wxALIGN_CENTER, ui::pad());
@@ -743,7 +743,7 @@ bool GfxEntryPanel::handleEntryPanelAction(string_view id)
 		// Prompt for rotation angle
 		vector<string> angles = { "90", "180", "270" };
 		const int      choice = wxGetSingleChoiceIndex(
-            wxS("Select rotation angle"), wxS("Rotate"), wxutil::arrayStringStd(angles), 0);
+			wxS("Select rotation angle"), wxS("Rotate"), wxutil::arrayStringStd(angles), 0);
 
 		// Rotate image
 		switch (choice)

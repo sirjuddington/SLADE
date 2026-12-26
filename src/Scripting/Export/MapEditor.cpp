@@ -115,8 +115,7 @@ static void registerSLADEMap(lua_State* lua)
 	lua_map.addFunction(
 		"CreateLine",
 		[](SLADEMap& self, Vec2d p1, Vec2d p2) { return self.createLine(p1, p2); },
-		[](SLADEMap& self, Vec2d p1, Vec2d p2, double split_dist)
-		{ return self.createLine(p1, p2, split_dist); },
+		[](SLADEMap& self, Vec2d p1, Vec2d p2, double split_dist) { return self.createLine(p1, p2, split_dist); },
 		[](SLADEMap& self, MapVertex* v1, MapVertex* v2) { return self.createLine(v1, v2); },
 		[](SLADEMap& self, MapVertex* v1, MapVertex* v2, bool force) { return self.createLine(v1, v2, force); });
 	lua_map.addFunction(
@@ -175,8 +174,7 @@ static void registerSLADEMap(lua_State* lua)
 	lua_map.addFunction(
 		"CorrectSectors",
 		[](SLADEMap& self, vector<MapLine*> lines) { correctSectors(self, lines, false); },
-		[](SLADEMap& self, vector<MapLine*> lines, bool existing_only)
-		{ correctSectors(self, lines, existing_only); });
+		[](SLADEMap& self, vector<MapLine*> lines, bool existing_only) { correctSectors(self, lines, existing_only); });
 }
 
 // -----------------------------------------------------------------------------

@@ -257,8 +257,16 @@ bool MapObjectCreateDeleteUS::isOk()
 {
 	// Check for any changes at all
 	return !(
-		vertices_.size() == 1 && vertices_[0] == 0 && lines_.size() == 1 && lines_[0] == 0 && sides_.size() == 1
-		&& sides_[0] == 0 && sectors_.size() == 1 && sectors_[0] == 0 && things_.size() == 1 && things_[0] == 0);
+		vertices_.size() == 1
+		&& vertices_[0] == 0
+		&& lines_.size() == 1
+		&& lines_[0] == 0
+		&& sides_.size() == 1
+		&& sides_[0] == 0
+		&& sectors_.size() == 1
+		&& sectors_[0] == 0
+		&& things_.size() == 1
+		&& things_[0] == 0);
 }
 
 

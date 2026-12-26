@@ -3,16 +3,19 @@
 #include <queue>
 
 // Forward declarations
-namespace slade {
-	namespace mapeditor {
-		class MapEditContext;
-		class Item;
-		enum class ItemType;
-	}; // namespace mapeditor
-	class MapSide;
+namespace slade
+{
+namespace mapeditor
+{
+	class MapEditContext;
+	class Item;
+	enum class ItemType;
+}; // namespace mapeditor
+class MapSide;
 }; // namespace slade
 
-namespace slade::mapeditor {
+namespace slade::mapeditor
+{
 enum class AlignType
 {
 	AlignX  = 1,
@@ -22,18 +25,17 @@ enum class AlignType
 
 enum AlignTarget
 {
-	OverallAlignment,	// Perform overall alignment
-	PerPartAlignment	// Perform alignment per wall part, if possible
+	OverallAlignment, // Perform overall alignment
+	PerPartAlignment  // Perform alignment per wall part, if possible
 };
 
-class AlignmentEngine {
+class AlignmentEngine
+{
 public:
-	AlignmentEngine(
-		MapEditContext *context,
-		AlignType align_type,
-		AlignTarget align_target = OverallAlignment);
+	AlignmentEngine(MapEditContext* context, AlignType align_type, AlignTarget align_target = OverallAlignment);
 
 	bool run(Item start_item);
+
 private:
 	struct AlignmentJob
 	{
@@ -41,8 +43,8 @@ private:
 		int      tex_offset_x;
 	};
 
-	MapEditContext*	context_ = nullptr;
-	AlignType		align_type_;
+	MapEditContext* context_ = nullptr;
+	AlignType       align_type_;
 	AlignTarget     align_target_;
 
 	// Pending alignment jobs
@@ -55,12 +57,7 @@ private:
 	void alignY(const AlignmentJob& job, ItemType wall_type, int first_tex_top_height, int texture_height);
 
 	// Helper functions
-	void enqueueConnectedLines(
-		const MapVertex*	common_vertex,
-		int 				tex_offset_x);
-	void enqueueSide(
-		MapSide*            side,
-		const MapVertex*    common_vertex,
-		int                 tex_offset_x);
+	void enqueueConnectedLines(const MapVertex* common_vertex, int tex_offset_x);
+	void enqueueSide(MapSide* side, const MapVertex* common_vertex, int tex_offset_x);
 };
 }; // namespace slade::mapeditor

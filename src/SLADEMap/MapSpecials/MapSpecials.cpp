@@ -220,7 +220,7 @@ SectorLighting MapSpecials::sectorLightingAt(
 	{
 		// Check if ExtraFloor lighting affects the floor
 		// (only those with their top at or above the floor)
-		const auto floor_height = sector.floor().plane.heightAt(sector.getPoint(MapObject::Point::Mid));
+		const auto        floor_height = sector.floor().plane.heightAt(sector.getPoint(MapObject::Point::Mid));
 		const ExtraFloor* lowest_above = nullptr;
 		for (auto& ef : extrafloors)
 		{
@@ -367,7 +367,7 @@ void MapSpecials::processAllSpecials() const
 	auto total = map_->nLines()
 				 + map_->nThings()
 				 + (map_->nSectors() * 2); // Lines + Things + Sectors (slopes and extrafloors)
-	int count = 0;
+	int  count = 0;
 
 	// Process all line specials
 	for (const auto line : map_->lines())

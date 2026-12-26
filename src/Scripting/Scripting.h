@@ -48,9 +48,9 @@ namespace scripting
 
 	Error& error();
 	void   showErrorDialog(
-		  wxWindow*   parent  = nullptr,
-		  string_view title   = "Script Error",
-		  string_view message = "An error occurred running the script, see details below");
+		wxWindow*   parent  = nullptr,
+		string_view title   = "Script Error",
+		string_view message = "An error occurred running the script, see details below");
 
 	wxWindow* currentWindow();
 	void      setCurrentWindow(wxWindow* window);

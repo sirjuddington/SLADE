@@ -68,7 +68,7 @@ PointLights::~PointLights() = default;
 void PointLights::processThing(const MapThing& thing)
 {
 	// Check if the thing's type or class+sprite has a dynamic light attached
-	auto& tt = game::configuration().thingType(thing.type());
+	auto& tt         = game::configuration().thingType(thing.type());
 	auto  light_name = tt.lightName();
 	if (light_name.empty())
 		light_name = game::GLDefs::get().boundLightName(tt.className(), tt.sprite());

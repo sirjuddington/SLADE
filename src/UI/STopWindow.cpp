@@ -153,4 +153,3 @@ void STopWindow::enableTool(const string& id, bool enable) const
 {
 	toolbar_->enableItem(id, enable);
 }
-

@@ -55,12 +55,39 @@ public:
 		if (mc.size() > 50)
 		{
 			// Check for XMI header: FORM, XDIRINFO, CAT, XMIDFORM, XMID
-			if (mc[0] == 'F' && mc[1] == 'O' && mc[2] == 'R' && mc[3] == 'M' && mc[4] == 0 && mc[5] == 0 && mc[6] == 0
-				&& mc[8] == 'X' && mc[9] == 'D' && mc[10] == 'I' && mc[11] == 'R' && mc[12] == 'I' && mc[13] == 'N'
-				&& mc[14] == 'F' && mc[15] == 'O' && mc[16] == 0 && mc[17] == 0 && mc[18] == 0 && mc[22] == 'C'
-				&& mc[23] == 'A' && mc[24] == 'T' && mc[30] == 'X' && mc[31] == 'M' && mc[32] == 'I' && mc[33] == 'D'
-				&& mc[34] == 'F' && mc[35] == 'O' && mc[36] == 'R' && mc[37] == 'M' && mc[42] == 'X' && mc[43] == 'M'
-				&& mc[44] == 'I' && mc[45] == 'D')
+			if (mc[0] == 'F'
+				&& mc[1] == 'O'
+				&& mc[2] == 'R'
+				&& mc[3] == 'M'
+				&& mc[4] == 0
+				&& mc[5] == 0
+				&& mc[6] == 0
+				&& mc[8] == 'X'
+				&& mc[9] == 'D'
+				&& mc[10] == 'I'
+				&& mc[11] == 'R'
+				&& mc[12] == 'I'
+				&& mc[13] == 'N'
+				&& mc[14] == 'F'
+				&& mc[15] == 'O'
+				&& mc[16] == 0
+				&& mc[17] == 0
+				&& mc[18] == 0
+				&& mc[22] == 'C'
+				&& mc[23] == 'A'
+				&& mc[24] == 'T'
+				&& mc[30] == 'X'
+				&& mc[31] == 'M'
+				&& mc[32] == 'I'
+				&& mc[33] == 'D'
+				&& mc[34] == 'F'
+				&& mc[35] == 'O'
+				&& mc[36] == 'R'
+				&& mc[37] == 'M'
+				&& mc[42] == 'X'
+				&& mc[43] == 'M'
+				&& mc[44] == 'I'
+				&& mc[45] == 'D')
 				return MATCH_TRUE;
 		}
 
@@ -80,8 +107,14 @@ public:
 		if (mc.size() > 50)
 		{
 			// Check for HMI header: HMI-MIDI
-			if (mc[0] == 'H' && mc[1] == 'M' && mc[2] == 'I' && mc[3] == '-' && mc[4] == 'M' && mc[5] == 'I'
-				&& mc[6] == 'D' && mc[7] == 'I')
+			if (mc[0] == 'H'
+				&& mc[1] == 'M'
+				&& mc[2] == 'I'
+				&& mc[3] == '-'
+				&& mc[4] == 'M'
+				&& mc[5] == 'I'
+				&& mc[6] == 'D'
+				&& mc[7] == 'I')
 				return MATCH_TRUE;
 		}
 
@@ -101,8 +134,14 @@ public:
 		if (mc.size() > 50)
 		{
 			// Check for HMI header: HMIMIDIP
-			if (mc[0] == 'H' && mc[1] == 'M' && mc[2] == 'I' && mc[3] == 'M' && mc[4] == 'I' && mc[5] == 'D'
-				&& mc[6] == 'I' && mc[7] == 'P')
+			if (mc[0] == 'H'
+				&& mc[1] == 'M'
+				&& mc[2] == 'I'
+				&& mc[3] == 'M'
+				&& mc[4] == 'I'
+				&& mc[5] == 'D'
+				&& mc[6] == 'I'
+				&& mc[7] == 'P')
 				return MATCH_TRUE;
 		}
 
@@ -146,9 +185,23 @@ public:
 		if (mc.size() > 36)
 		{
 			// Check for RIFF RMID header
-			if (mc[0] == 'R' && mc[1] == 'I' && mc[2] == 'F' && mc[3] == 'F' && mc[8] == 'R' && mc[9] == 'M'
-				&& mc[10] == 'I' && mc[11] == 'D' && mc[12] == 'd' && mc[13] == 'a' && mc[14] == 't' && mc[15] == 'a'
-				&& mc[20] == 'M' && mc[21] == 'T' && mc[22] == 'h' && mc[23] == 'd' && (mc.readL32(4) + 8 == mc.size())
+			if (mc[0] == 'R'
+				&& mc[1] == 'I'
+				&& mc[2] == 'F'
+				&& mc[3] == 'F'
+				&& mc[8] == 'R'
+				&& mc[9] == 'M'
+				&& mc[10] == 'I'
+				&& mc[11] == 'D'
+				&& mc[12] == 'd'
+				&& mc[13] == 'a'
+				&& mc[14] == 't'
+				&& mc[15] == 'a'
+				&& mc[20] == 'M'
+				&& mc[21] == 'T'
+				&& mc[22] == 'h'
+				&& mc[23] == 'd'
+				&& (mc.readL32(4) + 8 == mc.size())
 				&& (mc.readL32(16) < mc.readL32(4)))
 				return MATCH_TRUE;
 		}
@@ -245,7 +298,11 @@ public:
 					|| (mc[1080] == 'M' && mc[1081] == '!' && mc[1082] == 'K' && mc[1083] == '!')
 					|| (mc[1080] == 'F' && mc[1081] == 'L' && mc[1082] == 'T' && mc[1083] == '4')
 					|| (mc[1080] == 'F' && mc[1081] == 'L' && mc[1082] == 'T' && mc[1083] == '8')
-					|| (mc[1080] >= '1' && mc[1080] <= '9' && mc[1081] >= '0' && mc[1081] <= '9' && mc[1082] == 'C'
+					|| (mc[1080] >= '1'
+						&& mc[1080] <= '9'
+						&& mc[1081] >= '0'
+						&& mc[1081] <= '9'
+						&& mc[1082] == 'C'
 						&& mc[1083] == 'H')
 					|| (mc[1080] >= '2' && mc[1080] <= '8' && mc[1081] == 'C' && mc[1082] == 'H' && mc[1083] == 'N'))
 					return MATCH_TRUE;
@@ -268,9 +325,22 @@ public:
 		if (mc.size() > 1360)
 		{
 			// Check for mod header
-			if (mc[0] == 'O' && mc[1] == 'K' && mc[2] == 'T' && mc[3] == 'A' && mc[4] == 'S' && mc[5] == 'O'
-				&& mc[6] == 'N' && mc[7] == 'G' && mc[8] == 'C' && mc[9] == 'M' && mc[10] == 'O' && mc[11] == 'D'
-				&& mc[24] == 'S' && mc[25] == 'A' && mc[26] == 'M' && mc[27] == 'P')
+			if (mc[0] == 'O'
+				&& mc[1] == 'K'
+				&& mc[2] == 'T'
+				&& mc[3] == 'A'
+				&& mc[4] == 'S'
+				&& mc[5] == 'O'
+				&& mc[6] == 'N'
+				&& mc[7] == 'G'
+				&& mc[8] == 'C'
+				&& mc[9] == 'M'
+				&& mc[10] == 'O'
+				&& mc[11] == 'D'
+				&& mc[24] == 'S'
+				&& mc[25] == 'A'
+				&& mc[26] == 'M'
+				&& mc[27] == 'P')
 			{
 				return MATCH_TRUE;
 			}
@@ -292,8 +362,15 @@ public:
 		if (mc.size() > 13)
 		{
 			// Check format
-			if (mc[0] == 'A' && mc[1] == 'D' && mc[2] == 'L' && mc[3] == 'I' && mc[4] == 'B' && mc[5] == 1 && mc[6] == 0
-				&& mc[7] == 0 && mc[8] == 1)
+			if (mc[0] == 'A'
+				&& mc[1] == 'D'
+				&& mc[2] == 'L'
+				&& mc[3] == 'I'
+				&& mc[4] == 'B'
+				&& mc[5] == 1
+				&& mc[6] == 0
+				&& mc[7] == 0
+				&& mc[8] == 1)
 			{
 				return MATCH_TRUE;
 			}
@@ -377,8 +454,14 @@ public:
 		if (mc.size() > 20)
 		{
 			// Check format
-			if (mc[0] == 'D' && mc[1] == 'B' && mc[2] == 'R' && mc[3] == 'A' && mc[4] == 'W' && mc[5] == 'O'
-				&& mc[6] == 'P' && mc[7] == 'L')
+			if (mc[0] == 'D'
+				&& mc[1] == 'B'
+				&& mc[2] == 'R'
+				&& mc[3] == 'A'
+				&& mc[4] == 'W'
+				&& mc[5] == 'O'
+				&& mc[6] == 'P'
+				&& mc[7] == 'L')
 			{
 				uint16_t v1 = mc.readL16(8);
 				uint16_t v2 = mc.readL16(10);
@@ -402,8 +485,14 @@ public:
 		if (mc.size() > 10)
 		{
 			// Check format
-			if (mc[0] == 'R' && mc[1] == 'A' && mc[2] == 'W' && mc[3] == 'A' && mc[4] == 'D' && mc[5] == 'A'
-				&& mc[6] == 'T' && mc[7] == 'A')
+			if (mc[0] == 'R'
+				&& mc[1] == 'A'
+				&& mc[2] == 'W'
+				&& mc[3] == 'A'
+				&& mc[4] == 'D'
+				&& mc[5] == 'A'
+				&& mc[6] == 'T'
+				&& mc[7] == 'A')
 			{
 				return MATCH_TRUE;
 			}
@@ -548,8 +637,14 @@ inline int RiffWavFormat(const MemChunk& mc)
 	if (size > 44)
 	{
 		// Check for wav header
-		if (mc[0] != 'R' || mc[1] != 'I' || mc[2] != 'F' || mc[3] != 'F' || mc[8] != 'W' || mc[9] != 'A'
-			|| mc[10] != 'V' || mc[11] != 'E')
+		if (mc[0] != 'R'
+			|| mc[1] != 'I'
+			|| mc[2] != 'F'
+			|| mc[3] != 'F'
+			|| mc[8] != 'W'
+			|| mc[9] != 'A'
+			|| mc[10] != 'V'
+			|| mc[11] != 'E')
 			// Not a RIFF-WAV file
 			return format;
 		// Verify existence of "fmt " and "data" chunks
@@ -616,7 +711,12 @@ public:
 			{
 				// An Ogg header is 28 byte long. If it's an Ogg Vorbis file, it's followed
 				// by a Vorbis start header. Don't get confused by Ogg FLAC or Ogg Speex.
-				if (mc[28] == 1 && mc[29] == 'v' && mc[30] == 'o' && mc[31] == 'r' && mc[32] == 'b' && mc[33] == 'i'
+				if (mc[28] == 1
+					&& mc[29] == 'v'
+					&& mc[30] == 'o'
+					&& mc[31] == 'r'
+					&& mc[32] == 'b'
+					&& mc[33] == 'i'
 					&& mc[34] == 's')
 					return MATCH_TRUE;
 			}
@@ -761,8 +861,11 @@ public:
 			if (size < (nsamples + 9) && size < 1024 && size > (nsamples + 6) && mc[nsamples + 6] == 0)
 				return MATCH_TRUE;
 			// Hack #1: last PC sound in Wolf3D/Spear carries a Muse end marker
-			if (size == (nsamples + 11) && (mc[nsamples + 7] == '!') && (mc[nsamples + 8] == 'I')
-				&& (mc[nsamples + 9] == 'D') && (mc[nsamples + 10] == '!'))
+			if (size == (nsamples + 11)
+				&& (mc[nsamples + 7] == '!')
+				&& (mc[nsamples + 8] == 'I')
+				&& (mc[nsamples + 9] == 'D')
+				&& (mc[nsamples + 10] == '!'))
 				return MATCH_TRUE;
 			// Hack #2: Rise of the Triad's PCSP53
 			if (size == 150 && nsamples == 142 && mc[147] == 156 && mc[148] == 157 && mc[149] == 97)
@@ -790,7 +893,10 @@ public:
 			if (size >= (nsamples + 24) && (mc[size - 1] == 0))
 				return MATCH_TRUE;
 			// Hack #1: last Adlib sound in Wolf3D/Spear carries a Muse end marker
-			if (size >= nsamples + 28 && mc[size - 1] == '!' && mc[size - 2] == 'D' && mc[size - 3] == 'I'
+			if (size >= nsamples + 28
+				&& mc[size - 1] == '!'
+				&& mc[size - 2] == 'D'
+				&& mc[size - 3] == 'I'
 				&& mc[size - 4] == '!')
 				return MATCH_TRUE;
 			// Hack #2: Rise of the Triad's ADLB53
@@ -880,8 +986,14 @@ public:
 			// An AIFF file should start with a FORM-AIFF groupID, then contain a COMM and an SSND chunks.
 			// GroupID size 12. COMM size 26. SSND size 12 + samples. So minimum size is greater than 50.
 			// Chunk sizes are in big-endian notation.
-			if (mc[0] == 'F' && mc[1] == 'O' && mc[2] == 'R' && mc[3] == 'M' && mc[8] == 'A' && mc[9] == 'I'
-				&& mc[10] == 'F' && (mc[11] == 'F' || mc[11] == 'C'))
+			if (mc[0] == 'F'
+				&& mc[1] == 'O'
+				&& mc[2] == 'R'
+				&& mc[3] == 'M'
+				&& mc[8] == 'A'
+				&& mc[9] == 'I'
+				&& mc[10] == 'F'
+				&& (mc[11] == 'F' || mc[11] == 'C'))
 			{
 				size_t size = mc.readB32(4) + 8;
 				// if (debugaiff)

@@ -202,6 +202,6 @@ bool ModMusic::onGetData(Chunk& data)
 
 	data.samples     = samples_;
 	data.sampleCount = sizeof(samples_) / sizeof(i16);
-	
+
 	return true;
 }

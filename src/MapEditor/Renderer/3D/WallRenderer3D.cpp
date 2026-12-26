@@ -111,13 +111,15 @@ bool lineNeedsUpdate(long last_updated, const MapLine* line)
 	// Check sides
 	if (line->s1())
 	{
-		if (last_updated < line->s1()->modifiedTime() || last_updated < line->s1()->sector()->modifiedTime()
+		if (last_updated < line->s1()->modifiedTime()
+			|| last_updated < line->s1()->sector()->modifiedTime()
 			|| last_updated < line->s1()->sector()->renderInfoLastUpdated())
 			return true;
 	}
 	if (line->s2())
 	{
-		if (last_updated < line->s2()->modifiedTime() || last_updated < line->s2()->sector()->modifiedTime()
+		if (last_updated < line->s2()->modifiedTime()
+			|| last_updated < line->s2()->sector()->modifiedTime()
 			|| last_updated < line->s2()->sector()->renderInfoLastUpdated())
 			return true;
 	}

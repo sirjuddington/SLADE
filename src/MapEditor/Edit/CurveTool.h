@@ -4,55 +4,61 @@
 
 namespace slade
 {
-	class MapLine;
-	class MapSector;
-	class MapSide;
-	class SLADEMap;
+class MapLine;
+class MapSector;
+class MapSide;
+class SLADEMap;
 
-	namespace mapeditor {
-		class MapEditContext;
+namespace mapeditor
+{
+	class MapEditContext;
 
-		class CurveTool
+	class CurveTool
+	{
+	public:
+		struct Curve
 		{
-		public:
-			struct Curve {
-				MapLine  *line = nullptr;
-				std::vector<Vec2d>  curve_points;
+			MapLine*           line = nullptr;
+			std::vector<Vec2d> curve_points;
 
-				explicit Curve(MapLine *line, const std::vector<Vec2d>& initial_curve = std::vector<Vec2d>()):line(line), curve_points(initial_curve) {}
+			explicit Curve(MapLine* line, const std::vector<Vec2d>& initial_curve = std::vector<Vec2d>()) :
+				line(line),
+				curve_points(initial_curve)
+			{
+			}
 
-				MapSide *frontSide() const;
-				MapSide *backSide() const;
+			MapSide* frontSide() const;
+			MapSide* backSide() const;
 
-				MapSector* frontSector() const;
-				MapSector* backSector() const;
+			MapSector* frontSector() const;
+			MapSector* backSector() const;
 
-				Vec2d curveStart() const;
-				Vec2d curveEnd() const;
+			Vec2d curveStart() const;
+			Vec2d curveEnd() const;
 
-				void calculatePoints();
-				void apply(SLADEMap& map);
-			};
-
-			explicit CurveTool(MapEditContext& context) : context_(&context) {}
-
-			void begin(const std::vector<MapLine*>& lines);
-			void apply();
-			void cancel();
-
-			void update();
-
-			void flipDirection();
-			void changeSplits(int amount);
-			void changeCurveDistance(double amount);
-
-			const std::vector<Curve>& curves() const { return curves_; }
-		private:
-			void applyCurve(Curve& curve);
-
-			MapEditContext*     context_;
-			std::vector<Curve>	curves_;
-
+			void calculatePoints();
+			void apply(SLADEMap& map);
 		};
-	} // namespace slade::mapeditor
+
+		explicit CurveTool(MapEditContext& context) : context_(&context) {}
+
+		void begin(const std::vector<MapLine*>& lines);
+		void apply();
+		void cancel();
+
+		void update();
+
+		void flipDirection();
+		void changeSplits(int amount);
+		void changeCurveDistance(double amount);
+
+		const std::vector<Curve>& curves() const { return curves_; }
+
+	private:
+		void applyCurve(Curve& curve);
+
+		MapEditContext*    context_;
+		std::vector<Curve> curves_;
+	};
+} // namespace mapeditor
 } // namespace slade

@@ -286,7 +286,7 @@ void PatchTablePanel::addPatchFromFile()
 			wxFileName fn(wxString::FromUTF8(file));
 			auto       name = fn.GetName().Upper().Truncate(8);
 			name            = wxGetTextFromUser(
-                WX_FMT("Enter a patch name for {}:", fn.GetFullName().utf8_string()), wxS("New Patch"), name);
+				WX_FMT("Enter a patch name for {}:", fn.GetFullName().utf8_string()), wxS("New Patch"), name);
 			name = name.Truncate(8);
 
 			// Add patch to archive

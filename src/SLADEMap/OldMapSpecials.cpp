@@ -570,7 +570,8 @@ void OldMapSpecials::processSRB2Slopes(const SLADEMap* map) const
 					continue;
 
 				if ((line->flagSet(8192)
-					 && (thing->angle() == line->id() || thing->angle() == sidedef->texOffsetX()
+					 && (thing->angle() == line->id()
+						 || thing->angle() == sidedef->texOffsetX()
 						 || thing->angle() == sidedef->texOffsetY()))
 					|| thing->angle() == line->id())
 				{

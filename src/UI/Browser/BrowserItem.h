@@ -24,10 +24,10 @@ public:
 
 	virtual bool loadImage();
 	void         draw(
-				int                  size,
-				gl::draw2d::Context& dc,
-				browser::NameType    nametype = browser::NameType::Normal,
-				browser::ItemView    viewtype = browser::ItemView::Normal);
+		int                  size,
+		gl::draw2d::Context& dc,
+		browser::NameType    nametype = browser::NameType::Normal,
+		browser::ItemView    viewtype = browser::ItemView::Normal);
 	virtual void   clearImage() {}
 	virtual string itemInfo() { return ""; }
 

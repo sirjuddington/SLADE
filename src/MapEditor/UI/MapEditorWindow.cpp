@@ -40,8 +40,8 @@
 #include "Game/Game.h"
 #include "General/SAction.h"
 #include "MainEditor/MainEditor.h"
-#include "MapEditor/Edit/Input.h"
 #include "MapEditor/Edit/CurveToolController.h"
+#include "MapEditor/Edit/Input.h"
 #include "MapEditor/Edit/ToolController.h"
 #include "MapEditor/MapBackupManager.h"
 #include "MapEditor/MapEditContext.h"
@@ -1125,7 +1125,7 @@ void MapEditorWindow::showShapeDrawPanel(bool show)
 // -----------------------------------------------------------------------------
 // Shows/hides a tool panel, if any
 // -----------------------------------------------------------------------------
-void MapEditorWindow::showToolPanel(const ToolController *tool, bool show)
+void MapEditorWindow::showToolPanel(const ToolController* tool, bool show)
 {
 	// Get panel
 	auto& p_inf = aui_mgr_->GetPane(toolPaneName(tool));
@@ -1422,7 +1422,7 @@ void MapEditorWindow::onSize(wxSizeEvent& e)
 // -----------------------------------------------------------------------------
 wxString MapEditorWindow::toolPaneName(const ToolController* tool)
 {
-	return wxString::FromUTF8("_tool_"+tool->toolID());
+	return wxString::FromUTF8("_tool_" + tool->toolID());
 }
 
 void MapEditorWindow::setupToolPane(ToolController* tool)
@@ -1441,8 +1441,7 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	if (!tool_panel)
 	{
 		// The tool does not have a panel -> Why were we calld?
-		log::warning("Trying to install tool panel for tool {}, which does not provide one",
-			tool->toolName());
+		log::warning("Trying to install tool panel for tool {}, which does not provide one", tool->toolName());
 		panel->Destroy();
 		return;
 	}

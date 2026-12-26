@@ -420,7 +420,9 @@ bool conversion::wavToDoomSnd(const MemChunk& in, MemChunk& out)
 	uint8_t wavbps = fmtchunk.bps / 8;
 
 	// Check fmt chunk values
-	if (fmtchunk.channels > 2 || fmtchunk.bps % 8 || wavbps > 4
+	if (fmtchunk.channels > 2
+		|| fmtchunk.bps % 8
+		|| wavbps > 4
 		|| (wavfmt != WAV_PCM && wavfmt != WAV_ALAW && wavfmt != WAV_ULAW))
 	{
 		global::error = "Cannot convert WAV file, only stereo or monophonic sounds in PCM format can be converted";
@@ -554,7 +556,10 @@ bool conversion::zmusToMidi(const MemChunk& in, MemChunk& out, int subsong, int*
 // -----------------------------------------------------------------------------
 bool conversion::vocToWav(const MemChunk& in, MemChunk& out)
 {
-	if (in.size() < 26 || in[19] != 26 || in[20] != 26 || in[21] != 0
+	if (in.size() < 26
+		|| in[19] != 26
+		|| in[20] != 26
+		|| in[21] != 0
 		|| (0x1234 + ~(in.readL16(22)) != (in.readL16(24))))
 	{
 		global::error = "Invalid VOC";
@@ -971,8 +976,14 @@ bool conversion::rmidToMidi(const MemChunk& in, MemChunk& out)
 		if (offset + 20 > size)
 			return false;
 		// Look for header
-		if (in[offset] == 'd' && in[offset + 1] == 'a' && in[offset + 2] == 't' && in[offset + 3] == 'a'
-			&& in[offset + 8] == 'M' && in[offset + 9] == 'T' && in[offset + 10] == 'h' && in[offset + 11] == 'd')
+		if (in[offset] == 'd'
+			&& in[offset + 1] == 'a'
+			&& in[offset + 2] == 't'
+			&& in[offset + 3] == 'a'
+			&& in[offset + 8] == 'M'
+			&& in[offset + 9] == 'T'
+			&& in[offset + 10] == 'h'
+			&& in[offset + 11] == 'd')
 		{
 			notfound = false;
 			datasize = in.readL32(offset + 4);
@@ -1410,7 +1421,9 @@ bool conversion::voxToKvx(const MemChunk& in, MemChunk& out)
 
 				bool must_write_post =
 					(!post_colors.empty()
-					 && (at_end || voxels[AT(x, y, z + 1)] == 255 || visibilities[AT(x, y, z + 1)] != visibility
+					 && (at_end
+						 || voxels[AT(x, y, z + 1)] == 255
+						 || visibilities[AT(x, y, z + 1)] != visibility
 						 || post_colors.size() == 255));
 
 

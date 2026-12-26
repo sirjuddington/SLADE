@@ -31,10 +31,10 @@ public:
 	ColRGBA                   sectorFadeColour(const MapSector& sector) const;
 	float                     sectorFloorHeightAt(const MapSector& sector, Vec3d pos) const;
 	SectorLighting            sectorLightingAt(
-				   const MapSector& sector,
-				   SectorPart       where,
-				   optional<Plane>  plane       = {},
-				   bool             below_plane = false) const;
+		const MapSector& sector,
+		SectorPart       where,
+		optional<Plane>  plane       = {},
+		bool             below_plane = false) const;
 
 	optional<LineTranslucency> lineTranslucency(const MapLine& line) const;
 
@@ -55,7 +55,7 @@ private:
 	unique_ptr<RenderSpecials>     render_specials_;
 	unique_ptr<PointLights>        point_lights_;
 	mutable vector<MapObject*>     updated_objects_;
-	mutable long                   specials_updated_ = 0;
+	mutable long                   specials_updated_  = 0;
 	mutable bool                   specials_updating_ = false;
 	ScopedConnectionList           connections_;
 

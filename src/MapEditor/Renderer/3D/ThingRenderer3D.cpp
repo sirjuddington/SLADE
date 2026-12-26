@@ -315,7 +315,7 @@ ThingRenderer3D::ThingGroup::ThingGroup(int type_id, const game::ThingType& type
 	{
 		const auto& tex_info = gl::Texture::info(tex);
 		sprite_size          = { static_cast<float>(tex_info.size.x) * type_info.scaleX(),
-                                 static_cast<float>(tex_info.size.y) * type_info.scaleY() };
+								 static_cast<float>(tex_info.size.y) * type_info.scaleY() };
 	}
 }
 
@@ -858,10 +858,10 @@ optional<Item> ThingRenderer3D::nearestIntersectingThing(const gl::Camera& camer
 				// Find distance to thing sprite
 				const auto halfwidth = static_cast<double>(group.sprite_size.x) * 0.5;
 				auto       dist      = geometry::distanceRayLine(
-                    ray.origin_2d,
-                    ray.origin_2d + ray.dir_2d,
-                    thing->position() + camera.strafeVector().xy() * halfwidth,
-                    thing->position() - camera.strafeVector().xy() * halfwidth);
+					ray.origin_2d,
+					ray.origin_2d + ray.dir_2d,
+					thing->position() + camera.strafeVector().xy() * halfwidth,
+					thing->position() - camera.strafeVector().xy() * halfwidth);
 
 				// Ignore if no intersection or something was closer
 				if (dist < math::EPSILON || dist >= min_dist)

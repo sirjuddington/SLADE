@@ -5,8 +5,7 @@
 
 namespace slade::gl
 {
-template<typename T>
-class UniformBuffer
+template<typename T> class UniformBuffer
 {
 public:
 	UniformBuffer() = default;

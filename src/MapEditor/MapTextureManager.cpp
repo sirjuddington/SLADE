@@ -109,7 +109,7 @@ void MapTextureManager::init()
 	// Refresh when resources are updated or the main palette is changed
 	sc_resources_updated_ = app::resources().signals().resources_updated.connect([this]() { refreshResources(); });
 	sc_palette_changed_   = theMainWindow->paletteChooser()->signals().palette_changed.connect([this]()
-                                                                                             { refreshResources(); });
+																							   { refreshResources(); });
 
 	// Load palette
 	if (auto pal = resourcePalette(); pal != palette_.get())

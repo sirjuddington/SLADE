@@ -13,7 +13,7 @@ namespace gl
 		{
 		public:
 			virtual ~ToolOverlay() = default;
-			
+
 			virtual void drawOverlay(gl::draw2d::Context& dc) const = 0;
 		};
 	} // namespace draw2d

@@ -180,10 +180,10 @@ void GfxCanvas::drawImage(const wxgfx::Context& ctx)
 {
 	auto dragging = drag_origin_.x > 0;
 	auto hilight  = show_hilight_
-				   && !dragging
-				   && image_hover_
-				   && gfx_hilight_mouseover
-				   && editing_mode_ == EditMode::None;
+					&& !dragging
+					&& image_hover_
+					&& gfx_hilight_mouseover
+					&& editing_mode_ == EditMode::None;
 
 	// Load/update image if needed
 	if (shouldUpdateImage() || hilight != image_hilighted_)

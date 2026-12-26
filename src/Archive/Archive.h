@@ -82,10 +82,10 @@ public:
 	bool     canSave() const { return parent_.lock() || on_disk_; }
 	bool     paste(ArchiveDir* tree, unsigned position = 0xFFFFFFFF, shared_ptr<ArchiveDir> base = nullptr);
 	bool     importDir(
-			string_view            directory,
-			bool                   ignore_hidden = false,
-			shared_ptr<ArchiveDir> base          = nullptr,
-			bool                   set_filepath  = false);
+		string_view            directory,
+		bool                   ignore_hidden = false,
+		shared_ptr<ArchiveDir> base          = nullptr,
+		bool                   set_filepath  = false);
 	bool hasFlatHack() { return false; }
 
 	// Directory stuff

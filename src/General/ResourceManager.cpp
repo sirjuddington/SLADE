@@ -368,10 +368,15 @@ void ResourceManager::addEntry(shared_ptr<ArchiveEntry>& entry)
 		// Reject graphics that are not in a valid namespace:
 		// Patches in wads can be in the global namespace as well, and
 		// ZDoom textures can use sprites and graphics as patches
-		if (!entry->isInNamespace("global") && !entry->isInNamespace("patches") && !entry->isInNamespace("sprites")
-			&& !entry->isInNamespace("graphics") &&
+		if (!entry->isInNamespace("global")
+			&& !entry->isInNamespace("patches")
+			&& !entry->isInNamespace("sprites")
+			&& !entry->isInNamespace("graphics")
+			&&
 			// Stand-alone textures can also be found in the hires namespace
-			!entry->isInNamespace("hires") && !entry->isInNamespace("textures") &&
+			!entry->isInNamespace("hires")
+			&& !entry->isInNamespace("textures")
+			&&
 			// Flats are kinda boring in comparison
 			!entry->isInNamespace("flats"))
 			return;

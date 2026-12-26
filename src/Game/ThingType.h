@@ -79,17 +79,17 @@ namespace game
 	private:
 		string  name_;
 		string  group_;
-		ColRGBA colour_     = { 170, 170, 180, 255 };
-		int     radius_     = 20;
+		ColRGBA colour_         = { 170, 170, 180, 255 };
+		int     radius_         = 20;
 		int     display_radius_ = -1;
-		int     height_     = -1;
-		Vec2f   scale_      = { 1., 1. };
-		bool    angled_     = true;
-		bool    hanging_    = false;
-		bool    shrink_     = false;
-		bool    fullbright_ = false;
-		bool    decoration_ = false;
-		int     zeth_icon_  = -1;
+		int     height_         = -1;
+		Vec2f   scale_          = { 1., 1. };
+		bool    angled_         = true;
+		bool    hanging_        = false;
+		bool    shrink_         = false;
+		bool    fullbright_     = false;
+		bool    decoration_     = false;
+		int     zeth_icon_      = -1;
 		string  sprite_;
 		string  icon_;
 		string  translation_;

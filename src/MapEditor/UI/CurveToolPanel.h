@@ -5,9 +5,10 @@ class wxBoxSizer;
 
 namespace slade
 {
-	namespace mapeditor {
-		class CurveToolController;
-	} // namespace slade::mapeditor
+namespace mapeditor
+{
+	class CurveToolController;
+} // namespace mapeditor
 class CurveToolPanel : public wxPanel
 {
 public:
@@ -15,6 +16,7 @@ public:
 	~CurveToolPanel() override = default;
 
 	bool Show(bool show = true) override;
+
 private:
 	void onChanged(wxCommandEvent&);
 	void onShapeChanged(wxCommandEvent&);

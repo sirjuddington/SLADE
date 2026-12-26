@@ -65,12 +65,12 @@ public:
 	static ArchiveDir*              subdirAtPath(ArchiveDir* root, string_view path);
 	static shared_ptr<ArchiveEntry> entryAtPath(const shared_ptr<ArchiveDir>& root, string_view path);
 	static bool                     merge(
-							shared_ptr<ArchiveDir>&           target,
-							const ArchiveDir*                 dir,
-							unsigned                          position        = -1,
-							EntryState                        state           = EntryState::New,
-							vector<shared_ptr<ArchiveDir>>*   created_dirs    = nullptr,
-							vector<shared_ptr<ArchiveEntry>>* created_entries = nullptr);
+		shared_ptr<ArchiveDir>&           target,
+		const ArchiveDir*                 dir,
+		unsigned                          position        = -1,
+		EntryState                        state           = EntryState::New,
+		vector<shared_ptr<ArchiveDir>>*   created_dirs    = nullptr,
+		vector<shared_ptr<ArchiveEntry>>* created_entries = nullptr);
 	static shared_ptr<ArchiveDir> getOrCreateSubdir(
 		shared_ptr<ArchiveDir>&         root,
 		string_view                     path,

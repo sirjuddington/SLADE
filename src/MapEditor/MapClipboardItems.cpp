@@ -57,10 +57,7 @@ using namespace mapeditor;
 // This really only works for value types right now, like maps to pointers.
 // -----------------------------------------------------------------------------
 template<typename M>
-M::mapped_type findInMap(
-	M&                          m,
-	const typename M::key_type& k,
-	typename M::mapped_type     def = typename M::mapped_type())
+M::mapped_type findInMap(M& m, const typename M::key_type& k, typename M::mapped_type def = typename M::mapped_type())
 {
 	typename M::iterator i = m.find(k);
 	if (i == m.end())

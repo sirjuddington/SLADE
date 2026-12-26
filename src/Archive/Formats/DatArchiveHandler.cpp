@@ -415,7 +415,9 @@ bool DatArchiveHandler::write(Archive& archive, MemChunk& mc)
 
 		// Does the entry has a name?
 		auto name = entry->name();
-		if (l > 0 && previousname.length() > 0 && name.length() > previousname.length()
+		if (l > 0
+			&& previousname.length() > 0
+			&& name.length() > previousname.length()
 			&& !previousname.compare(0, previousname.length(), name, 0, previousname.length())
 			&& name.at(previousname.length()) == '+')
 		{

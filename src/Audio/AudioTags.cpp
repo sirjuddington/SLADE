@@ -694,11 +694,11 @@ string parseIFFChunks(const MemChunk& mc, size_t s, size_t samplerate, const Wav
 			{
 				uint64_t timeref = wxUINT32_SWAP_ON_BE(bext->TimeReferenceLow)
 								   + (((uint64_t)(wxUINT32_SWAP_ON_BE(bext->TimeReferenceHigh)) << 32));
-				double timesec = (double)timeref / (double)samplerate;
-				size_t milsec  = 1000 * timesec;
-				size_t sec     = (milsec / 1000) % 60;
-				size_t min     = (milsec / 60000) % 60;
-				size_t hor     = (milsec / 3600000) % 24;
+				double   timesec = (double)timeref / (double)samplerate;
+				size_t   milsec  = 1000 * timesec;
+				size_t   sec     = (milsec / 1000) % 60;
+				size_t   min     = (milsec / 60000) % 60;
+				size_t   hor     = (milsec / 3600000) % 24;
 				milsec %= 1000;
 				bextstr += fmt::format("Time Reference: {}:{:02d}:{:02d}.{:03d}\n", hor, min, sec, milsec);
 			}

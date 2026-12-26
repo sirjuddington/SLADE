@@ -134,11 +134,12 @@ void ANSICanvas::drawCharacter(unsigned index)
 		return;
 
 	// Setup some variables
-	uint8_t  chara = ansi_screen_->characterAt(index);
-	uint8_t  color = ansi_screen_->colourAt(index);
-	uint8_t* pic   = picdata_.data() + index / gfx::ANSIScreen::NUMCOLS * width_ * char_height_
-				   + index % gfx::ANSIScreen::NUMCOLS * char_width_; // Position on canvas to draw
-	const uint8_t* fnt = fontdata_ + char_height_ * chara;           // Position of character in font image
+	uint8_t        chara = ansi_screen_->characterAt(index);
+	uint8_t        color = ansi_screen_->colourAt(index);
+	uint8_t*       pic   = picdata_.data()
+						   + index / gfx::ANSIScreen::NUMCOLS * width_ * char_height_
+						   + index % gfx::ANSIScreen::NUMCOLS * char_width_; // Position on canvas to draw
+	const uint8_t* fnt   = fontdata_ + char_height_ * chara;                 // Position of character in font image
 
 	// Draw character (including background)
 	for (u8 y = 0; y < char_height_; ++y)

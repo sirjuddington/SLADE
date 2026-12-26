@@ -124,8 +124,7 @@ ActionSpecialTreeView::ActionSpecialTreeView(wxWindow* parent) :
 		sorted_specials_.push_back({ &i.second, label, {} });
 	}
 	std::ranges::sort(
-		sorted_specials_,
-		[](const auto& a, const auto& b) { return a.special->order() < b.special->order(); });
+		sorted_specials_, [](const auto& a, const auto& b) { return a.special->order() < b.special->order(); });
 
 	filterSpecials();
 	Expand(root_);

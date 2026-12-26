@@ -248,8 +248,8 @@ private:
 	unique_ptr<ObjectEdit>  object_edit_;
 
 	// Controller
-	unique_ptr<LineSplitController>   line_split_controller_;
-	unique_ptr<CurveToolController>   curve_tool_controller_;
+	unique_ptr<LineSplitController> line_split_controller_;
+	unique_ptr<CurveToolController> curve_tool_controller_;
 
 	// Object properties and copy/paste
 	unique_ptr<MapThing>  copy_thing_;

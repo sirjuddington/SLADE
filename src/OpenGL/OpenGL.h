@@ -86,10 +86,10 @@ namespace gl
 	void     drawArraysInstanced(Primitive primitive, unsigned first, unsigned count, unsigned instance_count);
 	void     drawElements(Primitive primitive, unsigned count, GLenum type, const void* indices = nullptr);
 	void     drawElementsInstanced(
-			Primitive   primitive,
-			unsigned    count,
-			GLenum      type,
-			unsigned    instance_count,
-			const void* indices = nullptr);
+		Primitive   primitive,
+		unsigned    count,
+		GLenum      type,
+		unsigned    instance_count,
+		const void* indices = nullptr);
 } // namespace gl
 } // namespace slade

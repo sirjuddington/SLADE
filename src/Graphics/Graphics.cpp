@@ -592,8 +592,11 @@ bool gfx::supportsOffsets(const ArchiveEntry& entry)
 
 	// Check entry type
 	auto& entryformat = type->formatId();
-	return entryformat == "img_doom" || entryformat == "img_doom_arah" || entryformat == "img_doom_alpha"
-		   || entryformat == "img_doom_beta" || entryformat == "img_png";
+	return entryformat == "img_doom"
+		   || entryformat == "img_doom_arah"
+		   || entryformat == "img_doom_alpha"
+		   || entryformat == "img_doom_beta"
+		   || entryformat == "img_png";
 }
 
 // -----------------------------------------------------------------------------

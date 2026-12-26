@@ -388,7 +388,9 @@ bool slade::mus2mid(const MemChunk& musinput, MemChunk& midioutput)
 		return false;
 
 	// Check MUS header
-	if (musfileheader.id[0] != 'M' || musfileheader.id[1] != 'U' || musfileheader.id[2] != 'S'
+	if (musfileheader.id[0] != 'M'
+		|| musfileheader.id[1] != 'U'
+		|| musfileheader.id[2] != 'S'
 		|| musfileheader.id[3] != 0x1A)
 	{
 		return false;

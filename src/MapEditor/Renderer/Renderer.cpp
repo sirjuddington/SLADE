@@ -33,8 +33,8 @@
 #include "Main.h"
 #include "Renderer.h"
 #include "2D/MapRenderer2D.h"
-#include "3D/MapRenderer3D.h"
 #include "2D/ToolOverlay.h"
+#include "3D/MapRenderer3D.h"
 #include "App.h"
 #include "General/Clipboard.h"
 #include "General/ColourConfiguration.h"
@@ -1150,7 +1150,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 	// Draw object edit objects if needed
 	if (mouse_state == Input::MouseState::ObjectEdit)
 		drawObjectEdit(dc);
-	
+
 	// Draw using the mode view if set
 	if (tool_overlay_)
 		tool_overlay_->drawOverlay(dc);

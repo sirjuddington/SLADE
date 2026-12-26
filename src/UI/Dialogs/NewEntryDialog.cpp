@@ -101,12 +101,12 @@ NewEntryDialog::NewEntryDialog(wxWindow* parent, const Archive& archive, const A
 	text_entry_name_   = new wxTextCtrl(this, -1);
 	choice_entry_type_ = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, types);
 	combo_parent_dir_  = new wxComboBox(
-        this,
-        -1,
-        current_dir ? wxString::FromUTF8(current_dir->path()) : wxString(wxS("/")),
-        wxDefaultPosition,
-        wxDefaultSize,
-        all_dirs);
+		this,
+		-1,
+		current_dir ? wxString::FromUTF8(current_dir->path()) : wxString(wxS("/")),
+		wxDefaultPosition,
+		wxDefaultSize,
+		all_dirs);
 
 
 	// Setup controls

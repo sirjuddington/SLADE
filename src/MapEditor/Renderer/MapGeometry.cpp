@@ -161,7 +161,7 @@ static void addFlatVertices(
 {
 	auto& tex_info = gl::Texture::info(texture.gl_id);
 	auto  tti      = getSectorTextureTransformInfo(
-        *flat.control_sector, flat.control_sector_surface == SurfaceType::Ceiling, texture.scale);
+		*flat.control_sector, flat.control_sector_surface == SurfaceType::Ceiling, texture.scale);
 	auto brightness = static_cast<float>(flat.lighting.brightness) / 255.0f;
 	auto normal     = flat.plane.normal();
 
@@ -262,7 +262,7 @@ static void generateExtraFloorFlats(SectorFlatsContext& context, FlatInfo& flat,
 	flat.additive               = extrafloor.hasFlag(map::ExtraFloor::Flags::AdditiveTransparency);
 	flat.extra_floor            = true;
 	flat.lighting               = context.map_specials->sectorLightingAt(
-        *context.sector, SectorPart::Interior, extrafloor.plane_top, false);
+		*context.sector, SectorPart::Interior, extrafloor.plane_top, false);
 	addFlat(context, flat);
 
 	// Inner flats
@@ -273,7 +273,7 @@ static void generateExtraFloorFlats(SectorFlatsContext& context, FlatInfo& flat,
 		flat.control_sector_surface = SurfaceType::Ceiling;
 		flat.plane                  = extrafloor.plane_top;
 		flat.lighting               = context.map_specials->sectorLightingAt(
-            *context.sector, SectorPart::Interior, extrafloor.plane_top, true);
+			*context.sector, SectorPart::Interior, extrafloor.plane_top, true);
 		addFlat(context, flat);
 
 		// Bottom
@@ -281,7 +281,7 @@ static void generateExtraFloorFlats(SectorFlatsContext& context, FlatInfo& flat,
 		flat.control_sector_surface = SurfaceType::Floor;
 		flat.plane                  = extrafloor.plane_bottom;
 		flat.lighting               = context.map_specials->sectorLightingAt(
-            *context.sector, SectorPart::Interior, extrafloor.plane_bottom, false);
+			*context.sector, SectorPart::Interior, extrafloor.plane_bottom, false);
 		addFlat(context, flat);
 	}
 

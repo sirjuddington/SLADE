@@ -249,8 +249,14 @@ public:
 		if (mc.size() > 8)
 		{
 			// Check for xNd4 header
-			if (mc[0] == 'x' && mc[1] == 'N' && mc[2] == 'd' && mc[3] == '4' &&
-			    mc[4] == '\0' && mc[5] == '\0' && mc[6] == '\0' && mc[7] == '\0')
+			if (mc[0] == 'x'
+				&& mc[1] == 'N'
+				&& mc[2] == 'd'
+				&& mc[3] == '4'
+				&& mc[4] == '\0'
+				&& mc[5] == '\0'
+				&& mc[6] == '\0'
+				&& mc[7] == '\0')
 				return MATCH_TRUE;
 		}
 		return MATCH_FALSE;
@@ -310,7 +316,9 @@ public:
 					if (diroffs > mc.size())
 						return MATCH_FALSE;
 					else if (
-						mc[diroffs - 4] == 'A' && mc[diroffs - 3] == 'C' && mc[diroffs - 2] == 'S'
+						mc[diroffs - 4] == 'A'
+						&& mc[diroffs - 3] == 'C'
+						&& mc[diroffs - 2] == 'S'
 						&& mc[diroffs - 1] == 'e')
 					{
 						return MATCH_TRUE;
@@ -347,7 +355,9 @@ public:
 					if (diroffs > mc.size())
 						return MATCH_FALSE;
 					else if (
-						mc[diroffs - 4] == 'A' && mc[diroffs - 3] == 'C' && mc[diroffs - 2] == 'S'
+						mc[diroffs - 4] == 'A'
+						&& mc[diroffs - 3] == 'C'
+						&& mc[diroffs - 2] == 'S'
 						&& mc[diroffs - 1] == 'E')
 					{
 						return MATCH_TRUE;

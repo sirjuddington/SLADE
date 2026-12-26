@@ -437,7 +437,13 @@ private:
 		size_t headeroffset = 0;
 
 		// Test for "BUILDART" magic string (for Ion Fury)
-		if (mc[0] == 'B' && mc[1] == 'U' && mc[2] == 'I' && mc[3] == 'L' && mc[4] == 'D' && mc[5] == 'A' && mc[6] == 'R'
+		if (mc[0] == 'B'
+			&& mc[1] == 'U'
+			&& mc[2] == 'I'
+			&& mc[3] == 'L'
+			&& mc[4] == 'D'
+			&& mc[5] == 'A'
+			&& mc[6] == 'R'
 			&& mc[7] == 'T')
 		{
 			headeroffset = 8;
@@ -745,7 +751,7 @@ protected:
 		const uint8_t* data_end = data.data() + data.size();
 
 		// Read data
-		auto cmdptr = reinterpret_cast<const uint16_t*>(data.data() + 4);
+		auto     cmdptr = reinterpret_cast<const uint16_t*>(data.data() + 4);
 		uint32_t i, x, y;
 		for (x = 0; x < static_cast<unsigned>(info.width); ++x)
 		{

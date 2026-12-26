@@ -82,12 +82,12 @@ public:
 	static vector<string> bindsForKey(const Keypress& key);
 	static bool           isPressed(string_view name);
 	static bool           addBind(
-				  string_view     name,
-				  const Keypress& key,
-				  string_view     desc         = "",
-				  string_view     group        = "",
-				  bool            ignore_shift = false,
-				  int             priority     = -1);
+		string_view     name,
+		const Keypress& key,
+		string_view     desc         = "",
+		string_view     group        = "",
+		bool            ignore_shift = false,
+		int             priority     = -1);
 	static string   keyName(int key);
 	static string   mbName(int button);
 	static bool     keyPressed(const Keypress& key);

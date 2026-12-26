@@ -1014,7 +1014,8 @@ bool WolfArchiveHandler::isThisFormat(const string& filename)
 		fn2.setFileName("VGAGRAPH");
 		fn3.setFileName("VGADICT");
 		return (
-			fileutil::fileExists(findFileCasing(fn1)) && fileutil::fileExists(findFileCasing(fn2))
+			fileutil::fileExists(findFileCasing(fn1))
+			&& fileutil::fileExists(findFileCasing(fn2))
 			&& fileutil::fileExists(findFileCasing(fn3)));
 	}
 

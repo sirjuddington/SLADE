@@ -300,8 +300,11 @@ string UDMFProperty::getStringRep()
 				ret += ", default = false";
 		}
 		else if (
-			type_ == Type::Int || type_ == Type::ActionSpecial || type_ == Type::SectorSpecial
-			|| type_ == Type::ThingType || type_ == Type::Colour)
+			type_ == Type::Int
+			|| type_ == Type::ActionSpecial
+			|| type_ == Type::SectorSpecial
+			|| type_ == Type::ThingType
+			|| type_ == Type::Colour)
 			ret += fmt::format(", default = {}", property::value<int>(default_value_, 0));
 		else if (type_ == Type::Float)
 			ret += fmt::format(", default = {:1.2f}", property::value<double>(default_value_, 0.));

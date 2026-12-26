@@ -234,7 +234,8 @@ public:
 
 		// HMI/HMP/XMI
 		else if (
-			entry_->type()->formatId() == "midi_xmi" || entry_->type()->formatId() == "midi_hmi"
+			entry_->type()->formatId() == "midi_xmi"
+			|| entry_->type()->formatId() == "midi_hmi"
 			|| entry_->type()->formatId() == "midi_hmp")
 			conversion::zmusToMidi(entry_->data(), convdata, 0);
 
@@ -263,8 +264,12 @@ public:
 	static bool canHandleEntry(const ArchiveEntry& entry)
 	{
 		const auto& format_id = entry.type()->formatId();
-		return format_id == "midi" || format_id == "midi_mus" || format_id == "midi_xmi" || format_id == "midi_hmi"
-			   || format_id == "midi_hmp" || format_id == "midi_gmid";
+		return format_id == "midi"
+			   || format_id == "midi_mus"
+			   || format_id == "midi_xmi"
+			   || format_id == "midi_hmi"
+			   || format_id == "midi_hmp"
+			   || format_id == "midi_gmid";
 	}
 };
 
@@ -361,9 +366,14 @@ public:
 	static bool canHandleEntry(const ArchiveEntry& entry)
 	{
 		auto& format_id = entry.type()->formatId();
-		return format_id == "snd_doom" || format_id == "snd_doom_mac" || format_id == "snd_speaker"
-			   || format_id == "snd_audiot" || format_id == "snd_wolf" || format_id == "snd_voc"
-			   || format_id == "snd_jaguar" || format_id == "snd_bloodsfx";
+		return format_id == "snd_doom"
+			   || format_id == "snd_doom_mac"
+			   || format_id == "snd_speaker"
+			   || format_id == "snd_audiot"
+			   || format_id == "snd_wolf"
+			   || format_id == "snd_voc"
+			   || format_id == "snd_jaguar"
+			   || format_id == "snd_bloodsfx";
 	}
 
 private:

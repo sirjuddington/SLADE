@@ -32,13 +32,13 @@
 #include "Main.h"
 #include "Input.h"
 #include "App.h"
+#include "CurveToolController.h"
 #include "Edit2D.h"
 #include "Edit3D.h"
 #include "Game/Configuration.h"
 #include "General/Clipboard.h"
 #include "General/KeyBind.h"
 #include "General/SAction.h"
-#include "CurveToolController.h"
 #include "LineDraw.h"
 #include "LineSplitController.h"
 #include "MapEditor/ItemSelection.h"
@@ -51,7 +51,6 @@
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapEditorWindow.h"
 #include "MapEditor/UI/ObjectEditPanel.h"
-#include "ToolController.h"
 #include "MoveObjects.h"
 #include "ObjectEdit.h"
 #include "OpenGL/Camera.h"
@@ -61,6 +60,7 @@
 #include "SLADEMap/MapObjectList/SectorList.h"
 #include "SLADEMap/MapSpecials/MapSpecials.h"
 #include "SLADEMap/SLADEMap.h"
+#include "ToolController.h"
 #include "UI/UI.h"
 
 using namespace slade;
@@ -627,7 +627,7 @@ void Input::mouseLeave()
 // -----------------------------------------------------------------------------
 // Change to a generic tool controller
 // -----------------------------------------------------------------------------
-void Input::setToolController(ToolController *delegate)
+void Input::setToolController(ToolController* delegate)
 {
 	if (!delegate->canActivate())
 		return;
@@ -635,12 +635,12 @@ void Input::setToolController(ToolController *delegate)
 	deactivateToolController();
 
 	// Activate the new controller
-	mouse_state_ = MouseState::GenericTool;
+	mouse_state_     = MouseState::GenericTool;
 	tool_controller_ = delegate;
 	tool_controller_->activate();
 
 	// Activate the tool overlay, if any
-	if (auto *overlay = tool_controller_->overlay())
+	if (auto* overlay = tool_controller_->overlay())
 	{
 		context_->renderer().setToolOverlay(overlay);
 	}
@@ -658,9 +658,7 @@ void Input::setToolController(ToolController *delegate)
 	context_help.push_back(tool_controller_->toolName());
 	context_help.push_back(fmt::format("{} = Accept", key_accept));
 	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
-	context_help.insert(context_help.end(),
-						added_context_help.begin(),
-						added_context_help.end());
+	context_help.insert(context_help.end(), added_context_help.begin(), added_context_help.end());
 	context_->setFeatureHelp(context_help);
 }
 
@@ -1193,7 +1191,6 @@ void Input::handleKeyBind2d(string_view name)
 			{
 				context_->input().setToolController(&context_->curveToolController());
 			}
-
 		}
 
 

@@ -23,7 +23,7 @@ namespace mapeditor
 {
 	class ObjectEditGroup;
 	class ToolController;
-}
+} // namespace mapeditor
 
 class MapEditorWindow : public STopWindow, public SActionHandler
 {
@@ -52,8 +52,8 @@ public:
 	void showObjectEditPanel(bool show, mapeditor::ObjectEditGroup* group);
 	void showShapeDrawPanel(bool show = true);
 
-	void showToolPanel(const mapeditor::ToolController *tool, bool show = true);
-	
+	void showToolPanel(const mapeditor::ToolController* tool, bool show = true);
+
 	// SAction handler
 	bool handleAction(string_view id) override;
 
@@ -78,6 +78,6 @@ private:
 
 	// Tool panes
 	wxString toolPaneName(const mapeditor::ToolController* tool);
-	void setupToolPane(mapeditor::ToolController* tool);
+	void     setupToolPane(mapeditor::ToolController* tool);
 };
 } // namespace slade

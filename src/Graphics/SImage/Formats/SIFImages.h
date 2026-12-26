@@ -92,7 +92,13 @@ public:
 		if (mc.size() > 8)
 		{
 			// Check for PNG header
-			if (mc[0] == 137 && mc[1] == 80 && mc[2] == 78 && mc[3] == 71 && mc[4] == 13 && mc[5] == 10 && mc[6] == 26
+			if (mc[0] == 137
+				&& mc[1] == 80
+				&& mc[2] == 78
+				&& mc[3] == 71
+				&& mc[4] == 13
+				&& mc[5] == 10
+				&& mc[6] == 26
 				&& mc[7] == 10)
 				return true;
 		}
@@ -471,12 +477,12 @@ protected:
 				// Determine which palette index to use for transparent pixels
 				// Start with the palette's existing transparent index if set
 				int trans_index = used_pal->transIndex();
-				
+
 				// If no existing transparent index, find first unused colour in this image
 				if (trans_index < 0)
 				{
 					trans_index = image.findUnusedColour(255);
-					
+
 					// Set any transparent pixels to this colour (if we found an unused colour)
 					if (trans_index >= 0)
 					{

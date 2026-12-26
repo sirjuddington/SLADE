@@ -423,7 +423,7 @@ wxRect SCallTip::drawFunctionDescription(wxDC& dc, const string& desc, int left,
 		for (const auto& desc_line : desc_lines)
 		{
 			drawText(dc, desc_line, 0, bottom, &rect);
-			bottom = rect.GetBottom();
+			bottom    = rect.GetBottom();
 			max_right = std::max(rect.GetRight(), max_right);
 		}
 	}

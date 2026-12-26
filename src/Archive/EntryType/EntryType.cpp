@@ -684,7 +684,8 @@ CONSOLE_COMMAND(type, 0, true)
 		bool match    = false;
 
 		// Use true unknown type rather than map marker...
-		if (strutil::equalCI(args[0], "unknown") || strutil::equalCI(args[0], "none")
+		if (strutil::equalCI(args[0], "unknown")
+			|| strutil::equalCI(args[0], "none")
 			|| strutil::equalCI(args[0], "any"))
 			match = true;
 

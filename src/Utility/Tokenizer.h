@@ -242,14 +242,14 @@ private:
 	TokenizeState state_         = {};
 
 	// Configuration
-	int          comment_types_;             // Types of comments to skip
-	vector<char> special_characters_;        // These will always be read as separate tokens
-	string       source_;                    // What file/entry/chunk is being tokenized
-	bool         editor_comments_   = false; // Special handling for //$ comments
-	bool         read_lowercase_    = false; // If true, tokens will all be read in lowercase
-											 // (except for quoted strings, obviously)
-	bool         debug_             = false; // Log each token read
-	bool         enable_exceptions_ = false; // If true, throw exceptions on errors (eg. unexpected EOF)
+	int          comment_types_;           // Types of comments to skip
+	vector<char> special_characters_;      // These will always be read as separate tokens
+	string       source_;                  // What file/entry/chunk is being tokenized
+	bool         editor_comments_ = false; // Special handling for //$ comments
+	bool         read_lowercase_  = false; // If true, tokens will all be read in lowercase
+										   // (except for quoted strings, obviously)
+	bool debug_             = false;       // Log each token read
+	bool enable_exceptions_ = false;       // If true, throw exceptions on errors (eg. unexpected EOF)
 
 	// Static
 	static Token invalid_token_;

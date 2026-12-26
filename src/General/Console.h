@@ -51,7 +51,7 @@ private:
 } // namespace slade
 
 // Define for neat console command definitions
-#define CONSOLE_COMMAND(name, min_args, show_in_list)              \
+#define CONSOLE_COMMAND(name, min_args, show_in_list)               \
 	void           cc_##name(const vector<string>& args);           \
 	ConsoleCommand name(#name, &cc_##name, min_args, show_in_list); \
 	void           cc_##name(const vector<string>& args)

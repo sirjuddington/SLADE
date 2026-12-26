@@ -214,7 +214,8 @@ void ExceptionDialog::onWebRequestUpdate(wxWebRequestEvent& e)
 		return;
 
 	// Failed to send report - show error message
-	if (e.GetState() == wxWebRequest::State::State_Failed || e.GetState() == wxWebRequest::State::State_Unauthorized
+	if (e.GetState() == wxWebRequest::State::State_Failed
+		|| e.GetState() == wxWebRequest::State::State_Unauthorized
 		|| e.GetState() == wxWebRequest::State::State_Cancelled)
 	{
 		wxMessageBox(

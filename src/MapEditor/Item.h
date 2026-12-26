@@ -53,7 +53,8 @@ struct Item
 	}
 	bool operator==(const Item& other) const
 	{
-		return index == other.index && (type == ItemType::Any || type == other.type)
+		return index == other.index
+			   && (type == ItemType::Any || type == other.type)
 			   && realIndex() == other.realIndex();
 	}
 	bool operator!=(const Item& other) const { return !(*this == other); }

@@ -229,9 +229,16 @@ bool LibArchiveHandler::isThisFormat(const MemChunk& mc)
 	{
 		if (myname[filnamlen] == 0)
 			break;
-		if (myname[filnamlen] < 33 || myname[filnamlen] > 126 || myname[filnamlen] == '"' || myname[filnamlen] == '*'
-			|| myname[filnamlen] == '/' || myname[filnamlen] == ':' || myname[filnamlen] == '<'
-			|| myname[filnamlen] == '?' || myname[filnamlen] == '\\' || myname[filnamlen] == '|')
+		if (myname[filnamlen] < 33
+			|| myname[filnamlen] > 126
+			|| myname[filnamlen] == '"'
+			|| myname[filnamlen] == '*'
+			|| myname[filnamlen] == '/'
+			|| myname[filnamlen] == ':'
+			|| myname[filnamlen] == '<'
+			|| myname[filnamlen] == '?'
+			|| myname[filnamlen] == '\\'
+			|| myname[filnamlen] == '|')
 			return false;
 	}
 	// At a minimum, one character for the name and the dot separating it from the extension
@@ -290,9 +297,16 @@ bool LibArchiveHandler::isThisFormat(const string& filename)
 	{
 		if (myname[filnamlen] == 0)
 			break;
-		if (myname[filnamlen] < 33 || myname[filnamlen] > 126 || myname[filnamlen] == '"' || myname[filnamlen] == '*'
-			|| myname[filnamlen] == '/' || myname[filnamlen] == ':' || myname[filnamlen] == '<'
-			|| myname[filnamlen] == '?' || myname[filnamlen] == '\\' || myname[filnamlen] == '|')
+		if (myname[filnamlen] < 33
+			|| myname[filnamlen] > 126
+			|| myname[filnamlen] == '"'
+			|| myname[filnamlen] == '*'
+			|| myname[filnamlen] == '/'
+			|| myname[filnamlen] == ':'
+			|| myname[filnamlen] == '<'
+			|| myname[filnamlen] == '?'
+			|| myname[filnamlen] == '\\'
+			|| myname[filnamlen] == '|')
 			return false;
 	}
 	// At a minimum, one character for the name and the dot separating it from the extension

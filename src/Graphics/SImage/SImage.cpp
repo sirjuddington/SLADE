@@ -844,7 +844,8 @@ bool SImage::convertAlphaMap(AlphaSource alpha_source, const Palette* pal)
 		// Determine alpha for this pixel
 		uint8_t alpha;
 		if (alpha_source == AlphaSource::Brightness) // Pixel brightness
-			alpha = static_cast<double>(rgba[c]) * 0.3 + static_cast<double>(rgba[c + 1]) * 0.59
+			alpha = static_cast<double>(rgba[c]) * 0.3
+					+ static_cast<double>(rgba[c + 1]) * 0.59
 					+ static_cast<double>(rgba[c + 2]) * 0.11;
 		else // Existing alpha
 			alpha = rgba[c + 3];
@@ -924,8 +925,9 @@ bool SImage::maskFromBrightness(const Palette* pal)
 		{
 			// Set mask from pixel colour brightness value
 			const ColRGBA col = palette->colour(data_[a]);
-			mask_[a]          = (static_cast<double>(col.r) * 0.3) + (static_cast<double>(col.g) * 0.59)
-					   + (static_cast<double>(col.b) * 0.11);
+			mask_[a]          = (static_cast<double>(col.r) * 0.3)
+								+ (static_cast<double>(col.g) * 0.59)
+								+ (static_cast<double>(col.b) * 0.11);
 		}
 	}
 	else if (type_ == Type::RGBA)
@@ -935,7 +937,8 @@ bool SImage::maskFromBrightness(const Palette* pal)
 		for (int a = 0; a < width_ * height_; a++)
 		{
 			// Set alpha from pixel colour brightness value
-			data_[c + 3] = static_cast<double>(data_[c]) * 0.3 + static_cast<double>(data_[c + 1]) * 0.59
+			data_[c + 3] = static_cast<double>(data_[c]) * 0.3
+						   + static_cast<double>(data_[c + 1]) * 0.59
 						   + static_cast<double>(data_[c + 2]) * 0.11;
 			// Skip alpha
 			c += 4;

@@ -68,11 +68,11 @@ AudioSettingsPanel::AudioSettingsPanel(wxWindow* parent) : SettingsPanel(parent)
 	// Create controls
 	settings_panel_ = new SettingsTable(this, false);
 	flp_soundfont_  = new FileLocationPanel(
-        settings_panel_,
-        "",
-        app::platform() != app::Windows,
-        "Browse for MIDI Soundfont",
-        "Soundfont files (*.sf2)|*.sf2");
+		settings_panel_,
+		"",
+		app::platform() != app::Windows,
+		"Browse for MIDI Soundfont",
+		"Soundfont files (*.sf2)|*.sf2");
 	flp_timidity_ = new FileLocationPanel(
 		settings_panel_,
 		"",

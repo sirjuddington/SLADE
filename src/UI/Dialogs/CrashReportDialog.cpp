@@ -364,7 +364,7 @@ void CrashReportDialog::loadFromCpptrace(const cpptrace::stacktrace& trace, cons
 								  .symbols(cpptrace::formatter::symbol_mode::pretty)
 								  .snippets(true)
 								  .snippet_context(2);
-	j_info["stack-trace"] = (exception_info.empty() ? "" : exception_info + "\n") + formatter_detailed.format(trace);
+	j_info["stack-trace"]   = (exception_info.empty() ? "" : exception_info + "\n") + formatter_detailed.format(trace);
 
 	// Loaded modules
 	// (for report and crash log file only, too long for the dialog)

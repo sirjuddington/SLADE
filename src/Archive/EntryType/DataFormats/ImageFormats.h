@@ -14,7 +14,13 @@ public:
 		if (mc.size() > 8)
 		{
 			// Check for PNG header
-			if (mc[0] == 137 && mc[1] == 80 && mc[2] == 78 && mc[3] == 71 && mc[4] == 13 && mc[5] == 10 && mc[6] == 26
+			if (mc[0] == 137
+				&& mc[1] == 80
+				&& mc[2] == 78
+				&& mc[3] == 71
+				&& mc[4] == 13
+				&& mc[5] == 10
+				&& mc[6] == 26
 				&& mc[7] == 10)
 				return MATCH_TRUE;
 		}
@@ -39,8 +45,13 @@ public:
 			{
 				// Check for DIB header, should be one of the following: 12, 40, 52, 56, 64, 108 or 124
 				size_t dibhdrsz = mc.readL32(14);
-				if (dibhdrsz != 12 && dibhdrsz != 40 && dibhdrsz != 52 && dibhdrsz != 56 && dibhdrsz != 64
-					&& dibhdrsz != 108 && dibhdrsz != 124)
+				if (dibhdrsz != 12
+					&& dibhdrsz != 40
+					&& dibhdrsz != 52
+					&& dibhdrsz != 56
+					&& dibhdrsz != 64
+					&& dibhdrsz != 108
+					&& dibhdrsz != 124)
 					return MATCH_FALSE;
 				// Normally, file size is a DWORD at offset 2, and offsets 6 to 9 should be zero.
 				if (mc.readL32(2) == mc.size() && mc.readL32(6) == 0)
@@ -67,7 +78,11 @@ public:
 		if (mc.size() > 6)
 		{
 			// Check for GIF header
-			if (mc[0] == 'G' && mc[1] == 'I' && mc[2] == 'F' && mc[3] == '8' && (mc[4] == '7' || mc[4] == '9')
+			if (mc[0] == 'G'
+				&& mc[1] == 'I'
+				&& mc[2] == 'F'
+				&& mc[3] == '8'
+				&& (mc[4] == '7' || mc[4] == '9')
 				&& mc[5] == 'a')
 				return MATCH_TRUE;
 		}
@@ -285,9 +300,11 @@ public:
 			// There's more info and documentation on these by Sander van der Burg at
 			// https://github.com/svanderburg/libilbm
 			if ((mc[0] == 'F' && mc[1] == 'O' && mc[2] == 'R' && mc[3] == 'M')
-				&& ((mc[8] == 'I' && mc[9] == 'L' && mc[10] == 'B' && mc[11] == 'M') || // Interleaved Bitmap
-					(mc[8] == 'A' && mc[9] == 'C' && mc[10] == 'B' && mc[11] == 'M') || // Amiga Continuous Bitmap
-					(mc[8] == 'P' && mc[9] == 'B' && mc[10] == 'M' && mc[11] == ' ')))  // Deluxe Paint PC Bitmap
+				&& ((mc[8] == 'I' && mc[9] == 'L' && mc[10] == 'B' && mc[11] == 'M')
+					|| // Interleaved Bitmap
+					(mc[8] == 'A' && mc[9] == 'C' && mc[10] == 'B' && mc[11] == 'M')
+					||                                                                 // Amiga Continuous Bitmap
+					(mc[8] == 'P' && mc[9] == 'B' && mc[10] == 'M' && mc[11] == ' '))) // Deluxe Paint PC Bitmap
 			{
 				size_t chunksize = 8 + mc.readB32(4);
 				if (chunksize != mc.size())
@@ -343,8 +360,14 @@ public:
 			auto header = reinterpret_cast<const gfx::PatchHeader*>(data);
 
 			// Check header values are 'sane'
-			if (header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-				&& header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000)
+			if (header->height > 0
+				&& header->height < 4096
+				&& header->width > 0
+				&& header->width < 4096
+				&& header->top > -2000
+				&& header->top < 2000
+				&& header->left > -2000
+				&& header->left < 2000)
 			{
 				auto col_offsets = (uint32_t*)((const uint8_t*)data + sizeof(gfx::PatchHeader));
 
@@ -465,8 +488,14 @@ public:
 		auto header = reinterpret_cast<const gfx::PatchHeader*>(data);
 
 		// Check header values are 'sane'
-		if (header->height > 0 && header->height < 256 && header->width > 0 && header->width < 384 && header->top > -200
-			&& header->top < 200 && header->left > -200 && header->left < 200)
+		if (header->height > 0
+			&& header->height < 256
+			&& header->width > 0
+			&& header->width < 384
+			&& header->top > -200
+			&& header->top < 200
+			&& header->left > -200
+			&& header->left < 200)
 		{
 			auto col_offsets = (uint16_t*)((const uint8_t*)data + sizeof(gfx::PatchHeader));
 
@@ -524,7 +553,8 @@ public:
 		const uint8_t* data   = mc.data();
 		uint8_t        qwidth = data[0]; // quarter of width
 		uint8_t        height = data[1];
-		if (qwidth == 0 || height == 0
+		if (qwidth == 0
+			|| height == 0
 			|| (mc.size() != (2 + (4 * qwidth * height)) &&
 				// The TITLEPIC in the Doom Press-Release Beta has
 				// two extraneous null bytes at the end, for padding.
@@ -557,8 +587,14 @@ public:
 		auto header = reinterpret_cast<const gfx::PatchHeader*>(data);
 
 		// Check header values are 'sane'
-		if (!(header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-			  && header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000))
+		if (!(header->height > 0
+			  && header->height < 4096
+			  && header->width > 0
+			  && header->width < 4096
+			  && header->top > -2000
+			  && header->top < 2000
+			  && header->left > -2000
+			  && header->left < 2000))
 			return MATCH_FALSE;
 
 		// Check the size matches
@@ -701,8 +737,14 @@ public:
 		auto           header = reinterpret_cast<const gfx::PSXPicHeader*>(data);
 
 		// Check header values are 'sane'
-		if (!(header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-			  && header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000))
+		if (!(header->height > 0
+			  && header->height < 4096
+			  && header->width > 0
+			  && header->width < 4096
+			  && header->top > -2000
+			  && header->top < 2000
+			  && header->left > -2000
+			  && header->left < 2000))
 			return MATCH_FALSE;
 
 		// Check the size matches
@@ -940,8 +982,14 @@ public:
 		auto           header = reinterpret_cast<const gfx::PatchHeader*>(data);
 
 		// Check header values are 'sane'
-		if (!(header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-			  && header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000))
+		if (!(header->height > 0
+			  && header->height < 4096
+			  && header->width > 0
+			  && header->width < 4096
+			  && header->top > -2000
+			  && header->top < 2000
+			  && header->left > -2000
+			  && header->left < 2000))
 			return MATCH_FALSE;
 
 		// Check the size matches
@@ -1057,7 +1105,13 @@ public:
 			return MATCH_FALSE;
 		// Check for "BUILDART" magic string (for Ion Fury)
 		size_t headeroffset = 0;
-		if (mc[0] == 'B' && mc[1] == 'U' && mc[2] == 'I' && mc[3] == 'L' && mc[4] == 'D' && mc[5] == 'A' && mc[6] == 'R'
+		if (mc[0] == 'B'
+			&& mc[1] == 'U'
+			&& mc[2] == 'I'
+			&& mc[3] == 'L'
+			&& mc[4] == 'D'
+			&& mc[5] == 'A'
+			&& mc[6] == 'R'
 			&& mc[7] == 'T')
 		{
 			headeroffset = 8;
@@ -1108,7 +1162,8 @@ public:
 			if (width == 0 && height == 0 && offset == 0)
 				break;
 			else if (
-				(width == 0 && (height | offset) != 0) || (height == 0 && (width | offset) != 0)
+				(width == 0 && (height | offset) != 0)
+				|| (height == 0 && (width | offset) != 0)
 				|| (offset == 0 && (width | height) != 0))
 				return MATCH_FALSE;
 			else if (offset + (width * height) > size)
@@ -1140,7 +1195,8 @@ public:
 			if (width == 0 && height == 0 && offset == 0)
 				break;
 			else if (
-				(width == 0 && (height | offset) != 0) || (height == 0 && (width | offset) != 0)
+				(width == 0 && (height | offset) != 0)
+				|| (height == 0 && (width | offset) != 0)
 				|| (offset == 0 && (width | height) != 0))
 				return MATCH_FALSE;
 			else if (offset + (4 * width * height) > size)
@@ -1201,8 +1257,14 @@ public:
 			auto header = reinterpret_cast<const gfx::ROTTPatchHeader*>(data);
 
 			// Check header values are 'sane'
-			if (header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-				&& header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000)
+			if (header->height > 0
+				&& header->height < 4096
+				&& header->width > 0
+				&& header->width < 4096
+				&& header->top > -2000
+				&& header->top < 2000
+				&& header->left > -2000
+				&& header->left < 2000)
 			{
 				uint16_t* col_offsets = (uint16_t*)((const uint8_t*)data + sizeof(gfx::ROTTPatchHeader));
 
@@ -1251,8 +1313,14 @@ public:
 			auto header = reinterpret_cast<const gfx::ROTTPatchHeader*>(data);
 
 			// Check header values are 'sane'
-			if (header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-				&& header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000)
+			if (header->height > 0
+				&& header->height < 4096
+				&& header->width > 0
+				&& header->width < 4096
+				&& header->top > -2000
+				&& header->top < 2000
+				&& header->left > -2000
+				&& header->left < 2000)
 			{
 				uint16_t* col_offsets = (uint16_t*)(2 + (const uint8_t*)data + sizeof(gfx::ROTTPatchHeader));
 
@@ -1327,8 +1395,14 @@ public:
 		auto           header = reinterpret_cast<const gfx::PatchHeader*>(data);
 
 		// Check header values are 'sane'
-		if (!(header->height > 0 && header->height < 4096 && header->width > 0 && header->width < 4096
-			  && header->top > -2000 && header->top < 2000 && header->left > -2000 && header->left < 2000))
+		if (!(header->height > 0
+			  && header->height < 4096
+			  && header->width > 0
+			  && header->width < 4096
+			  && header->top > -2000
+			  && header->top < 2000
+			  && header->left > -2000
+			  && header->left < 2000))
 			return MATCH_FALSE;
 
 		// Check the size matches
@@ -1410,8 +1484,14 @@ public:
 		size_t size = mc.size();
 		if (size > 32)
 		{
-			if (mc[0] == 'B' && mc[1] == 'M' && mc[2] == ' ' && mc[3] == 0x1E && mc.readL16(4) != 0
-				&& mc.readL16(6) != 0 && mc[14] < 3 && mc[15] == 0)
+			if (mc[0] == 'B'
+				&& mc[1] == 'M'
+				&& mc[2] == ' '
+				&& mc[3] == 0x1E
+				&& mc.readL16(4) != 0
+				&& mc.readL16(6) != 0
+				&& mc[14] < 3
+				&& mc[15] == 0)
 			{
 				// Check that padding is left alone
 				for (int i = 20; i < 32; ++i)

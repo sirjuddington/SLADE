@@ -64,7 +64,7 @@ EXTERN_CVAR(Float, curve_angle)
 // -----------------------------------------------------------------------------
 // CurveToolPanel class constructor
 // -----------------------------------------------------------------------------
-CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController *controller) : wxPanel{ parent, -1 }
+CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController* controller) : wxPanel{ parent, -1 }
 {
 	auto lh = ui::LayoutHelper(this);
 
@@ -78,12 +78,13 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController 
 	val_angle.SetPrecision(3);
 
 	// Controls
-	choice_shape_  = new wxChoice(this, wxID_ANY);
-	check_flip_    = new wxCheckBox(this, wxID_ANY, wxS("Flip Side(s)"));
-	split_count_   = new wxSpinCtrl(this, wxID_ANY);
-	text_angle_    = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, val_angle);
+	choice_shape_   = new wxChoice(this, wxID_ANY);
+	check_flip_     = new wxCheckBox(this, wxID_ANY, wxS("Flip Side(s)"));
+	split_count_    = new wxSpinCtrl(this, wxID_ANY);
+	text_angle_     = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, val_angle);
 	panel_distance_ = new wxPanel(this);
-	text_distance_ = new wxTextCtrl(panel_distance_, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, val_distance);
+	text_distance_  = new wxTextCtrl(
+		panel_distance_, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, val_distance);
 
 	// Additional configuration of controls
 	choice_shape_->Append(wxS("Ellipse"));
@@ -104,15 +105,18 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController 
 	sizer_main_ = new wxBoxSizer(wxHORIZONTAL);
 	SetSizer(sizer_main_);
 
-	sizer_main_->Add(wxutil::createLabelHBox(this, "Number of Splits:", split_count_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());
+	sizer_main_->Add(
+		wxutil::createLabelHBox(this, "Number of Splits:", split_count_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());
 	sizer_main_->Add(check_flip_, lh.sfWithLargeBorder(0, wxRIGHT).CenterVertical());
 	sizer_main_->Add(wxutil::createLabelHBox(this, "Angle:", text_angle_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());
 	sizer_main_->Add(wxutil::createLabelHBox(this, "Shape:", choice_shape_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());
 
 	// Panel for distance with label
-	auto *sizer_distance = new wxBoxSizer(wxHORIZONTAL);
+	auto* sizer_distance = new wxBoxSizer(wxHORIZONTAL);
 	panel_distance_->SetSizer(sizer_distance);
-	sizer_distance->Add(wxutil::createLabelHBox(panel_distance_, "Distance:", text_distance_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());
+	sizer_distance->Add(
+		wxutil::createLabelHBox(panel_distance_, "Distance:", text_distance_),
+		lh.sfWithLargeBorder(0, wxRIGHT).Expand());
 
 	// Load current values
 	LoadValues();
@@ -132,7 +136,7 @@ bool CurveToolPanel::Show(bool show)
 {
 	if (!wxPanel::Show(show))
 		return false;
-	
+
 	if (show)
 	{
 		LoadValues();
@@ -180,8 +184,8 @@ void CurveToolPanel::LoadValues()
 // -----------------------------------------------------------------------------
 void CurveToolPanel::StoreValues()
 {
-	curve_circular = (bool)choice_shape_->GetSelection();
-	curve_flip = check_flip_->GetValue();
+	curve_circular    = (bool)choice_shape_->GetSelection();
+	curve_flip        = check_flip_->GetValue();
 	curve_split_count = split_count_->GetValue();
 	wxNumberFormatter::FromString(text_distance_->GetValue(), &curve_distance.value);
 	wxNumberFormatter::FromString(text_angle_->GetValue(), &curve_angle.value);

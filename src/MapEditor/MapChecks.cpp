@@ -113,7 +113,9 @@ public:
 
 			// Detect if sky hack might apply
 			bool sky_hack = false;
-			if (side1 && strutil::equalCI(sky_flat, side1->sector()->ceiling().texture) && side2
+			if (side1
+				&& strutil::equalCI(sky_flat, side1->sector()->ceiling().texture)
+				&& side2
 				&& strutil::equalCI(sky_flat, side2->sector()->ceiling().texture))
 				sky_hack = true;
 

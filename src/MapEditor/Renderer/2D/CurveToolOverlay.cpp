@@ -32,10 +32,10 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "CurveToolOverlay.h"
-#include "General/ColourConfiguration.h"
 #include "General/CVar.h"
-#include "MapEditor/MapEditContext.h"
+#include "General/ColourConfiguration.h"
 #include "MapEditor/Edit/CurveTool.h"
+#include "MapEditor/MapEditContext.h"
 #include "MapEditor/Renderer/Renderer.h"
 #include "OpenGL/Draw2D.h"
 #include "OpenGL/OpenGL.h"
@@ -46,8 +46,8 @@ using namespace mapeditor;
 using namespace gl;
 using namespace draw2d;
 
-EXTERN_CVAR(Bool,map2d_vertex_round)
-EXTERN_CVAR(Int,map2d_vertex_size)
+EXTERN_CVAR(Bool, map2d_vertex_round)
+EXTERN_CVAR(Int, map2d_vertex_size)
 
 // -----------------------------------------------------------------------------
 //
@@ -58,10 +58,7 @@ EXTERN_CVAR(Int,map2d_vertex_size)
 // -----------------------------------------------------------------------------
 // CurveToolOverlay Constructor
 // -----------------------------------------------------------------------------
-CurveToolOverlay::CurveToolOverlay(MapEditContext &context):
-	context_(&context)
-{
-}
+CurveToolOverlay::CurveToolOverlay(MapEditContext& context) : context_(&context) {}
 
 // -----------------------------------------------------------------------------
 // CurveToolOverlay destructor
@@ -82,11 +79,11 @@ void CurveToolOverlay::drawOverlay(Context& dc) const
 	// Draw the lines
 	dc.line_thickness = 2.0f;
 	vector<Rectf> lines_to_draw;
-	for (auto& curve: curves)
+	for (auto& curve : curves)
 	{
 		Vec2d last = curve.curveStart();
 
-		for (Vec2d point: curve.curve_points)
+		for (Vec2d point : curve.curve_points)
 		{
 			lines_to_draw.emplace_back(last, point);
 			last = point;
@@ -96,10 +93,10 @@ void CurveToolOverlay::drawOverlay(Context& dc) const
 	dc.drawLines(lines_to_draw);
 
 	// Draw the points on top
-	for (auto& curve: curves)
+	for (auto& curve : curves)
 	{
 		// Draw points
-		auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
+		auto ps_type          = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;
 		dc.pointsprite_radius = map2d_vertex_size / context_->renderer().view().scale(true).x;
 		dc.drawPointSprites(curve.curve_points);

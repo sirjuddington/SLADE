@@ -65,16 +65,16 @@ NumberSlider::NumberSlider(wxWindow* parent, int min, int max, int interval, boo
 	{
 		auto scale_double = static_cast<double>(scale);
 		spin_double_      = new wxSpinCtrlDouble(
-            this,
-            -1,
-            wxS("0"),
-            wxDefaultPosition,
-            lh.spinSize(),
-            wxSP_ARROW_KEYS,
-            min / scale_double,
-            max / scale_double,
-            0,
-            interval / scale_double);
+			this,
+			-1,
+			wxS("0"),
+			wxDefaultPosition,
+			lh.spinSize(),
+			wxSP_ARROW_KEYS,
+			min / scale_double,
+			max / scale_double,
+			0,
+			interval / scale_double);
 		sizer->Add(spin_double_, wxSizerFlags().CenterVertical());
 	}
 	else

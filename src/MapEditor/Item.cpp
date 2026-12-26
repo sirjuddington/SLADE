@@ -79,7 +79,9 @@ MapLine* Item::asLine(const SLADEMap& map) const
 // -----------------------------------------------------------------------------
 MapSide* Item::asSide(const SLADEMap& map) const
 {
-	if (type == ItemType::Side || type == ItemType::WallBottom || type == ItemType::WallMiddle
+	if (type == ItemType::Side
+		|| type == ItemType::WallBottom
+		|| type == ItemType::WallMiddle
 		|| type == ItemType::WallTop)
 		return map.side(index);
 

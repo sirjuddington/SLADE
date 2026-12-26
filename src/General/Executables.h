@@ -46,10 +46,10 @@ namespace executables
 	void     addGameExe(string_view name);
 	bool     removeGameExe(unsigned index);
 	void     addGameExeRunConfig(
-			unsigned    exe_index,
-			string_view config_name,
-			string_view config_params,
-			bool        custom = true);
+		unsigned    exe_index,
+		string_view config_name,
+		string_view config_params,
+		bool        custom = true);
 	bool removeGameExeRunConfig(unsigned exe_index, unsigned config_index);
 	void addGameExeMapConfig(
 		unsigned    exe_index,

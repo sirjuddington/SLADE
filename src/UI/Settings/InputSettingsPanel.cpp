@@ -108,7 +108,9 @@ InputKeyCtrl::~InputKeyCtrl() = default;
 void InputKeyCtrl::onKeyDown(wxKeyEvent& e)
 {
 	// Ignore if modifier key
-	if (e.GetKeyCode() == WXK_SHIFT || e.GetKeyCode() == WXK_ALT || e.GetKeyCode() == WXK_CONTROL
+	if (e.GetKeyCode() == WXK_SHIFT
+		|| e.GetKeyCode() == WXK_ALT
+		|| e.GetKeyCode() == WXK_CONTROL
 		|| e.GetKeyCode() == WXK_COMMAND)
 	{
 		e.Skip();
@@ -253,7 +255,7 @@ void InputSettingsPanel::initBindsList() const
 		// Add to list
 		auto group = getListGroupItem(bind->group());
 		auto item  = list_binds_->AppendItem(
-            group, wxString::FromUTF8(bind->description()), -1, -1, new BindListItemData(bind->key(0), bind));
+			group, wxString::FromUTF8(bind->description()), -1, -1, new BindListItemData(bind->key(0), bind));
 
 		// Add any extra key binds
 		for (int b = 1; b < bind->nKeys(); b++)

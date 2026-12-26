@@ -106,25 +106,33 @@ public:
 
 	bool stateLeft(bool move) const
 	{
-		return state_ == State::Left || state_ == State::TopLeft || state_ == State::BottomLeft
+		return state_ == State::Left
+			   || state_ == State::TopLeft
+			   || state_ == State::BottomLeft
 			   || (move && state_ == State::Move);
 	}
 
 	bool stateTop(bool move) const
 	{
-		return state_ == State::Top || state_ == State::TopLeft || state_ == State::TopRight
+		return state_ == State::Top
+			   || state_ == State::TopLeft
+			   || state_ == State::TopRight
 			   || (move && state_ == State::Move);
 	}
 
 	bool stateRight(bool move) const
 	{
-		return state_ == State::Right || state_ == State::TopRight || state_ == State::BottomRight
+		return state_ == State::Right
+			   || state_ == State::TopRight
+			   || state_ == State::BottomRight
 			   || (move && state_ == State::Move);
 	}
 
 	bool stateBottom(bool move) const
 	{
-		return state_ == State::Bottom || state_ == State::BottomRight || state_ == State::BottomLeft
+		return state_ == State::Bottom
+			   || state_ == State::BottomRight
+			   || state_ == State::BottomLeft
 			   || (move && state_ == State::Move);
 	}
 

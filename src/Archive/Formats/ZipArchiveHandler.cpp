@@ -337,7 +337,10 @@ bool ZipArchiveHandler::write(Archive& archive, string_view filename)
 			index = entries[a]->exProp<int>("ZipIndex");
 
 		auto saname = misc::lumpNameToFileName(entries[a]->name());
-		if (!inzip || entries[a]->state() != EntryState::Unmodified || index < 0 || index >= inzip->GetTotalEntries()
+		if (!inzip
+			|| entries[a]->state() != EntryState::Unmodified
+			|| index < 0
+			|| index >= inzip->GetTotalEntries()
 			|| !c_entries[index])
 		{
 			// If the current entry has been changed, or doesn't exist in the old zip,
@@ -551,7 +554,7 @@ vector<MapDesc> ZipArchiveHandler::detectMaps(const Archive& archive)
 ArchiveEntry* ZipArchiveHandler::findFirst(const Archive& archive, const ArchiveSearchOptions& options)
 {
 	// Init search variables
-	auto dir = archive.rootDir().get();
+	auto dir            = archive.rootDir().get();
 	auto search_subdirs = options.search_subdirs;
 
 	// Check for search directory (overrides namespace)
@@ -586,7 +589,7 @@ ArchiveEntry* ZipArchiveHandler::findFirst(const Archive& archive, const Archive
 ArchiveEntry* ZipArchiveHandler::findLast(const Archive& archive, const ArchiveSearchOptions& options)
 {
 	// Init search variables
-	auto dir = archive.rootDir().get();
+	auto dir            = archive.rootDir().get();
 	auto search_subdirs = options.search_subdirs;
 
 	// Check for search directory (overrides namespace)
@@ -620,7 +623,7 @@ ArchiveEntry* ZipArchiveHandler::findLast(const Archive& archive, const ArchiveS
 vector<ArchiveEntry*> ZipArchiveHandler::findAll(const Archive& archive, const ArchiveSearchOptions& options)
 {
 	// Init search variables
-	auto dir = archive.rootDir().get();
+	auto dir            = archive.rootDir().get();
 	auto search_subdirs = options.search_subdirs;
 
 	// Check for search directory (overrides namespace)

@@ -246,7 +246,9 @@ MapTextureBrowser::MapTextureBrowser(wxWindow* parent, TextureType type, string_
 		for (auto& tex : fp_textures)
 		{
 			if (tex.category != MapTextureManager::Category::ZDTextures
-				&& tex.category != MapTextureManager::Category::HiRes && !tex.path.empty() && tex.path != "/")
+				&& tex.category != MapTextureManager::Category::HiRes
+				&& !tex.path.empty()
+				&& tex.path != "/")
 			{
 				// Add browser item
 				addItem(

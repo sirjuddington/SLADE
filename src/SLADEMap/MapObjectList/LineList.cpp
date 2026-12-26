@@ -131,21 +131,17 @@ vector<Vec2d> LineList::cutPoints(const Seg2d& cutter) const
 	{
 		// Sort points along x axis
 		if (xdif >= 0)
-			std::ranges::sort(intersect_points,
-				[](const Vec2d& left, const Vec2d& right) { return left.x < right.x; });
+			std::ranges::sort(intersect_points, [](const Vec2d& left, const Vec2d& right) { return left.x < right.x; });
 		else
-			std::ranges::sort(intersect_points,
-				[](const Vec2d& left, const Vec2d& right) { return left.x > right.x; });
+			std::ranges::sort(intersect_points, [](const Vec2d& left, const Vec2d& right) { return left.x > right.x; });
 	}
 	else
 	{
 		// Sort points along y axis
 		if (ydif >= 0)
-			std::ranges::sort(intersect_points,
-				[](const Vec2d& left, const Vec2d& right) { return left.y < right.y; });
+			std::ranges::sort(intersect_points, [](const Vec2d& left, const Vec2d& right) { return left.y < right.y; });
 		else
-			std::ranges::sort(intersect_points,
-				[](const Vec2d& left, const Vec2d& right) { return left.y > right.y; });
+			std::ranges::sort(intersect_points, [](const Vec2d& left, const Vec2d& right) { return left.y > right.y; });
 	}
 
 	return intersect_points;

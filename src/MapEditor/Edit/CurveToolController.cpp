@@ -31,8 +31,8 @@
 //
 // -----------------------------------------------------------------------------
 #include "Main.h"
-#include "CurveTool.h"
 #include "CurveToolController.h"
+#include "CurveTool.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
@@ -53,7 +53,7 @@ using namespace mapeditor;
 // -----------------------------------------------------------------------------
 // CurveToolController constructor
 // -----------------------------------------------------------------------------
-CurveToolController::CurveToolController(MapEditContext &context):
+CurveToolController::CurveToolController(MapEditContext& context) :
 	context_(&context),
 	view_(std::make_unique<gl::draw2d::CurveToolOverlay>(context))
 {
@@ -70,7 +70,7 @@ CurveToolController::~CurveToolController() = default;
 bool CurveToolController::canActivate()
 {
 	// Check if at least one line is selected
-	const ItemSelection &selection = context_->selection();
+	const ItemSelection& selection = context_->selection();
 
 	if (selection.hilightedLine())
 	{
@@ -78,7 +78,7 @@ bool CurveToolController::canActivate()
 		return true;
 	}
 
-	for (const auto &item: selection)
+	for (const auto& item : selection)
 	{
 		if (item.type == ItemType::Line)
 			// We have at least one line selected
@@ -94,14 +94,15 @@ bool CurveToolController::canActivate()
 // -----------------------------------------------------------------------------
 void CurveToolController::activate()
 {
-	const ItemSelection &selection = context_->selection();
-	const std::vector<MapLine*> lines = selection.selectedLines();
+	const ItemSelection&        selection = context_->selection();
+	const std::vector<MapLine*> lines     = selection.selectedLines();
 
-	if (lines.empty()) {
+	if (lines.empty())
+	{
 		// Nothing selected to process -> do not enter line split mode
 		return;
 	}
-	
+
 	context_->curveTool().begin(lines);
 }
 
@@ -126,9 +127,9 @@ wxWindow* CurveToolController::toolPanel(wxWindow* parent)
 // -----------------------------------------------------------------------------
 void CurveToolController::populateFeatureHelp(std::vector<string>& help_lines)
 {
-	auto curve_flip = KeyBind::bind("me2d_line_flip").keysAsString();
-	auto key_split_inc = KeyBind::bind("me2d_line_split_inc").keysAsString();
-	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
+	auto curve_flip     = KeyBind::bind("me2d_line_flip").keysAsString();
+	auto key_split_inc  = KeyBind::bind("me2d_line_split_inc").keysAsString();
+	auto key_split_dec  = KeyBind::bind("me2d_line_split_dec").keysAsString();
 	auto curve_dist_inc = KeyBind::bind("me2d_curve_dist_inc").keysAsString();
 	auto curve_dist_dec = KeyBind::bind("me2d_curve_dist_dec").keysAsString();
 	help_lines.push_back(fmt::format("{} = Flip curve direction", curve_flip));
