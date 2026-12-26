@@ -32,7 +32,6 @@
 #include "Main.h"
 #include "Input.h"
 #include "App.h"
-#include "CurveToolController.h"
 #include "Edit2D.h"
 #include "Edit3D.h"
 #include "Game/Configuration.h"
@@ -48,9 +47,11 @@
 #include "MapEditor/Renderer/MCAnimations.h"
 #include "MapEditor/Renderer/Overlays/MCOverlay.h"
 #include "MapEditor/Renderer/Renderer.h"
+#include "MapEditor/Tools/LineCurve/CurveToolController.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapEditorWindow.h"
 #include "MapEditor/UI/ObjectEditPanel.h"
+#include "Mapeditor/Tools/ToolController.h"
 #include "MoveObjects.h"
 #include "ObjectEdit.h"
 #include "OpenGL/Camera.h"
@@ -60,7 +61,6 @@
 #include "SLADEMap/MapObjectList/SectorList.h"
 #include "SLADEMap/MapSpecials/MapSpecials.h"
 #include "SLADEMap/SLADEMap.h"
-#include "ToolController.h"
 #include "UI/UI.h"
 
 using namespace slade;
@@ -1182,15 +1182,11 @@ void Input::handleKeyBind2d(string_view name)
 
 			// Begin line splitting
 			else if (name == "me2d_split_lines")
-			{
-				context_->input().setToolController(&context_->lineSplitController());
-			}
+				setToolController(&context_->lineSplitController());
 
 			// Start curve tool
 			else if (name == "me2d_curve_tool")
-			{
-				context_->input().setToolController(&context_->curveToolController());
-			}
+				setToolController(&context_->curveToolController());
 		}
 
 

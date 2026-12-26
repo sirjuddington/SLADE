@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Input.h"
+#include "MapEditor/Edit/Input.h"
 
 namespace slade
 {

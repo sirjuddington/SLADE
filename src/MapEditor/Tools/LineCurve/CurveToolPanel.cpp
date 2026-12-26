@@ -31,8 +31,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "CurveToolPanel.h"
-#include "MapEditor/Edit/CurveTool.h"
-#include "MapEditor/Edit/CurveToolController.h"
+#include "CurveTool.h"
+#include "CurveToolController.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
 #include "UI/Layout.h"

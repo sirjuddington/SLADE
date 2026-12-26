@@ -32,7 +32,7 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "ToolController.h"
-#include "Input.h"
+#include "MapEditor/Edit/Input.h"
 
 using namespace slade;
 using namespace mapeditor;

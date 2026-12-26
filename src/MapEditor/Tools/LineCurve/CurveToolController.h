@@ -1,6 +1,6 @@
 #pragma once
 
-#include "ToolController.h"
+#include "MapEditor/Tools/ToolController.h"
 
 namespace slade
 {

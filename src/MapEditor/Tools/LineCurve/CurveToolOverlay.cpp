@@ -32,9 +32,9 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "CurveToolOverlay.h"
+#include "CurveTool.h"
 #include "General/CVar.h"
 #include "General/ColourConfiguration.h"
-#include "MapEditor/Edit/CurveTool.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/Renderer/Renderer.h"
 #include "OpenGL/Draw2D.h"

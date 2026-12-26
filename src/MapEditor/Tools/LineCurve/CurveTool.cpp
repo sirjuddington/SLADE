@@ -5,7 +5,7 @@
 //
 // Email:       sirjuddington@gmail.com
 // Web:         http://slade.mancubus.net
-// Filename:    CurveTool.cpp
+// Filename:    LineCurveTool.cpp
 // Description: Map Editor curve tool implementation
 //
 // This program is free software; you can redistribute it and/or modify it

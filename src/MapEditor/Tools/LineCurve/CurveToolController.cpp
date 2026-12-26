@@ -33,10 +33,10 @@
 #include "Main.h"
 #include "CurveToolController.h"
 #include "CurveTool.h"
+#include "CurveToolOverlay.h"
+#include "CurveToolPanel.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
-#include "MapEditor/Renderer/2D/CurveToolOverlay.h"
-#include "MapEditor/UI/CurveToolPanel.h"
 
 using namespace slade;
 using namespace mapeditor;
