@@ -42,7 +42,6 @@
 #include "MCAnimations.h"
 #include "MapEditor/Edit/Input.h"
 #include "MapEditor/Edit/LineDraw.h"
-#include "MapEditor/Edit/LineSplit.h"
 #include "MapEditor/Edit/MoveObjects.h"
 #include "MapEditor/Edit/ObjectEdit.h"
 #include "MapEditor/ItemSelection.h"

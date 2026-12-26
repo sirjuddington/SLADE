@@ -34,9 +34,9 @@
 #include "LineSplitController.h"
 #include "General/KeyBind.h"
 #include "LineSplit.h"
+#include "LineSplitOverlay.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
-#include "MapEditor/Renderer/2D/LineSplitOverlay.h"
 
 using namespace slade;
 using namespace mapeditor;

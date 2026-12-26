@@ -34,7 +34,7 @@
 #include "LineSplitOverlay.h"
 #include "General/CVar.h"
 #include "General/ColourConfiguration.h"
-#include "MapEditor/Edit/LineSplit.h"
+#include "LineSplit.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/Renderer/Renderer.h"
 #include "OpenGL/Draw2D.h"
@@ -63,7 +63,7 @@ EXTERN_CVAR(Int, map2d_vertex_size)
 // -----------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------
-// LineSplitView Constructor
+// LineSplitOverlay Constructor
 // -----------------------------------------------------------------------------
 LineSplitOverlay::LineSplitOverlay(MapEditContext& context) : context_(&context) {}
 
