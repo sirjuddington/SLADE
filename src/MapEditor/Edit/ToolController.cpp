@@ -76,11 +76,20 @@ void ToolController::deactivate()
 }
 
 // -----------------------------------------------------------------------------
-// Return the associated tool overlay - or [null] if there is none
+// Return the associated tool overlay - or [nullptr] if there is none
 // -----------------------------------------------------------------------------
-ToolOverlay* ToolController::overlay()
+ToolOverlay* ToolController::overlay() const
 {
 	// Default implementation does not provide an overlay
+	return nullptr;
+}
+
+// -----------------------------------------------------------------------------
+// Create the associated tool panel (caller will own) - or [nullptr] if none
+// -----------------------------------------------------------------------------
+wxWindow* ToolController::toolPanel(wxWindow* parent)
+{
+	// Default implementation does not provide a tool panel
 	return nullptr;
 }
 
@@ -90,6 +99,14 @@ ToolOverlay* ToolController::overlay()
 void ToolController::apply()
 {
 	// default implementation does nothing
+}
+
+// -----------------------------------------------------------------------------
+// Provide additional lines for the feature context help
+// -----------------------------------------------------------------------------
+void ToolController::populateFeatureHelp(std::vector<string>& help_lines)
+{
+	// Note that help lines for standard actions (apply, cancel) are already added
 }
 
 // -----------------------------------------------------------------------------
