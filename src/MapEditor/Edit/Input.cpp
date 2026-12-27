@@ -46,7 +46,7 @@
 #include "MapEditor/Renderer/MCAnimations.h"
 #include "MapEditor/Renderer/Overlays/MCOverlay.h"
 #include "MapEditor/Renderer/Renderer.h"
-#include "MapEditor/Tools/LineCurve/CurveToolController.h"
+#include "MapEditor/Tools/CurveTool/CurveToolController.h"
 #include "MapEditor/Tools/LineSplit/LineSplitController.h"
 #include "MapEditor/Tools/ToolController.h"
 #include "MapEditor/UI/MapCanvas.h"

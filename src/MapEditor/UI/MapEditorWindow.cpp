@@ -47,7 +47,7 @@
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/NodeBuilders.h"
 #include "MapEditor/Renderer/Renderer.h"
-#include "MapEditor/Tools/LineCurve/CurveToolController.h"
+#include "MapEditor/Tools/CurveTool/CurveToolController.h"
 #include "MapEditor/Tools/ToolController.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapChecksPanel.h"
