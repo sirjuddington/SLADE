@@ -2684,7 +2684,7 @@ bool MapEditContext::handleAction(string_view id)
 	// Change thing type
 	else if (id == "mapw_3d_thing_change_type")
 	{
-		edit_3d_->changeThingType();
+		edit_3d_->changeThingType(true);
 		return true;
 	}
 
