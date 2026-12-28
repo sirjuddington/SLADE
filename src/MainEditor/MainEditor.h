@@ -31,6 +31,8 @@ namespace maineditor
 	Palette*              currentPalette(ArchiveEntry* entry = nullptr);
 	ArchivePanel*         currentArchivePanel();
 	EntryPanel*           currentEntryPanel();
+	void                  closeEntryTab(const ArchiveEntry* entry);
+	void                  closeEntryTabs(const ArchiveDir* parent);
 
 	void openTextureEditor(const Archive* archive, ArchiveEntry* entry = nullptr);
 	void openMapEditor(Archive* archive);

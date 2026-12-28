@@ -37,6 +37,7 @@ public:
 	int                              entryIndex(ArchiveEntry* entry, size_t startfrom = 0) const;
 	vector<shared_ptr<ArchiveEntry>> allEntries() const;
 	vector<shared_ptr<ArchiveDir>>   allDirectories() const;
+	bool                             containsEntry(const ArchiveEntry& entry, bool inc_subdirs = false) const;
 
 	// Entry Operations
 	bool addEntry(shared_ptr<ArchiveEntry> entry, bool ignore_requirements, unsigned index = 0xFFFFFFFF);

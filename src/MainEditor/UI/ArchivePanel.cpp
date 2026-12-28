@@ -447,6 +447,24 @@ void ArchivePanel::bindEvents(Archive* archive)
 				currentArea()->openEntry(nullptr);
 				currentArea()->Show(false);
 			}
+
+			// It may be open in a tab
+			maineditor::closeEntryTab(&entry);
+		});
+
+	// Close current entry panel if its directory was removed
+	sc_dir_removed_ = archive->signals().dir_removed.connect(
+		[this](Archive&, ArchiveDir& parent, ArchiveDir& dir)
+		{
+			if (currentArea()->entry() && dir.containsEntry(*currentArea()->entry(), true))
+			{
+				currentArea()->closeEntry();
+				currentArea()->openEntry(nullptr);
+				currentArea()->Show(false);
+			}
+
+			// Close any tabs for entries within the removed directory
+			maineditor::closeEntryTabs(&dir);
 		});
 }
 
@@ -1116,9 +1134,6 @@ bool ArchivePanel::deleteEntry(bool confirm)
 		// Remove from bookmarks
 		app::archiveManager().deleteBookmark(selected_entries[a]);
 
-		// Close entry tab if open
-		maineditor::window()->archiveManagerPanel()->closeEntryTab(selected_entries[a]);
-
 		// Remove the current selected entry if it isn't a directory
 		if (selected_entries[a]->type() != EntryType::folderType())
 			archive->removeEntry(selected_entries[a]);
@@ -1129,10 +1144,6 @@ bool ArchivePanel::deleteEntry(bool confirm)
 	{
 		// Remove from bookmarks
 		app::archiveManager().deleteBookmarksInDir(selected_dirs[a]);
-
-		// Close entry tabs
-		for (const auto& entry : selected_dirs[a]->entries())
-			maineditor::window()->archiveManagerPanel()->closeEntryTab(entry.get());
 
 		// Remove the selected directory from the archive
 		archive->removeDir(selected_dirs[a]->path());

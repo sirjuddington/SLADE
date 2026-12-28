@@ -198,3 +198,19 @@ EntryPanel* maineditor::currentEntryPanel()
 {
 	return main_window->archiveManagerPanel()->currentArea();
 }
+
+// -----------------------------------------------------------------------------
+// Closes the entry tab for [entry]
+// -----------------------------------------------------------------------------
+void maineditor::closeEntryTab(const ArchiveEntry* entry)
+{
+	main_window->archiveManagerPanel()->closeEntryTab(entry);
+}
+
+// -----------------------------------------------------------------------------
+// Closes all entry tabs for entries within [parent]
+// -----------------------------------------------------------------------------
+void maineditor::closeEntryTabs(const ArchiveDir* parent)
+{
+	main_window->archiveManagerPanel()->closeEntryTabs(parent);
+}

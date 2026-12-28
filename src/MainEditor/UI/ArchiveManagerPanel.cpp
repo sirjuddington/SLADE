@@ -35,6 +35,7 @@
 #include "ArchiveManagerPanel.h"
 #include "App.h"
 #include "Archive/Archive.h"
+#include "Archive/ArchiveDir.h"
 #include "Archive/ArchiveEntry.h"
 #include "Archive/ArchiveManager.h"
 #include "Archive/EntryType/EntryType.h"
@@ -1216,6 +1217,34 @@ void ArchiveManagerPanel::closeEntryTabs(const Archive* parent) const
 }
 
 // -----------------------------------------------------------------------------
+// Closes any EntryPanel tabs for entries within a [parent] directory
+// -----------------------------------------------------------------------------
+void ArchiveManagerPanel::closeEntryTabs(const ArchiveDir* parent) const
+{
+	// Check archive was given
+	if (!parent)
+		return;
+
+	// Go through tabs
+	for (unsigned a = 0; a < stc_archives_->GetPageCount(); a++)
+	{
+		// Check page type is "entry"
+		if (stc_archives_->GetPage(a)->GetName() != wxS("entry"))
+			continue;
+
+		// Check for entry parent archive match
+		auto ep = dynamic_cast<EntryPanel*>(stc_archives_->GetPage(a));
+		if (ep->entry() && parent->containsEntry(*ep->entry(), true))
+		{
+			// Close tab
+			ep->removeCustomMenu();
+			stc_archives_->DeletePage(a);
+			a--;
+		}
+	}
+}
+
+// -----------------------------------------------------------------------------
 // Opens an archive and initialises the UI for it
 // -----------------------------------------------------------------------------
 void ArchiveManagerPanel::openFile(const string& filename) const
@@ -2382,7 +2411,7 @@ bool ArchiveManagerPanel::prepareCloseTab(int index)
 		if (ep->isModified() && autosave_entry_changes > 0)
 		{
 			// Ask if needed
-			if (autosave_entry_changes > 1)
+			if (autosave_entry_changes > 1 && ep->entry())
 			{
 				int result = wxMessageBox(
 					WX_FMT("Save changes to entry \"{}\"?", ep->entry()->name()),

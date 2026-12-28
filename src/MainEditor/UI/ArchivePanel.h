@@ -140,6 +140,7 @@ protected:
 	// Signal connections
 	sigslot::scoped_connection sc_archive_saved_;
 	sigslot::scoped_connection sc_entry_removed_;
+	sigslot::scoped_connection sc_dir_removed_;
 	sigslot::scoped_connection sc_bookmarks_changed_;
 
 	bool canMoveEntries() const;
