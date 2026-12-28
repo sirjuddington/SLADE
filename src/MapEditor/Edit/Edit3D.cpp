@@ -1031,6 +1031,9 @@ void Edit3D::changeThingType(bool force_highlight) const
 			break;
 		}
 
+	if (!first_thing)
+		return;
+
 	// Browse for new thing type
 	auto type = first_thing->type();
 	if (int new_type = mapeditor::browseThingType(type, context_->map()); new_type >= 0)
@@ -1039,12 +1042,14 @@ void Edit3D::changeThingType(bool force_highlight) const
 		context_->beginUndoRecordLocked("Change Thing Type", true, false, false);
 
 		// Go through items
+		unsigned things_changed = 0;
 		for (auto& item : items)
 		{
 			if (auto thing = item.asThing(context_->map()))
 			{
 				context_->recordPropertyChangeUndoStep(thing);
 				thing->setType(new_type);
+				++things_changed;
 			}
 		}
 
@@ -1052,10 +1057,10 @@ void Edit3D::changeThingType(bool force_highlight) const
 		context_->endUndoRecord();
 
 		// Editor message
-		if (items.size() == 1)
+		if (things_changed == 1)
 			context_->addEditorMessage("Thing type changed");
 		else
-			context_->addEditorMessage(fmt::format("{} Thing types changed", items.size()));
+			context_->addEditorMessage(fmt::format("{} Thing types changed", things_changed));
 	}
 }
 

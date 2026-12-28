@@ -199,6 +199,26 @@ vector<shared_ptr<ArchiveDir>> ArchiveDir::allDirectories() const
 }
 
 // -----------------------------------------------------------------------------
+// Returns true if this directory contains [entry].
+// If [inc_subdirs] is true, also checks all subdirectories recursively
+// -----------------------------------------------------------------------------
+bool ArchiveDir::containsEntry(const ArchiveEntry& entry, bool inc_subdirs) const
+{
+	// Go through entries
+	for (auto& e : entries_)
+		if (e.get() == &entry)
+			return true;
+
+	// Check subdirs if requested
+	if (inc_subdirs)
+		for (auto& subdir : subdirs_)
+			if (subdir->containsEntry(entry, true))
+				return true;
+
+	return false;
+}
+
+// -----------------------------------------------------------------------------
 // Returns the entry at [index] in this directory, or null if [index] is out of
 // bounds
 // -----------------------------------------------------------------------------

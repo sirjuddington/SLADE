@@ -72,6 +72,7 @@ public:
 	void                           openEntryTab(ArchiveEntry* entry) const;
 	void                           closeEntryTab(const ArchiveEntry* entry) const;
 	void                           closeEntryTabs(const Archive* parent) const;
+	void                           closeEntryTabs(const ArchiveDir* parent) const;
 	void                           openFile(const string& filename) const;
 	void                           openFiles(const wxArrayString& files) const;
 	void                           openDirAsArchive(string_view dir) const;
