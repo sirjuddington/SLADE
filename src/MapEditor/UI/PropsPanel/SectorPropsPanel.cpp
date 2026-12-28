@@ -36,8 +36,7 @@
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/UI/Dialogs/MapTextureBrowser.h"
-#include "MapEditor/UI/FlatComboBox.h"
-#include "MapEditor/UI/FlatTexCanvas.h"
+#include "MapEditor/UI/FlatTexPanel.h"
 #include "MapEditor/UI/SectorSpecialPanel.h"
 #include "MapObjectPropsPanel.h"
 #include "OpenGL/Draw2D.h"
@@ -99,10 +98,6 @@ SectorPropsPanel::SectorPropsPanel(wxWindow* parent) : PropsPanelBase(parent)
 
 	// Bind events
 	btn_new_tag_->Bind(wxEVT_BUTTON, &SectorPropsPanel::onBtnNewTag, this);
-	fcb_floor_->Bind(wxEVT_TEXT, &SectorPropsPanel::onTextureChanged, this);
-	fcb_ceiling_->Bind(wxEVT_TEXT, &SectorPropsPanel::onTextureChanged, this);
-	gfx_floor_->Bind(wxEVT_LEFT_DOWN, &SectorPropsPanel::onTextureClicked, this);
-	gfx_ceiling_->Bind(wxEVT_LEFT_DOWN, &SectorPropsPanel::onTextureClicked, this);
 }
 
 // -----------------------------------------------------------------------------
@@ -129,13 +124,11 @@ wxPanel* SectorPropsPanel::setupGeneralPanel()
 	// Texture
 	auto gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	framesizer->Add(gb_sizer, lh.sfWithBorder(1).Expand());
-	gb_sizer->Add(gfx_floor_ = new FlatTexCanvas(panel), { 0, 0 }, { 1, 2 }, wxALIGN_CENTER);
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Texture:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(fcb_floor_ = new FlatComboBox(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(ftp_floor_ = new FlatTexPanel(panel, "Texture:"), { 0, 0 }, { 1, 2 }, wxEXPAND);
 
 	// Height
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 2, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(text_height_floor_ = new NumberTextCtrl(panel), { 2, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
+	gb_sizer->Add(text_height_floor_ = new NumberTextCtrl(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
 
 	gb_sizer->AddGrowableCol(1, 1);
 
@@ -148,13 +141,11 @@ wxPanel* SectorPropsPanel::setupGeneralPanel()
 	// Texture
 	gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	framesizer->Add(gb_sizer, lh.sfWithBorder(1).Expand());
-	gb_sizer->Add(gfx_ceiling_ = new FlatTexCanvas(panel), { 0, 0 }, { 1, 2 }, wxALIGN_CENTER);
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Texture:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(fcb_ceiling_ = new FlatComboBox(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(ftp_ceiling_ = new FlatTexPanel(panel, "Texture:"), { 0, 0 }, { 1, 2 }, wxEXPAND);
 
 	// Height
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 2, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(text_height_ceiling_ = new NumberTextCtrl(panel), { 2, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
+	gb_sizer->Add(text_height_ceiling_ = new NumberTextCtrl(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
 
 	gb_sizer->AddGrowableCol(1, 1);
 
@@ -230,15 +221,13 @@ void SectorPropsPanel::openObjects(vector<MapObject*>& objects)
 	// Floor texture
 	if (MapObject::multiStringProperty(objects, "texturefloor", sval))
 	{
-		gfx_floor_->setTexture(sval);
-		fcb_floor_->SetValue(wxString::FromUTF8(sval));
+		ftp_floor_->setTexture(sval);
 	}
 
 	// Ceiling texture
 	if (MapObject::multiStringProperty(objects, "textureceiling", sval))
 	{
-		gfx_ceiling_->setTexture(sval);
-		fcb_ceiling_->SetValue(wxString::FromUTF8(sval));
+		ftp_ceiling_->setTexture(sval);
 	}
 
 	// Floor height
@@ -285,12 +274,12 @@ void SectorPropsPanel::applyChanges()
 			sector->setIntProperty("special", panel_special_->selectedSpecial());
 
 		// Floor texture
-		if (!fcb_floor_->GetValue().IsEmpty())
-			sector->setFloorTexture(fcb_floor_->GetValue().utf8_string());
+		if (!ftp_floor_->texture().empty())
+			sector->setFloorTexture(ftp_floor_->texture());
 
 		// Ceiling texture
-		if (!fcb_ceiling_->GetValue().IsEmpty())
-			sector->setCeilingTexture(fcb_ceiling_->GetValue().utf8_string());
+		if (!ftp_ceiling_->texture().empty())
+			sector->setCeilingTexture(ftp_ceiling_->texture());
 
 		// Floor height
 		if (!text_height_floor_->GetValue().IsEmpty())
@@ -322,53 +311,6 @@ void SectorPropsPanel::applyChanges()
 
 // ReSharper disable CppMemberFunctionMayBeConst
 // ReSharper disable CppParameterMayBeConstPtrOrRef
-
-// -----------------------------------------------------------------------------
-// Called when a texture name is changed
-// -----------------------------------------------------------------------------
-void SectorPropsPanel::onTextureChanged(wxCommandEvent& e)
-{
-	// Floor
-	if (e.GetEventObject() == fcb_floor_)
-		gfx_floor_->setTexture(fcb_floor_->GetValue().utf8_string());
-
-	// Ceiling
-	else if (e.GetEventObject() == fcb_ceiling_)
-		gfx_ceiling_->setTexture(fcb_ceiling_->GetValue().utf8_string());
-
-	e.Skip();
-}
-
-// -----------------------------------------------------------------------------
-// Called when a texture canvas is clicked
-// -----------------------------------------------------------------------------
-void SectorPropsPanel::onTextureClicked(wxMouseEvent& e)
-{
-	// Get canvas
-	FlatTexCanvas* tc = nullptr;
-	FlatComboBox*  cb = nullptr;
-	if (e.GetEventObject() == gfx_floor_)
-	{
-		tc = gfx_floor_;
-		cb = fcb_floor_;
-	}
-	else if (e.GetEventObject() == gfx_ceiling_)
-	{
-		tc = gfx_ceiling_;
-		cb = fcb_ceiling_;
-	}
-
-	if (!tc)
-	{
-		e.Skip();
-		return;
-	}
-
-	// Browse
-	MapTextureBrowser browser(this, mapeditor::TextureType::Flat, tc->texName(), &mapeditor::editContext().map());
-	if (browser.ShowModal() == wxID_OK && browser.selectedItem())
-		cb->SetValue(wxString::FromUTF8(browser.selectedItem()->name()));
-}
 
 // -----------------------------------------------------------------------------
 // Called when the 'New Tag' button is clicked

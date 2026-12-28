@@ -36,8 +36,7 @@
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/UI/Dialogs/MapTextureBrowser.h"
-#include "MapEditor/UI/SideTexCanvas.h"
-#include "MapEditor/UI/TextureComboBox.h"
+#include "MapEditor/UI/SideTexPanel.h"
 #include "OpenGL/Draw2D.h"
 #include "OpenGL/GLTexture.h"
 #include "SLADEMap/MapObject/MapSide.h"
@@ -75,20 +74,9 @@ SidePropsPanel::SidePropsPanel(wxWindow* parent) : wxPanel(parent, -1)
 	auto gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	sizer->Add(gb_sizer, lh.sfWithBorder(1, wxLEFT | wxRIGHT | wxBOTTOM).Expand());
 
-	// Upper
-	gb_sizer->Add(vbox = new wxBoxSizer(wxVERTICAL), { 0, 0 }, { 1, 1 }, wxALIGN_CENTER);
-	vbox->Add(gfx_upper_ = new SideTexCanvas(this, "Upper"), 1, wxEXPAND);
-	gb_sizer->Add(tcb_upper_ = new TextureComboBox(this), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER);
-
-	// Middle
-	gb_sizer->Add(vbox = new wxBoxSizer(wxVERTICAL), { 0, 1 }, { 1, 1 }, wxALIGN_CENTER);
-	vbox->Add(gfx_middle_ = new SideTexCanvas(this, "Middle"), 1, wxEXPAND);
-	gb_sizer->Add(tcb_middle_ = new TextureComboBox(this), { 1, 1 }, { 1, 1 }, wxALIGN_CENTER);
-
-	// Lower
-	gb_sizer->Add(vbox = new wxBoxSizer(wxVERTICAL), { 0, 2 }, { 1, 1 }, wxALIGN_CENTER);
-	vbox->Add(gfx_lower_ = new SideTexCanvas(this, "Lower"), 1, wxEXPAND);
-	gb_sizer->Add(tcb_lower_ = new TextureComboBox(this), { 1, 2 }, { 1, 1 }, wxALIGN_CENTER);
+	gb_sizer->Add(stp_upper_ = new SideTexPanel(this, "Upper"), { 0, 0 }, { 1, 1 }, wxALIGN_CENTER);
+	gb_sizer->Add(stp_middle_ = new SideTexPanel(this, "Middle"), { 0, 1 }, { 1, 1 }, wxALIGN_CENTER);
+	gb_sizer->Add(stp_lower_ = new SideTexPanel(this, "Lower"), { 0, 2 }, { 1, 1 }, wxALIGN_CENTER);
 
 	// --- Offsets ---
 	text_offsetx_ = new NumberTextCtrl(this);
@@ -105,19 +93,6 @@ SidePropsPanel::SidePropsPanel(wxWindow* parent) : wxPanel(parent, -1)
 	gb_sizer->AddGrowableCol(1, 1);
 	gb_sizer->AddGrowableCol(2, 1);
 	gb_sizer->AddGrowableRow(0, 1);
-
-	// Bind events
-	tcb_upper_->Bind(wxEVT_TEXT, &SidePropsPanel::onTextureChanged, this);
-	tcb_middle_->Bind(wxEVT_TEXT, &SidePropsPanel::onTextureChanged, this);
-	tcb_lower_->Bind(wxEVT_TEXT, &SidePropsPanel::onTextureChanged, this);
-	gfx_upper_->Bind(wxEVT_LEFT_DOWN, &SidePropsPanel::onTextureClicked, this);
-	gfx_middle_->Bind(wxEVT_LEFT_DOWN, &SidePropsPanel::onTextureClicked, this);
-	gfx_lower_->Bind(wxEVT_LEFT_DOWN, &SidePropsPanel::onTextureClicked, this);
-#ifdef __WXOSX__
-	tcb_upper_->Bind(wxEVT_COMBOBOX, &SidePropsPanel::onTextureChanged, this);
-	tcb_middle_->Bind(wxEVT_COMBOBOX, &SidePropsPanel::onTextureChanged, this);
-	tcb_lower_->Bind(wxEVT_COMBOBOX, &SidePropsPanel::onTextureChanged, this);
-#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -140,8 +115,7 @@ void SidePropsPanel::openSides(const vector<MapSide*>& sides) const
 			break;
 		}
 	}
-	gfx_upper_->setTexture(tex_upper);
-	tcb_upper_->SetValue(wxString::FromUTF8(tex_upper));
+	stp_upper_->setTexture(tex_upper);
 
 	// Middle
 	auto tex_middle = sides[0]->texMiddle();
@@ -153,8 +127,7 @@ void SidePropsPanel::openSides(const vector<MapSide*>& sides) const
 			break;
 		}
 	}
-	gfx_middle_->setTexture(tex_middle);
-	tcb_middle_->SetValue(wxString::FromUTF8(tex_middle));
+	stp_middle_->setTexture(tex_middle);
 
 	// Lower
 	auto tex_lower = sides[0]->texLower();
@@ -166,8 +139,7 @@ void SidePropsPanel::openSides(const vector<MapSide*>& sides) const
 			break;
 		}
 	}
-	gfx_lower_->setTexture(tex_lower);
-	tcb_lower_->SetValue(wxString::FromUTF8(tex_lower));
+	stp_lower_->setTexture(tex_lower);
 
 
 	// --- Offsets ---
@@ -207,9 +179,9 @@ void SidePropsPanel::openSides(const vector<MapSide*>& sides) const
 void SidePropsPanel::applyTo(const vector<MapSide*>& sides) const
 {
 	// Get values
-	auto tex_upper  = tcb_upper_->GetValue().utf8_string();
-	auto tex_middle = tcb_middle_->GetValue().utf8_string();
-	auto tex_lower  = tcb_lower_->GetValue().utf8_string();
+	auto tex_upper  = stp_upper_->texture();
+	auto tex_middle = stp_middle_->texture();;
+	auto tex_lower  = stp_lower_->texture();;
 
 	for (auto& side : sides)
 	{
@@ -233,70 +205,4 @@ void SidePropsPanel::applyTo(const vector<MapSide*>& sides) const
 		if (!text_offsety_->GetValue().IsEmpty())
 			side->setTexOffsetY(text_offsety_->number(side->texOffsetY()));
 	}
-}
-
-
-// -----------------------------------------------------------------------------
-//
-// SidePropsPanel Class Events
-//
-// -----------------------------------------------------------------------------
-
-// ReSharper disable CppMemberFunctionMayBeConst
-// ReSharper disable CppParameterMayBeConstPtrOrRef
-
-// -----------------------------------------------------------------------------
-// Called when a texture name is changed
-// -----------------------------------------------------------------------------
-void SidePropsPanel::onTextureChanged(wxCommandEvent& e)
-{
-	// Upper
-	if (e.GetEventObject() == tcb_upper_)
-		gfx_upper_->setTexture(tcb_upper_->GetValue().utf8_string());
-
-	// Middle
-	else if (e.GetEventObject() == tcb_middle_)
-		gfx_middle_->setTexture(tcb_middle_->GetValue().utf8_string());
-
-	// Lower
-	else if (e.GetEventObject() == tcb_lower_)
-		gfx_lower_->setTexture(tcb_lower_->GetValue().utf8_string());
-
-	e.Skip();
-}
-
-// -----------------------------------------------------------------------------
-// Called when a texture canvas is clicked
-// -----------------------------------------------------------------------------
-void SidePropsPanel::onTextureClicked(wxMouseEvent& e)
-{
-	// Get canvas
-	SideTexCanvas*   stc = nullptr;
-	TextureComboBox* tcb = nullptr;
-	if (e.GetEventObject() == gfx_upper_)
-	{
-		stc = gfx_upper_;
-		tcb = tcb_upper_;
-	}
-	else if (e.GetEventObject() == gfx_middle_)
-	{
-		stc = gfx_middle_;
-		tcb = tcb_middle_;
-	}
-	else if (e.GetEventObject() == gfx_lower_)
-	{
-		stc = gfx_lower_;
-		tcb = tcb_lower_;
-	}
-
-	if (!stc)
-	{
-		e.Skip();
-		return;
-	}
-
-	// Browse
-	MapTextureBrowser browser(this, mapeditor::TextureType::Texture, stc->texName(), &(mapeditor::editContext().map()));
-	if (browser.ShowModal() == wxID_OK && browser.selectedItem())
-		tcb->SetValue(wxString::FromUTF8(browser.selectedItem()->name()));
 }

@@ -180,6 +180,7 @@ void populateContextMenu2D(wxMenu& menu, Mode edit_mode, const ItemSelection& se
 		{
 			SAction::fromId("mapw_sector_changetexture")->addToMenu(&menu, true);
 			SAction::fromId("mapw_sector_changespecial")->addToMenu(&menu, true);
+			SAction::fromId("mapw_sector_make_doors")->addToMenu(&menu, true);
 			if (selection.size() > 1)
 			{
 				SAction::fromId("mapw_sector_join")->addToMenu(&menu, true);
@@ -1399,6 +1400,8 @@ bool MapEditContext::handleKeyBind(string_view key, Vec2d position)
 			edit_2d_->joinSectors(true);
 		else if (key == "me2d_sector_join_keep")
 			edit_2d_->joinSectors(false);
+		else if (key == "me2d_sector_make_doors")
+			mapeditor::makeDoors();
 
 		else
 			return false;
@@ -2648,6 +2651,13 @@ bool MapEditContext::handleAction(string_view id)
 	else if (id == "mapw_sector_join_keep")
 	{
 		edit_2d_->joinSectors(true);
+		return true;
+	}
+
+	// Make Door
+	else if (id == "mapw_sector_make_doors")
+	{
+		mapeditor::makeDoors();
 		return true;
 	}
 

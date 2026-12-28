@@ -5,11 +5,10 @@
 
 namespace slade
 {
-class FlatComboBox;
+class FlatTexPanel;
 class SectorSpecialPanel;
 class MapObjectPropsPanel;
 class NumberTextCtrl;
-class FlatTexCanvas;
 
 class SectorPropsPanel : public PropsPanelBase
 {
@@ -25,10 +24,8 @@ private:
 	SectorSpecialPanel*  panel_special_       = nullptr;
 	wxCheckBox*          cb_override_special_ = nullptr;
 	MapObjectPropsPanel* mopp_all_props_      = nullptr;
-	FlatTexCanvas*       gfx_floor_           = nullptr;
-	FlatTexCanvas*       gfx_ceiling_         = nullptr;
-	FlatComboBox*        fcb_floor_           = nullptr;
-	FlatComboBox*        fcb_ceiling_         = nullptr;
+	FlatTexPanel*        ftp_floor_           = nullptr;
+	FlatTexPanel*        ftp_ceiling_         = nullptr;
 	NumberTextCtrl*      text_height_floor_   = nullptr;
 	NumberTextCtrl*      text_height_ceiling_ = nullptr;
 	NumberTextCtrl*      text_light_          = nullptr;
@@ -39,8 +36,6 @@ private:
 	wxPanel* setupSpecialPanel();
 
 	// Events
-	void onTextureChanged(wxCommandEvent& e);
-	void onTextureClicked(wxMouseEvent& e);
 	void onBtnNewTag(wxCommandEvent& e);
 };
 } // namespace slade
