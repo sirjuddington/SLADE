@@ -31,8 +31,13 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "DoorMaker.h"
+#include "Game/Configuration.h"
 #include "MapEditor/MapEditContext.h"
+#include "SLADEMap/MapObject/MapLine.h"
 #include "SLADEMap/MapObject/MapSector.h"
+#include "SLADEMap/MapObject/MapSide.h"
+#include "SLADEMap/MapObjectList/SectorList.h"
+#include "SLADEMap/SLADEMap.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -88,7 +93,105 @@ bool DoorMaker::haveNeedleLines() const
 // -----------------------------------------------------------------------------
 // Make the doors
 // -----------------------------------------------------------------------------
-void DoorMaker::makeDoors()
+void DoorMaker::makeDoors(SLADEMap& map)
 {
+	for (auto sector : sectors_)
+	{
+		makeDoor(map, sector);
+	}
 	// TODO
+}
+
+// -----------------------------------------------------------------------------
+// Make a door for a single sector
+// -----------------------------------------------------------------------------
+void DoorMaker::makeDoor(SLADEMap& map, MapSector* sector)
+{
+	// Set the floor and ceiling textures
+	sector->setFloorTexture(door_flat_floor);
+	sector->setCeilingTexture(door_flat_ceiling);
+
+	// Set the ceiling height to the floor height
+	sector->setCeilingHeight(sector->planeHeight<map::SectorSurfaceType::Floor>());
+
+	int sector_tag = 0;
+	if (door_apply_tag)
+	{
+		// Apply a tag
+		sector_tag = map.sectors().firstFreeId();
+		sector->setTag(sector_tag);
+	}
+
+	// Apply the track and door textures
+	for (auto side : sector->connectedSides())
+	{
+		auto line = side->parentLine();
+		if (line->s1() && line->s2())
+		{
+			// Double-sided line
+			if (!line->doubleSector())
+			{
+				// Not a needle-line -> door line
+
+				// Apply the texture
+				side->setTexMiddle(door_texture_door);
+
+				// Ensure that door sector is on the back side
+				if (side->sector() == sector)
+				{
+					side->parentLine()->flip();
+				}
+
+				if (door_reset_texture_offsets)
+				{
+					// Reset texture offsets
+					resetTextureOffsets(map, side);
+				}
+
+				if (door_apply_actions)
+				{
+					// Set actions
+					// TODO
+				}
+			}
+		}
+		else
+		{
+			// Single-sided line
+
+			// Apply frame texture
+			side->setTexMiddle(door_texture_frame);
+
+			// Make this lower unpegged
+			game::configuration().setLineBasicFlag("dontpegbottom", side->parentLine(), map.currentFormat(), true);
+
+			if (door_reset_texture_offsets)
+			{
+				// Reset texture offsets
+				resetTextureOffsets(map, side);
+			}
+		}
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Reset texture offsets on the given texture
+// -----------------------------------------------------------------------------
+void DoorMaker::resetTextureOffsets(SLADEMap& map, MapSide* side)
+{
+	bool is_udmf = map.currentFormat() == MapFormat::UDMF;
+
+	if (is_udmf && game::configuration().featureSupported(game::UDMFFeature::TextureOffsets))
+	{
+		// Reset only the mid-offsets.
+		// We compensate the overall offsets
+		side->setFloatProperty("offsetx_mid", -side->texOffsetX());
+		side->setFloatProperty("offsety_mid", -side->texOffsetY());
+	}
+	else
+	{
+		// Reset overall offsets
+		side->setTexOffsetX(0);
+		side->setTexOffsetY(0);
+	}
 }

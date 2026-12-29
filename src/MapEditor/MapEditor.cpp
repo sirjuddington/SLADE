@@ -276,7 +276,12 @@ void mapeditor::makeDoors()
 	DoorMakerDialog dialog(map_window);
 	if (dialog.ShowModal() == wxID_OK)
 	{
-		door_maker.makeDoors();
+		editContext().beginUndoRecord("Make Door(s)", true, false, false);
+		door_maker.makeDoors(mapeditor::editContext().map());
+		editContext().endUndoRecord();
+
+		// Editor message
+		editContext().addEditorMessage(fmt::format("Made {} doors", sectors.size()));
 	}
 }
 

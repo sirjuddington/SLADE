@@ -4,6 +4,8 @@ namespace slade
 {
 
 class MapSector;
+class MapSide;
+class SLADEMap;
 
 namespace mapeditor
 {
@@ -17,9 +19,13 @@ namespace mapeditor
 		bool haveSpecials() const;
 		bool haveNeedleLines() const;
 
-		void makeDoors();
+		void makeDoors(SLADEMap& map);
 
 	private:
+		void makeDoor(SLADEMap& map, MapSector* sector);
+
+		void resetTextureOffsets(SLADEMap& map, MapSide* side);
+
 		MapEditContext*         context_;
 		std::vector<MapSector*> sectors_;
 	};
