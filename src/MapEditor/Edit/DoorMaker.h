@@ -2,22 +2,12 @@
 
 namespace slade
 {
+
 class MapSector;
 
 namespace mapeditor
 {
 	class MapEditContext;
-
-	struct DoorMakerConfig {
-		std::string texture_door;
-		std::string texture_frame;
-		std::string texture_ceiling;
-		std::string texture_floor;
-
-		bool reset_texture_offsets;
-		bool apply_actions;
-		bool apply_tag;
-	};
 
 	class DoorMaker
 	{
@@ -27,7 +17,8 @@ namespace mapeditor
 		bool haveSpecials() const;
 		bool haveNeedleLines() const;
 
-		void makeDoors(const DoorMakerConfig& door_config);
+		void makeDoors();
+
 	private:
 		MapEditContext*         context_;
 		std::vector<MapSector*> sectors_;

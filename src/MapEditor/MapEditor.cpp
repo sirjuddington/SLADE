@@ -254,26 +254,29 @@ void mapeditor::makeDoors()
 	{
 		// We have found set specials on the selected sectors.
 		// Ask for permission to overwrite them
-		if (wxMessageBox(wxS("Selected sectors already have specials associated. Overwrite?"),
-							 wxS("Proceed?"),
-							 wxICON_WARNING|wxYES_NO|wxCANCEL|wxNO_DEFAULT) != wxYES)
+		if (wxMessageBox(
+				wxS("Selected sectors already have specials associated. Overwrite?"),
+				wxS("Proceed?"),
+				wxICON_WARNING | wxYES_NO | wxCANCEL | wxNO_DEFAULT)
+			!= wxYES)
 			return;
 	}
 	if (door_maker.haveNeedleLines())
 	{
 		// We have found needle lines in the sectors.
 		// Notify the user these will be ignored and ask for permission
-		if (wxMessageBox(wxS("Selected sectors contain needle lines, which will be ignored. Proceed?"),
-							 wxS("Proceed?"),
-							 wxICON_WARNING|wxYES_NO|wxCANCEL|wxNO_DEFAULT) != wxYES)
+		if (wxMessageBox(
+				wxS("Selected sectors contain needle lines, which will be ignored. Proceed?"),
+				wxS("Proceed?"),
+				wxICON_WARNING | wxYES_NO | wxCANCEL | wxNO_DEFAULT)
+			!= wxYES)
 			return;
 	}
 
 	DoorMakerDialog dialog(map_window);
 	if (dialog.ShowModal() == wxID_OK)
 	{
-		DoorMakerConfig door_config = dialog.configuration();
-		door_maker.makeDoors(door_config);
+		door_maker.makeDoors();
 	}
 }
 

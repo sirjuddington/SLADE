@@ -32,16 +32,25 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "DoorMakerDialog.h"
-#include "MapEditor/Edit/DoorMaker.h"
-#include "MapEditor/MapEditContext.h"
 #include "MapEditor/UI/FlatTexPanel.h"
 #include "MapEditor/UI/SideTexPanel.h"
 #include "UI/Layout.h"
-#include "UI/WxUtils.h"
 
 using namespace slade;
-using namespace mapeditor;
 
+
+// -----------------------------------------------------------------------------
+//
+// Variables
+//
+// -----------------------------------------------------------------------------
+EXTERN_CVAR(String, door_texture_door)
+EXTERN_CVAR(String, door_texture_frame)
+EXTERN_CVAR(String, door_flat_ceiling)
+EXTERN_CVAR(String, door_flat_floor)
+EXTERN_CVAR(Bool, door_reset_texture_offsets)
+EXTERN_CVAR(Bool, door_apply_actions)
+EXTERN_CVAR(Bool, door_apply_tag)
 
 // -----------------------------------------------------------------------------
 //
@@ -57,18 +66,18 @@ DoorMakerDialog::DoorMakerDialog(wxWindow* parent) :
 	SDialog{ parent, "Make Door from Sector(s)", "doormaker", 400, 500 }
 {
 	// Create controls
-	stp_door_ = new SideTexPanel(this, "Door:");
-	stp_frame_ = new SideTexPanel(this, "Frame:");
+	stp_door_    = new SideTexPanel(this, "Door:");
+	stp_frame_   = new SideTexPanel(this, "Frame:");
 	ftp_ceiling_ = new FlatTexPanel(this, "Ceiling:");
-	ftp_floor_ = new FlatTexPanel(this, "Floor:");
+	ftp_floor_   = new FlatTexPanel(this, "Floor:");
 
 	cb_reset_offsets_ = new wxCheckBox(this, wxID_ANY, wxS("Reset texture offsets"));
 	cb_apply_actions_ = new wxCheckBox(this, wxID_ANY, wxS("Apply actions"));
-	cb_apply_tag_ = new wxCheckBox(this, wxID_ANY, wxS("Apply tag"));
+	cb_apply_tag_     = new wxCheckBox(this, wxID_ANY, wxS("Apply tag"));
 
 	// Layout the dialog
-	auto lh     = ui::LayoutHelper(this);
-	auto sizer  = new wxBoxSizer(wxVERTICAL);
+	auto lh    = ui::LayoutHelper(this);
+	auto sizer = new wxBoxSizer(wxVERTICAL);
 	SetSizer(sizer);
 
 	// Add texture controls
@@ -95,22 +104,34 @@ DoorMakerDialog::DoorMakerDialog(wxWindow* parent) :
 	CenterOnParent();
 }
 
-
 // -----------------------------------------------------------------------------
-// Export the configuration
+// Load control data from configuration variables
 // -----------------------------------------------------------------------------
-DoorMakerConfig DoorMakerDialog::configuration() const
+bool DoorMakerDialog::TransferDataToWindow()
 {
-	DoorMakerConfig config;
+	stp_door_->setTexture(door_texture_door);
+	stp_frame_->setTexture(door_texture_frame);
+	ftp_ceiling_->setTexture(door_flat_ceiling);
+	ftp_floor_->setTexture(door_flat_floor);
 
-	config.texture_door = stp_door_->texture();
-	config.texture_frame = stp_frame_->texture();
-	config.texture_ceiling = ftp_ceiling_->texture();
-	config.texture_floor = ftp_floor_->texture();
+	cb_reset_offsets_->SetValue(door_reset_texture_offsets);
+	cb_apply_actions_->SetValue(door_apply_actions);
+	cb_apply_tag_->SetValue(door_apply_tag);
+	return SDialog::TransferDataToWindow();
+}
 
-	config.reset_texture_offsets = cb_reset_offsets_->GetValue();
-	config.apply_actions = cb_apply_actions_->GetValue();
-	config.apply_tag = cb_apply_tag_->GetValue();
+// -----------------------------------------------------------------------------
+// Store control data to configuration variables
+// -----------------------------------------------------------------------------
+bool DoorMakerDialog::TransferDataFromWindow()
+{
+	door_texture_door          = stp_door_->texture();
+	door_texture_frame         = stp_frame_->texture();
+	door_flat_ceiling          = ftp_ceiling_->texture();
+	door_flat_floor            = ftp_floor_->texture();
+	door_reset_texture_offsets = cb_reset_offsets_->GetValue();
+	door_apply_actions         = cb_apply_actions_->GetValue();
+	door_apply_tag             = cb_apply_tag_->GetValue();
 
-	return config;
+	return SDialog::TransferDataFromWindow();
 }

@@ -32,10 +32,7 @@
 #include "Main.h"
 #include "DoorMaker.h"
 #include "MapEditor/MapEditContext.h"
-#include "SLADEMap/MapObject/MapLine.h"
 #include "SLADEMap/MapObject/MapSector.h"
-#include "SLADEMap/MapObject/MapSide.h"
-#include "SLADEMap/SLADEMap.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -46,6 +43,13 @@ using namespace mapeditor;
 // Variables
 //
 // -----------------------------------------------------------------------------
+DCVAR(String, door_texture_door, "-", CVar::Save, "Door Maker: Door texture")
+DCVAR(String, door_texture_frame, "-", CVar::Save, "Door Maker: Frame texture")
+DCVAR(String, door_flat_ceiling, "-", CVar::Save, "Door Maker: Ceiling flat")
+DCVAR(String, door_flat_floor, "-", CVar::Save, "Door Maker: Floor flat")
+DCVAR(Bool, door_reset_texture_offsets, true, CVar::Save, "Door Maker: Reset Texture Offsets")
+DCVAR(Bool, door_apply_actions, true, CVar::Save, "Door Maker: Apply Actions")
+DCVAR(Bool, door_apply_tag, true, CVar::Save, "Door Maker: Apply Tag")
 
 
 // -----------------------------------------------------------------------------
@@ -57,11 +61,10 @@ using namespace mapeditor;
 // -----------------------------------------------------------------------------
 // DoorMaker constructor
 // -----------------------------------------------------------------------------
-DoorMaker::DoorMaker(MapEditContext& context, const std::vector<MapSector*>& sectors):
+DoorMaker::DoorMaker(MapEditContext& context, const std::vector<MapSector*>& sectors) :
 	context_(&context),
 	sectors_(sectors)
 {
-
 }
 
 // -----------------------------------------------------------------------------
@@ -85,7 +88,7 @@ bool DoorMaker::haveNeedleLines() const
 // -----------------------------------------------------------------------------
 // Make the doors
 // -----------------------------------------------------------------------------
-void DoorMaker::makeDoors(const DoorMakerConfig& door_config)
+void DoorMaker::makeDoors()
 {
-	// TODO	
+	// TODO
 }
