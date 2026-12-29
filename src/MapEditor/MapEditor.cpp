@@ -71,6 +71,8 @@ MapEditorWindow*           map_window;
 MapBackupManager           backup_manager;
 } // namespace slade::mapeditor
 
+EXTERN_CVAR(Bool, door_apply_actions)
+
 
 // -----------------------------------------------------------------------------
 //
@@ -250,17 +252,6 @@ void mapeditor::makeDoors()
 		return;
 
 	DoorMaker door_maker(editContext(), sectors);
-	if (door_maker.haveSpecials())
-	{
-		// We have found set specials on the selected sectors.
-		// Ask for permission to overwrite them
-		if (wxMessageBox(
-				wxS("Selected sectors already have specials associated. Overwrite?"),
-				wxS("Proceed?"),
-				wxICON_WARNING | wxYES_NO | wxCANCEL | wxNO_DEFAULT)
-			!= wxYES)
-			return;
-	}
 	if (door_maker.haveNeedleLines())
 	{
 		// We have found needle lines in the sectors.
@@ -276,6 +267,19 @@ void mapeditor::makeDoors()
 	DoorMakerDialog dialog(map_window);
 	if (dialog.ShowModal() == wxID_OK)
 	{
+		if (door_apply_actions && door_maker.haveSpecials())
+		{
+			// We have found set specials on the selected sectors
+			// and the user has selected application of action specials.
+			// Ask for confirmation.
+			if (wxMessageBox(
+					wxS("Selected sectors already have specials associated. Overwrite?"),
+					wxS("Proceed?"),
+					wxICON_WARNING | wxYES_NO | wxCANCEL | wxNO_DEFAULT)
+				!= wxYES)
+				return;
+		}
+
 		editContext().beginUndoRecord("Make Door(s)", true, false, false);
 		door_maker.makeDoors(mapeditor::editContext().map());
 		editContext().endUndoRecord();
