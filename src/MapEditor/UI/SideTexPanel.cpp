@@ -49,10 +49,10 @@ using namespace slade;
 // -----------------------------------------------------------------------------
 // SideTexPanel Constructor
 // -----------------------------------------------------------------------------
-SideTexPanel::SideTexPanel(wxWindow* parent, string_view title): wxPanel(parent)
+SideTexPanel::SideTexPanel(wxWindow* parent, string title) : wxPanel(parent)
 {
-	auto lh     = ui::LayoutHelper(this);
-	auto sizer  = new wxBoxSizer(wxVERTICAL);
+	auto lh    = ui::LayoutHelper(this);
+	auto sizer = new wxBoxSizer(wxVERTICAL);
 	SetSizer(sizer);
 
 	sizer->Add(canvas_ = new SideTexCanvas(this, title), 1, wxEXPAND);
@@ -100,7 +100,8 @@ void SideTexPanel::onTextureChanged(wxCommandEvent& e)
 void SideTexPanel::onTextureClicked(wxMouseEvent& e)
 {
 	// Browse
-	MapTextureBrowser browser(this, mapeditor::TextureType::Texture, canvas_->texName(), &(mapeditor::editContext().map()));
+	MapTextureBrowser browser(
+		this, mapeditor::TextureType::Texture, canvas_->texName(), &(mapeditor::editContext().map()));
 	if (browser.ShowModal() == wxID_OK && browser.selectedItem())
 		combobox_->SetValue(wxString::FromUTF8(browser.selectedItem()->name()));
 }

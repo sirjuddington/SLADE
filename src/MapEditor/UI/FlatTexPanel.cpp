@@ -32,10 +32,10 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "FlatTexPanel.h"
-#include "MapEditor/MapEditContext.h"
-#include "MapEditor/UI/Dialogs/MapTextureBrowser.h"
 #include "FlatComboBox.h"
 #include "FlatTexCanvas.h"
+#include "MapEditor/MapEditContext.h"
+#include "MapEditor/UI/Dialogs/MapTextureBrowser.h"
 #include "UI/Browser/BrowserItem.h"
 #include "UI/Layout.h"
 
@@ -49,20 +49,20 @@ using namespace slade;
 // -----------------------------------------------------------------------------
 // FlatTexPanel Constructor
 // -----------------------------------------------------------------------------
-FlatTexPanel::FlatTexPanel(wxWindow* parent, string_view title): wxPanel(parent)
+FlatTexPanel::FlatTexPanel(wxWindow* parent, string title) : wxPanel(parent)
 {
-	auto lh     = ui::LayoutHelper(this);
-	auto sizer  = new wxBoxSizer(wxVERTICAL);
+	auto lh    = ui::LayoutHelper(this);
+	auto sizer = new wxBoxSizer(wxVERTICAL);
 	SetSizer(sizer);
 
 	sizer->Add(canvas_ = new FlatTexCanvas(this), 0, wxCENTER);
-	sizer->Add(new wxStaticText(this, -1, wxString(title)), 0, wxEXPAND);
+	sizer->Add(new wxStaticText(this, -1, wxString::FromUTF8(title)), 0, wxEXPAND);
 	sizer->Add(combobox_ = new FlatComboBox(this), 0, wxEXPAND);
 
 	canvas_->Bind(wxEVT_LEFT_DOWN, &FlatTexPanel::onTextureClicked, this);
 	combobox_->Bind(wxEVT_TEXT, &FlatTexPanel::onTextureChanged, this);
 #ifdef __WXOSX__
-	combobox_->Bind(wxEVT_COMBOBOX, &SideTexPanel::onTextureChanged, this);
+	combobox_->Bind(wxEVT_COMBOBOX, &FlatTexPanel::onTextureChanged, this);
 #endif
 }
 
@@ -101,7 +101,8 @@ void FlatTexPanel::onTextureChanged(wxCommandEvent& e)
 void FlatTexPanel::onTextureClicked(wxMouseEvent& e)
 {
 	// Browse
-	MapTextureBrowser browser(this, mapeditor::TextureType::Flat, canvas_->texName(), &(mapeditor::editContext().map()));
+	MapTextureBrowser browser(
+		this, mapeditor::TextureType::Flat, canvas_->texName(), &(mapeditor::editContext().map()));
 	if (browser.ShowModal() == wxID_OK && browser.selectedItem())
 		combobox_->SetValue(wxString::FromUTF8(browser.selectedItem()->name()));
 }
