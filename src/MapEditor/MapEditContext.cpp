@@ -1689,6 +1689,7 @@ void MapEditContext::updateToolbar() const
 	{
 		SAction::fromId("mapw_mode_sectors")->setChecked();
 		SAction::fromId("mapw_sectormode_normal")->setChecked();
+		window()->enableTool("mapw_sector_make_doors", !selection_->selectedSectors(false).empty());
 	}
 	else if (edit_mode_ == Mode::Things)
 		SAction::fromId("mapw_mode_things")->setChecked();

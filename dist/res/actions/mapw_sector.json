@@ -24,6 +24,7 @@
   },
   "mapw_sector_make_doors": {
     "text": "Make Door(s)",
+    "icon": "door_tool",
     "help_text": "Create doors out of the selected sectors",
     "shortcut": "kb:me2d_sector_make_doors"
   }

@@ -169,6 +169,9 @@
     "delete": {
       "svg": "icons/general/delete.svg"
     },
+    "door_tool": {
+      "svg": "icons/general/door_tool.svg"
+    },
     "down": {
       "svg_light": "icons/general/down.svg",
       "svg_dark": "icons/general/dark/down.svg"

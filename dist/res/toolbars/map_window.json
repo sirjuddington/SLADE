@@ -32,6 +32,7 @@
     { "type": "action", "id": "mapw_sectormode_normal" },
     { "type": "action", "id": "mapw_sectormode_floor" },
     { "type": "action", "id": "mapw_sectormode_ceiling" },
+    { "type": "action", "id": "mapw_sector_make_doors" },
 
     { "type": "separator" },
 
@@ -96,7 +97,7 @@
     },
     {
       "name": "sectors_mode",
-      "item_ids": [ "mapw_sectormode_normal", "mapw_sectormode_floor", "mapw_sectormode_ceiling" ]
+      "item_ids": [ "mapw_sectormode_normal", "mapw_sectormode_floor", "mapw_sectormode_ceiling", "mapw_sector_make_doors" ]
     },
     {
       "name": "display_3d",
