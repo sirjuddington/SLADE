@@ -86,7 +86,15 @@ bool DoorMaker::haveSpecials() const
 // -----------------------------------------------------------------------------
 bool DoorMaker::haveNeedleLines() const
 {
-	// TODO
+	for (auto sector : sectors_)
+	{
+		for (auto side : sector->connectedSides())
+		{
+			auto line = side->parentLine();
+			if (line->doubleSector())
+				return true;
+		}
+	}
 	return false;
 }
 
