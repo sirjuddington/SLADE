@@ -52,6 +52,14 @@ using namespace gl::draw2d;
 ToolController::~ToolController() = default;
 
 // -----------------------------------------------------------------------------
+// Returns whether the selection should be shown while this tool is active
+// -----------------------------------------------------------------------------
+bool ToolController::showSelection()
+{
+	return true;
+}
+
+// -----------------------------------------------------------------------------
 // Check if the controller can be activated.
 // -----------------------------------------------------------------------------
 bool ToolController::canActivate()
@@ -94,6 +102,14 @@ wxWindow* ToolController::toolPanel(wxWindow* parent)
 }
 
 // -----------------------------------------------------------------------------
+// Initialize the tool panel before it is shown
+// -----------------------------------------------------------------------------
+void ToolController::initToolPanel() const
+{
+	// Default implementation does nothing
+}
+
+// -----------------------------------------------------------------------------
 // Apply the changes introduced
 // -----------------------------------------------------------------------------
 void ToolController::apply()
@@ -102,11 +118,15 @@ void ToolController::apply()
 }
 
 // -----------------------------------------------------------------------------
-// Provide additional lines for the feature context help
+// Provide additional lines for the feature context help.
+// Return true if this tool provides its own accept/cancel help lines, or false
+// if the default accept/cancel help lines should be used.
 // -----------------------------------------------------------------------------
-void ToolController::populateFeatureHelp(vector<string>& help_lines)
+bool ToolController::populateFeatureHelp(vector<string>& help_lines)
 {
-	// Note that help lines for standard actions (apply, cancel) are already added
+	// Note that help lines for standard actions (apply, cancel) are added if
+	// we return false here
+	return false;
 }
 
 // -----------------------------------------------------------------------------

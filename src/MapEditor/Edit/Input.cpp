@@ -46,14 +46,10 @@
 #include "MapEditor/Renderer/MCAnimations.h"
 #include "MapEditor/Renderer/Overlays/MCOverlay.h"
 #include "MapEditor/Renderer/Renderer.h"
-#include "MapEditor/Tools/CurveTool/CurveToolController.h"
-#include "MapEditor/Tools/LineSplit/LineSplitController.h"
 #include "MapEditor/Tools/ToolController.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapEditorWindow.h"
-#include "MapEditor/UI/ObjectEditPanel.h"
 #include "MoveObjects.h"
-#include "ObjectEdit.h"
 #include "OpenGL/Camera.h"
 #include "OpenGL/View.h"
 #include "SLADEMap/MapObject/MapSector.h"
@@ -165,60 +161,6 @@ bool Input::mouseMove(int new_x, int new_y)
 		else
 			status_text = fmt::format("{}, {}", static_cast<int>(mx), static_cast<int>(my));
 		mapeditor::setStatusText(status_text, 3);
-	}
-
-	// Object edit
-	auto edit_state = context_->objectEdit().state();
-	if (mouse_state_ == MouseState::ObjectEdit)
-	{
-		// Do dragging if left mouse is down
-		if (mouse_button_down_[Left] && edit_state != ObjectEdit::State::None)
-		{
-			auto& group = context_->objectEdit().group();
-
-			if (context_->objectEdit().rotating())
-			{
-				// Rotate
-				group.doRotate(mouse_down_pos_map_, mouse_pos_map_, !shift_down_);
-				mapeditor::window()->objectEditPanel()->update(&group, true);
-			}
-			else
-			{
-				// Get dragged offsets
-				double xoff = mouse_pos_map_.x - mouse_down_pos_map_.x;
-				double yoff = mouse_pos_map_.y - mouse_down_pos_map_.y;
-
-				// Snap to grid if shift not held down
-				if (!shift_down_)
-				{
-					xoff = context_->snapToGrid(xoff);
-					yoff = context_->snapToGrid(yoff);
-				}
-
-				if (edit_state == ObjectEdit::State::Move)
-				{
-					// Move objects
-					group.doMove(xoff, yoff);
-					mapeditor::window()->objectEditPanel()->update(&group);
-				}
-				else
-				{
-					// Scale objects
-					group.doScale(
-						xoff,
-						yoff,
-						context_->objectEdit().stateLeft(false),
-						context_->objectEdit().stateTop(false),
-						context_->objectEdit().stateRight(false),
-						context_->objectEdit().stateBottom(false));
-					mapeditor::window()->objectEditPanel()->update(&group);
-				}
-			}
-		}
-		else
-			context_->objectEdit().determineState();
-
-		return false;
 	}
 
 	// Check if we want to start a selection box
@@ -505,10 +447,6 @@ bool Input::mouseUp(MouseButton button)
 				std::make_unique<MCASelboxFader>(app::runTimer(), mouse_down_pos_map_, mouse_pos_map_));
 		}
 
-		// If we're in object edit mode
-		if (mouse_state_ == MouseState::ObjectEdit)
-			context_->objectEdit().group().resetPositions();
-
 		// Send to tool controller, if any
 		if (mouse_state_ == MouseState::GenericTool && tool_controller_)
 		{
@@ -650,14 +588,16 @@ void Input::setToolController(ToolController* delegate)
 
 	// Populate the feature help
 	vector<string> added_context_help;
-	tool_controller_->populateFeatureHelp(added_context_help);
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
-
+	auto           custom_accept_cancel = tool_controller_->populateFeatureHelp(added_context_help);
 	vector<string> context_help;
 	context_help.push_back(tool_controller_->toolName());
-	context_help.push_back(fmt::format("{} = Accept", key_accept));
-	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
+	if (!custom_accept_cancel)
+	{
+		auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
+		auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
+		context_help.push_back(fmt::format("{} = Accept", key_accept));
+		context_help.push_back(fmt::format("{} = Cancel", key_cancel));
+	}
 	context_help.insert(context_help.end(), added_context_help.begin(), added_context_help.end());
 	context_->setFeatureHelp(context_help);
 }
@@ -985,28 +925,6 @@ void Input::handleKeyBind2d(string_view name)
 		}
 	}
 
-	// --- Object Edit ---
-	else if (mouse_state_ == MouseState::ObjectEdit)
-	{
-		// Accept edit
-		if (name == "map_edit_accept")
-		{
-			context_->objectEdit().end(true);
-			mouse_state_ = MouseState::Normal;
-			context_->renderer().forceUpdate(true, false);
-			context_->setCursor(ui::MouseCursor::Normal);
-		}
-
-		// Cancel edit
-		else if (name == "map_edit_cancel" || name == "me2d_begin_object_edit")
-		{
-			context_->objectEdit().end(false);
-			mouse_state_ = MouseState::Normal;
-			context_->renderer().forceUpdate(true, false);
-			context_->setCursor(ui::MouseCursor::Normal);
-		}
-	}
-
 	// --- Normal mouse state ---
 	else if (mouse_state_ == MouseState::Normal)
 	{
@@ -1064,7 +982,7 @@ void Input::handleKeyBind2d(string_view name)
 
 		// Edit items
 		else if (name == "me2d_begin_object_edit")
-			context_->objectEdit().begin();
+			setToolController(&context_->objectEditController());
 
 		// Split line
 		else if (name == "me2d_split_line")

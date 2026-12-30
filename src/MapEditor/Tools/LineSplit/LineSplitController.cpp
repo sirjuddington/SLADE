@@ -122,12 +122,14 @@ ToolOverlay* LineSplitController::overlay() const
 // -----------------------------------------------------------------------------
 // Provide key bind descriptions
 // -----------------------------------------------------------------------------
-void LineSplitController::populateFeatureHelp(vector<string>& help_lines)
+bool LineSplitController::populateFeatureHelp(vector<string>& help_lines)
 {
 	auto key_split_inc = KeyBind::bind("me2d_line_split_inc").keysAsString();
 	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
 	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
 	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
+
+	return false;
 }
 
 // -----------------------------------------------------------------------------

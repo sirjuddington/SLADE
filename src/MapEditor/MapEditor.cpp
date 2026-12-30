@@ -230,14 +230,6 @@ void mapeditor::showToolPanel(ToolController* tool, bool show)
 }
 
 // -----------------------------------------------------------------------------
-// Shows or hides the object edit panel and opens [group] if being shown
-// -----------------------------------------------------------------------------
-void mapeditor::showObjectEditPanel(bool show, ObjectEditGroup* group)
-{
-	map_window->showObjectEditPanel(show, group);
-}
-
-// -----------------------------------------------------------------------------
 // Opens the texture browser for [tex_type] textures, with [init_texture]
 // initially selected. Returns the selected texture
 // -----------------------------------------------------------------------------

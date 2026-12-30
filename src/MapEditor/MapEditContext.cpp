@@ -40,7 +40,6 @@
 #include "Edit/Input.h"
 #include "Edit/LineDraw.h"
 #include "Edit/MoveObjects.h"
-#include "Edit/ObjectEdit.h"
 #include "Game/ActionSpecial.h"
 #include "Game/Configuration.h"
 #include "Game/Game.h"
@@ -80,6 +79,8 @@
 #include "SLADEMap/SLADEMap.h"
 #include "Tools/CurveTool/CurveToolController.h"
 #include "Tools/LineSplit/LineSplitController.h"
+#include "Tools/ObjectEdit/ObjectEdit.h"
+#include "Tools/ObjectEdit/ObjectEditController.h"
 #include "UI/MapCanvas.h"
 #include "UI/MapEditorWindow.h"
 #include "UI/SAuiToolBar.h"
@@ -349,11 +350,11 @@ MapEditContext::MapEditContext() :
 	input_        = std::make_unique<Input>(*this);
 	line_draw_    = std::make_unique<LineDraw>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
-	object_edit_  = std::make_unique<ObjectEdit>(*this);
 
 	// Controllers
-	line_split_controller_ = std::make_unique<LineSplitController>(*this);
-	curve_tool_controller_ = std::make_unique<CurveToolController>(*this);
+	line_split_controller_  = std::make_unique<LineSplitController>(*this);
+	curve_tool_controller_  = std::make_unique<CurveToolController>(*this);
+	object_edit_controller_ = std::make_unique<ObjectEditController>(*this);
 
 	// Info Overlays
 	info_vertex_ = std::make_unique<VertexInfoOverlay>();
@@ -2306,7 +2307,7 @@ bool MapEditContext::handleAction(string_view id)
 	// Begin object edit
 	else if (id == "mapw_edit_objects" && mouse_state == Input::MouseState::Normal)
 	{
-		object_edit_->begin();
+		input_->setToolController(object_edit_controller_.get());
 		return true;
 	}
 
@@ -2375,8 +2376,7 @@ bool MapEditContext::handleAction(string_view id)
 	// Mirror Y
 	else if (id == "mapw_mirror_y")
 	{
-		// Mirroring sectors breaks Edit Objects functionality
-		if (input_->mouseState() != Input::MouseState::ObjectEdit)
+		if (input_->mouseState() == Input::MouseState::Normal)
 		{
 			edit_2d_->mirror(false);
 			return true;
@@ -2386,8 +2386,7 @@ bool MapEditContext::handleAction(string_view id)
 	// Mirror X
 	else if (id == "mapw_mirror_x")
 	{
-		// Mirroring sectors breaks Edit Objects functionality
-		if (input_->mouseState() != Input::MouseState::ObjectEdit)
+		if (input_->mouseState() == Input::MouseState::Normal)
 		{
 			edit_2d_->mirror(true);
 			return true;

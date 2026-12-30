@@ -4,27 +4,28 @@ namespace slade
 {
 namespace mapeditor
 {
+	class ObjectEditController;
 	class ObjectEditGroup;
-}
+} // namespace mapeditor
 
 class ObjectEditPanel : public wxPanel
 {
 public:
-	ObjectEditPanel(wxWindow* parent);
+	ObjectEditPanel(wxWindow* parent, mapeditor::ObjectEditController& controller);
 	~ObjectEditPanel() override = default;
 
 	void init(const mapeditor::ObjectEditGroup* group);
 	void update(const mapeditor::ObjectEditGroup* group, bool lock_rotation = false) const;
 
 private:
+	mapeditor::ObjectEditController* controller_ = nullptr;
+
 	wxTextCtrl* text_xoff_      = nullptr;
 	wxTextCtrl* text_yoff_      = nullptr;
 	wxTextCtrl* text_scalex_    = nullptr;
 	wxTextCtrl* text_scaley_    = nullptr;
 	wxComboBox* combo_rotation_ = nullptr;
 	wxButton*   btn_preview_    = nullptr;
-	wxButton*   btn_apply_      = nullptr;
-	wxButton*   btn_cancel_     = nullptr;
 	wxCheckBox* cb_mirror_x_    = nullptr;
 	wxCheckBox* cb_mirror_y_    = nullptr;
 

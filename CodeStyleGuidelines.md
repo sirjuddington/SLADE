@@ -29,6 +29,7 @@ A `.clang-format` file is provided in the `src/` directory to keep the general c
 - Prefer using `auto` for variable assignment, eg. `auto foo = bar();` instead of `SomeLongClassName foo = bar();`
   - Be careful to use `auto&` where a function returns a reference to avoid unintended copying
 - Use `nullptr` to represent null pointers, not `NULL` or `0`
+- When passing large objects to functions that should not be copied, prefer passing by reference rather than pointer, unless the parameter is expected to sometimes be `nullptr` (and is checked by the function)
 
 ## Other
 

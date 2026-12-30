@@ -22,14 +22,17 @@ namespace mapeditor
 
 		MapEditContext* context() const { return context_; }
 
+		virtual bool showSelection();
+
 		virtual bool canActivate();
 		virtual void activate();
 		virtual void deactivate();
 
 		virtual gl::draw2d::ToolOverlay* overlay() const;
 		virtual wxWindow*                toolPanel(wxWindow* parent);
+		virtual void                     initToolPanel() const;
 
-		virtual void populateFeatureHelp(vector<string>& help_lines);
+		virtual bool populateFeatureHelp(vector<string>& help_lines);
 
 		virtual void apply();
 		virtual void cancel();

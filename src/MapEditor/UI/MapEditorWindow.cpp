@@ -47,11 +47,9 @@
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/NodeBuilders.h"
 #include "MapEditor/Renderer/Renderer.h"
-#include "MapEditor/Tools/CurveTool/CurveToolController.h"
 #include "MapEditor/Tools/ToolController.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapChecksPanel.h"
-#include "MapEditor/UI/ObjectEditPanel.h"
 #include "MapEditor/UI/PropsPanel/MapObjectPropsPanel.h"
 #include "MapEditor/UI/ScriptEditorPanel.h"
 #include "MapEditor/UI/ShapeDrawPanel.h"
@@ -378,29 +376,9 @@ void MapEditorWindow::setupLayout()
 	aui_mgr_->AddPane(panel_shapedraw, p_inf);
 
 
-	// --- Curve Tool Options Panel ---
+	// --- Tool Options Panels ---
 	setupToolPane(&mapeditor::editContext().curveToolController());
-
-
-	// --- Object Edit Panel ---
-	panel_obj_edit_ = new ObjectEditPanel(this);
-
-	// Setup panel info & add panel
-	msize = panel_obj_edit_->GetBestSize();
-	p_inf.Bottom();
-	p_inf.Dock();
-	p_inf.CloseButton(false);
-	p_inf.CaptionVisible(false);
-	p_inf.Resizable(false);
-	p_inf.Layer(2);
-	p_inf.BestSize(msize.x, msize.y);
-	p_inf.FloatingSize(msize.x, msize.y);
-	p_inf.FloatingPosition(140, 140);
-	p_inf.MinSize(msize.x, msize.y);
-	p_inf.Show(false);
-	p_inf.Caption(wxS("Object Edit"));
-	p_inf.Name(wxS("_object_edit"));
-	aui_mgr_->AddPane(panel_obj_edit_, p_inf);
+	setupToolPane(&mapeditor::editContext().objectEditController());
 
 
 	// --- Map Checks Panel ---
@@ -1074,32 +1052,6 @@ void MapEditorWindow::setUndoManager(UndoManager* manager) const
 }
 
 // -----------------------------------------------------------------------------
-// Shows/hides the object edit panel (opens [group] if shown)
-// -----------------------------------------------------------------------------
-void MapEditorWindow::showObjectEditPanel(bool show, ObjectEditGroup* group)
-{
-	// Get panel
-	auto& p_inf = aui_mgr_->GetPane(wxS("_object_edit"));
-
-	// Save current y offset
-	double top = editContext().renderer().view().canvasY(0);
-
-	// Enable/disable panel
-	if (show)
-		panel_obj_edit_->init(group);
-	p_inf.Show(show);
-
-	// Update layout
-	map_canvas_->Enable(false);
-	aui_mgr_->Update();
-
-	// Restore y offset
-	editContext().renderer().setTopY(top);
-	map_canvas_->Enable(true);
-	map_canvas_->SetFocus();
-}
-
-// -----------------------------------------------------------------------------
 // Shows/hides the shape drawing panel
 // -----------------------------------------------------------------------------
 void MapEditorWindow::showShapeDrawPanel(bool show)
@@ -1140,6 +1092,8 @@ void MapEditorWindow::showToolPanel(const ToolController* tool, bool show)
 	double top = editContext().renderer().view().canvasY(0);
 
 	// Enable/disable panel
+	if (show)
+		tool->initToolPanel();
 	p_inf.Show(show);
 
 	// Update layout

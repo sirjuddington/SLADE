@@ -34,9 +34,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "ObjectEdit.h"
-#include "General/KeyBind.h"
 #include "Geometry/Geometry.h"
-#include "Input.h"
+#include "MapEditor/Edit/Input.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
@@ -681,21 +680,7 @@ bool ObjectEdit::begin()
 	if (group_.empty())
 		return false;
 
-	mapeditor::showObjectEditPanel(true, &group_);
-
-	context_->input().setMouseState(Input::MouseState::ObjectEdit);
 	context_->renderer().forceUpdate(true, false);
-
-	// Setup help text
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
-	auto key_toggle = KeyBind::bind("me2d_begin_object_edit").keysAsString();
-	context_->setFeatureHelp(
-		{ "Object Edit",
-		  fmt::format("{} = Accept", key_accept),
-		  fmt::format("{} or {} = Cancel", key_cancel, key_toggle),
-		  "Shift = Disable grid snapping",
-		  "Ctrl = Rotate" });
 
 	return true;
 }
@@ -738,9 +723,8 @@ void ObjectEdit::end(bool accept) const
 
 		context_->endUndoRecord(merge || !map_merge_undo_step);
 	}
-
-	mapeditor::showObjectEditPanel(false, nullptr);
-	context_->setFeatureHelp({});
+	
+	context_->renderer().forceUpdate(true, false);
 }
 
 // -----------------------------------------------------------------------------

@@ -36,6 +36,7 @@ namespace mapeditor
 		MapRenderer2D& renderer2D() const { return *renderer_2d_; }
 		MapRenderer3D& renderer3D() const { return *renderer_3d_; }
 		gl::View&      view() const { return *view_; }
+		gl::View&      screenView() const { return *view_screen_; }
 		float          uiScale() const { return ui_scale_; }
 		gl::Camera&    camera() const { return *camera_; }
 		void           setUIScale(float scale) { ui_scale_ = scale; }
@@ -118,7 +119,6 @@ namespace mapeditor
 		void drawLineLength(gl::draw2d::Context& dc, const Vec2d& p1, const Vec2d& p2) const;
 		void drawLineDrawLines(gl::draw2d::Context& dc, bool snap_nearest_vertex) const;
 		void drawPasteLines(gl::draw2d::Context& dc) const;
-		void drawObjectEdit(gl::draw2d::Context& dc) const;
 		void drawMap2d(gl::draw2d::Context& dc, bool focused) const;
 		void drawMap3d(bool focused) const;
 

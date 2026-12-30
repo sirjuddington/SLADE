@@ -124,7 +124,7 @@ wxWindow* CurveToolController::toolPanel(wxWindow* parent)
 // -----------------------------------------------------------------------------
 // Provide key bind descriptions
 // -----------------------------------------------------------------------------
-void CurveToolController::populateFeatureHelp(vector<string>& help_lines)
+bool CurveToolController::populateFeatureHelp(vector<string>& help_lines)
 {
 	auto curve_flip     = KeyBind::bind("me2d_line_flip").keysAsString();
 	auto key_split_inc  = KeyBind::bind("me2d_line_split_inc").keysAsString();
@@ -136,10 +136,12 @@ void CurveToolController::populateFeatureHelp(vector<string>& help_lines)
 	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
 	help_lines.push_back(fmt::format("{} = Increase curve distance", curve_dist_inc));
 	help_lines.push_back(fmt::format("{} = Decrease curve distance", curve_dist_dec));
+
+	return false;
 }
 
 // -----------------------------------------------------------------------------
-// Apply the splits
+// Apply the curve
 // -----------------------------------------------------------------------------
 void CurveToolController::apply()
 {

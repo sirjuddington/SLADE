@@ -32,10 +32,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "ObjectEditPanel.h"
-#include "General/KeyBind.h"
-#include "MapEditor/Edit/ObjectEdit.h"
-#include "MapEditor/MapEditContext.h"
-#include "MapEditor/MapEditor.h"
+#include "ObjectEdit.h"
+#include "ObjectEditController.h"
 #include "UI/Controls/SIconButton.h"
 #include "UI/Layout.h"
 #include "UI/WxUtils.h"
@@ -54,7 +52,9 @@ using namespace mapeditor;
 // -----------------------------------------------------------------------------
 // ObjectEditPanel class constructor
 // -----------------------------------------------------------------------------
-ObjectEditPanel::ObjectEditPanel(wxWindow* parent) : wxPanel(parent)
+ObjectEditPanel::ObjectEditPanel(wxWindow* parent, ObjectEditController& controller) :
+	wxPanel(parent),
+	controller_(&controller)
 {
 	wxIntegerValidator<int>          val_int(nullptr, wxNUM_VAL_DEFAULT);
 	wxIntegerValidator<unsigned int> val_uint(nullptr, wxNUM_VAL_DEFAULT);
@@ -70,8 +70,6 @@ ObjectEditPanel::ObjectEditPanel(wxWindow* parent) : wxPanel(parent)
 	cb_mirror_x_    = new wxCheckBox(this, -1, wxS("Mirror X"));
 	cb_mirror_y_    = new wxCheckBox(this, -1, wxS("Mirror Y"));
 	btn_preview_    = new SIconButton(this, "eye", "Preview");
-	btn_cancel_     = new SIconButton(this, "close", "Cancel");
-	btn_apply_      = new SIconButton(this, "tick", "Apply");
 
 	// Init controls
 	combo_rotation_->Set(wxutil::arrayStringStd({ "0", "45", "90", "135", "180", "225", "270", "315" }));
@@ -83,8 +81,6 @@ ObjectEditPanel::ObjectEditPanel(wxWindow* parent) : wxPanel(parent)
 
 	// Bind events
 	btn_preview_->Bind(wxEVT_BUTTON, &ObjectEditPanel::onBtnPreviewClicked, this);
-	btn_cancel_->Bind(wxEVT_BUTTON, [&](wxCommandEvent&) { KeyBind::pressBind("map_edit_cancel"); });
-	btn_apply_->Bind(wxEVT_BUTTON, [&](wxCommandEvent&) { KeyBind::pressBind("map_edit_accept"); });
 	cb_mirror_x_->Bind(wxEVT_CHECKBOX, &ObjectEditPanel::onBtnPreviewClicked, this);
 	cb_mirror_y_->Bind(wxEVT_CHECKBOX, &ObjectEditPanel::onBtnPreviewClicked, this);
 
@@ -144,9 +140,8 @@ void ObjectEditPanel::setupLayout()
 	auto lh = ui::LayoutHelper(this);
 
 	// Init sizer
-	SetSizer(new wxBoxSizer(wxVERTICAL));
 	auto sizer = new wxBoxSizer(wxHORIZONTAL);
-	GetSizer()->Add(sizer, lh.sfWithBorder(1).Expand());
+	SetSizer(sizer);
 
 	// X offset
 	sizer->Add(
@@ -176,8 +171,6 @@ void ObjectEditPanel::setupLayout()
 
 	// Buttons
 	sizer->Add(btn_preview_, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
-	sizer->Add(btn_cancel_, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
-	sizer->Add(btn_apply_, wxSizerFlags().CenterVertical());
 }
 
 
@@ -202,6 +195,5 @@ void ObjectEditPanel::onBtnPreviewClicked(wxCommandEvent& e)
 	bool mirror_x = cb_mirror_x_->GetValue();
 	bool mirror_y = cb_mirror_y_->GetValue();
 
-	mapeditor::editContext().objectEdit().group().doAll(
-		xoff, yoff, xscale / 100.0, yscale / 100.0, rotation, mirror_x, mirror_y);
+	controller_->objectEdit().group().doAll(xoff, yoff, xscale / 100.0, yscale / 100.0, rotation, mirror_x, mirror_y);
 }

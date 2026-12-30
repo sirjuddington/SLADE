@@ -31,7 +31,7 @@ namespace mapeditor
 
 		gl::draw2d::ToolOverlay* overlay() const override;
 
-		void populateFeatureHelp(vector<string>& help_lines) override;
+		bool populateFeatureHelp(vector<string>& help_lines) override;
 
 		void apply() override;
 

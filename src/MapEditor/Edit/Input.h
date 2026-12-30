@@ -24,7 +24,6 @@ public:
 		Move,
 		ThingAngle,
 		LineDraw,
-		ObjectEdit,
 		Paste,
 		TagSectors,
 		TagThings,
@@ -60,6 +59,7 @@ public:
 	bool       shiftDown() const { return shift_down_; }
 	bool       ctrlDown() const { return ctrl_down_; }
 	bool       altDown() const { return alt_down_; }
+	bool       mouseButtonDown(MouseButton button) const { return mouse_button_down_[static_cast<int>(button)]; }
 
 	// Mouse handling
 	void setMouseState(MouseState state);
@@ -72,9 +72,10 @@ public:
 	void blockMouseDrag() { block_mouse_drag_ = true; }
 
 	// Tool handling
-	void setToolController(ToolController* delegate);
-	void acceptTool();
-	void cancelTool();
+	void            setToolController(ToolController* delegate);
+	ToolController* activeToolController() const { return tool_controller_; }
+	void            acceptTool();
+	void            cancelTool();
 
 	// Keyboard handling
 	void updateKeyModifiers(bool shift, bool ctrl, bool alt)

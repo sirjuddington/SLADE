@@ -47,11 +47,8 @@ public:
 	void reloadScriptsMenu() const;
 
 	MapObjectPropsPanel* propsPanel() const { return panel_obj_props_; }
-	ObjectEditPanel*     objectEditPanel() const { return panel_obj_edit_; }
 
-	void showObjectEditPanel(bool show, mapeditor::ObjectEditGroup* group);
 	void showShapeDrawPanel(bool show = true);
-
 	void showToolPanel(const mapeditor::ToolController* tool, bool show = true);
 
 	// SAction handler
