@@ -34,9 +34,6 @@
 #include "Game/Configuration.h"
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
-#include "OpenGL/Draw2D.h"
-#include "OpenGL/GLTexture.h"
-#include "UI/Canvas/GL/GLCanvas.h"
 #include "Utility/StringUtils.h"
 
 using namespace slade;
@@ -49,62 +46,16 @@ using namespace slade;
 // -----------------------------------------------------------------------------
 // SideTexCanvas Constructor
 // -----------------------------------------------------------------------------
-SideTexCanvas::SideTexCanvas(wxWindow* parent, string_view title) : GLCanvas(parent, BGStyle::Checkered), title_{ title }
+SideTexCanvas::SideTexCanvas(wxWindow* parent, string_view title) : AbstractTexCanvas(parent, title)
 {
-	wxWindow::SetWindowStyleFlag(wxBORDER_SIMPLE);
-	SetInitialSize(FromDIP(wxSize(136, 136)));
 }
 
 // -----------------------------------------------------------------------------
-// Sets the texture to display
+// Loads the texture to display
 // -----------------------------------------------------------------------------
-void SideTexCanvas::setTexture(const string& tex)
+unsigned SideTexCanvas::loadTexture(const string& name)
 {
-	texname_ = tex;
-	texture_ = 0;
-
-	Update();
-	Refresh();
-}
-
-// -----------------------------------------------------------------------------
-// Draws the canvas content
-// -----------------------------------------------------------------------------
-void SideTexCanvas::draw()
-{
-	gl::draw2d::Context dc(&view_);
-
-	// Load texture if needed
-	if (!texture_ && !(texname_.empty() || texname_ == "-"))
-	{
-		auto& texture = mapeditor::textureManager().texture(
-			texname_, game::configuration().featureSupported(game::Feature::MixTexFlats));
-
-		texture_ = texture.gl_id;
-	}
-
-	// Draw texture
-	if (texture_ && texture_ != gl::Texture::missingTexture())
-	{
-		dc.texture = texture_;
-		dc.drawTextureWithin({ 0.0f, 0.0f, dc.viewSize().x, dc.viewSize().y }, 0.0f, 100.0f);
-	}
-	else if (texture_ == gl::Texture::missingTexture())
-	{
-		// Draw unknown icon
-		dc.texture = mapeditor::textureManager().editorImage("thing/unknown").gl_id;
-		dc.colour.set(180, 0, 0);
-		dc.drawTextureWithin({ 0.0f, 0.0f, dc.viewSize().x, dc.viewSize().y }, 0.0f, 0.25f);
-	}
-
-	// Draw title
-	if (!title_.empty())
-	{
-		dc.colour.set(255, 255, 255);
-		dc.outline_colour.set(0, 0, 0);
-		dc.text_alignment = gl::draw2d::Align::Center;
-		dc.text_style     = gl::draw2d::TextStyle::Outline;
-		dc.font           = gl::draw2d::Font::Condensed;
-		dc.drawText(title_, { dc.viewSize().x * 0.5f, 2.0f });
-	}
+	return mapeditor::textureManager()
+			.texture(name, game::configuration().featureSupported(game::Feature::MixTexFlats))
+			.gl_id;;
 }

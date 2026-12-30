@@ -1,21 +1,14 @@
 #pragma once
 
-#include "UI/Canvas/GL/GLCanvas.h"
+#include "AbstractTexCanvas.h"
 
 namespace slade
 {
-class FlatTexCanvas : public GLCanvas
+class FlatTexCanvas : public AbstractTexCanvas
 {
 public:
-	FlatTexCanvas(wxWindow* parent);
-	~FlatTexCanvas() override = default;
-
-	string texName() const { return texname_; }
-	void   setTexture(const string& texture);
-	void   draw() override;
-
-private:
-	unsigned texture_ = 0;
-	string   texname_;
+	FlatTexCanvas(wxWindow* parent, string_view title);
+protected:
+	unsigned loadTexture(const string& name) override;
 };
 } // namespace slade

@@ -55,8 +55,7 @@ FlatTexPanel::FlatTexPanel(wxWindow* parent, string title) : wxPanel(parent)
 	auto sizer = new wxBoxSizer(wxVERTICAL);
 	SetSizer(sizer);
 
-	sizer->Add(canvas_ = new FlatTexCanvas(this), 0, wxCENTER);
-	sizer->Add(new wxStaticText(this, -1, wxString::FromUTF8(title)), 0, wxEXPAND);
+	sizer->Add(canvas_ = new FlatTexCanvas(this, title), 0, wxCENTER);
 	sizer->Add(combobox_ = new FlatComboBox(this), 0, wxEXPAND);
 
 	canvas_->Bind(wxEVT_LEFT_DOWN, &FlatTexPanel::onTextureClicked, this);

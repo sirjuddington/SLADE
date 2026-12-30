@@ -124,7 +124,7 @@ wxPanel* SectorPropsPanel::setupGeneralPanel()
 	// Texture
 	auto gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	framesizer->Add(gb_sizer, lh.sfWithBorder(1).Expand());
-	gb_sizer->Add(ftp_floor_ = new FlatTexPanel(panel, "Texture:"), { 0, 0 }, { 1, 2 }, wxEXPAND);
+	gb_sizer->Add(ftp_floor_ = new FlatTexPanel(panel, "Floor"), { 0, 0 }, { 1, 2 }, wxEXPAND);
 
 	// Height
 	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
@@ -141,7 +141,7 @@ wxPanel* SectorPropsPanel::setupGeneralPanel()
 	// Texture
 	gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	framesizer->Add(gb_sizer, lh.sfWithBorder(1).Expand());
-	gb_sizer->Add(ftp_ceiling_ = new FlatTexPanel(panel, "Texture:"), { 0, 0 }, { 1, 2 }, wxEXPAND);
+	gb_sizer->Add(ftp_ceiling_ = new FlatTexPanel(panel, "Ceiling"), { 0, 0 }, { 1, 2 }, wxEXPAND);
 
 	// Height
 	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);

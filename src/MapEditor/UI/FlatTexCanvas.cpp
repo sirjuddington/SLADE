@@ -34,9 +34,6 @@
 #include "Game/Configuration.h"
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
-#include "OpenGL/Draw2D.h"
-#include "OpenGL/GLTexture.h"
-#include "UI/Canvas/GL/GLCanvas.h"
 #include "Utility/StringUtils.h"
 
 using namespace slade;
@@ -48,47 +45,16 @@ using namespace slade;
 // -----------------------------------------------------------------------------
 // FlatTexCanvas class constructor
 // -----------------------------------------------------------------------------
-FlatTexCanvas::FlatTexCanvas(wxWindow* parent) : GLCanvas(parent, BGStyle::Checkered)
+FlatTexCanvas::FlatTexCanvas(wxWindow* parent, string_view title) : AbstractTexCanvas(parent, title)
 {
-	// Init variables
-	wxWindow::SetWindowStyleFlag(wxBORDER_SIMPLE);
-	SetInitialSize(FromDIP(wxSize(136, 136)));
 }
 
 // -----------------------------------------------------------------------------
-// Sets the texture to display
+// Loads the texture to display
 // -----------------------------------------------------------------------------
-void FlatTexCanvas::setTexture(const string& tex)
+unsigned FlatTexCanvas::loadTexture(const string& name)
 {
-	texname_ = tex;
-	if (tex.empty() || tex == "-")
-		texture_ = 0;
-	else
-		texture_ = mapeditor::textureManager()
-					   .flat(tex, game::configuration().featureSupported(game::Feature::MixTexFlats))
-					   .gl_id;
-
-	Refresh();
-}
-
-// -----------------------------------------------------------------------------
-// Draws the canvas content
-// -----------------------------------------------------------------------------
-void FlatTexCanvas::draw()
-{
-	gl::draw2d::Context dc(&view_);
-
-	// Draw texture
-	if (texture_ && texture_ != gl::Texture::missingTexture())
-	{
-		dc.texture = texture_;
-		dc.drawTextureWithin({ 0.0f, 0.0f, dc.viewSize().x, dc.viewSize().y }, 0.0f, 100.0f);
-	}
-	else if (texture_ == gl::Texture::missingTexture())
-	{
-		// Draw unknown icon
-		dc.texture = mapeditor::textureManager().editorImage("thing/unknown").gl_id;
-		dc.colour.set(180, 0, 0);
-		dc.drawTextureWithin({ 0.0f, 0.0f, dc.viewSize().x, dc.viewSize().y }, 0.0f, 0.25f);
-	}
+	return mapeditor::textureManager()
+					   .flat(name, game::configuration().featureSupported(game::Feature::MixTexFlats))
+					   .gl_id;;
 }
