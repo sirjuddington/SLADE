@@ -38,7 +38,6 @@
 #include "Edit/Edit2D.h"
 #include "Edit/Edit3D.h"
 #include "Edit/Input.h"
-#include "Edit/LineDraw.h"
 #include "Edit/MoveObjects.h"
 #include "Game/ActionSpecial.h"
 #include "Game/Configuration.h"
@@ -352,12 +351,12 @@ MapEditContext::MapEditContext() :
 	input_        = std::make_unique<Input>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
 
-	// Controllers
-	line_split_controller_  = std::make_unique<LineSplitController>(*this);
-	curve_tool_controller_  = std::make_unique<CurveToolController>(*this);
-	object_edit_controller_ = std::make_unique<ObjectEditController>(*this);
-	line_draw_controller_   = std::make_unique<LineDrawController>(*this);
-	shape_draw_controller_  = std::make_unique<ShapeDrawController>(*this);
+	// Tools
+	tool_controllers_.emplace_back(std::make_unique<LineSplitController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<CurveToolController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<ObjectEditController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<LineDrawController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<ShapeDrawController>(*this));
 
 	// Info Overlays
 	info_vertex_ = std::make_unique<VertexInfoOverlay>();
@@ -1239,6 +1238,30 @@ void MapEditContext::endTagEdit(bool accept)
 
 	updateTagged();
 	setFeatureHelp({});
+}
+
+// -----------------------------------------------------------------------------
+// Returns the tool controller with the given [tool_id], or nullptr if not found
+// -----------------------------------------------------------------------------
+ToolController* MapEditContext::toolController(string_view tool_id) const
+{
+	for (auto& controller : tool_controllers_)
+		if (controller->toolID() == tool_id)
+			return controller.get();
+
+	return nullptr;
+}
+
+// -----------------------------------------------------------------------------
+// Returns all tool controllers
+// -----------------------------------------------------------------------------
+vector<ToolController*> MapEditContext::toolControllers() const
+{
+	vector<ToolController*> controllers;
+	for (auto& controller : tool_controllers_)
+		controllers.push_back(controller.get());
+
+	return controllers;
 }
 
 // -----------------------------------------------------------------------------
@@ -2282,35 +2305,35 @@ bool MapEditContext::handleAction(string_view id)
 	// Begin line drawing
 	else if (id == "mapw_draw_lines" && mouse_state == Input::MouseState::Normal)
 	{
-		input_->setToolController(line_draw_controller_.get());
+		input_->setToolController("line_draw");
 		return true;
 	}
 
 	// Begin line splitting
 	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
 	{
-		input_->setToolController(line_split_controller_.get());
+		input_->setToolController("line_split");
 		return true;
 	}
 
 	// Start curve tool
 	else if (id == "mapw_curve_tool" && mouse_state == Input::MouseState::Normal)
 	{
-		input_->setToolController(curve_tool_controller_.get());
+		input_->setToolController("curve");
 		return true;
 	}
 
 	// Begin shape drawing
 	else if (id == "mapw_draw_shape" && mouse_state == Input::MouseState::Normal)
 	{
-		input_->setToolController(shape_draw_controller_.get());
+		input_->setToolController("shape_draw");
 		return true;
 	}
 
 	// Begin object edit
 	else if (id == "mapw_edit_objects" && mouse_state == Input::MouseState::Normal)
 	{
-		input_->setToolController(object_edit_controller_.get());
+		input_->setToolController("object_edit");
 		return true;
 	}
 

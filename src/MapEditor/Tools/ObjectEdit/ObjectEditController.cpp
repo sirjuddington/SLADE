@@ -92,7 +92,7 @@ gl::draw2d::ToolOverlay* ObjectEditController::overlay() const
 // -----------------------------------------------------------------------------
 // Provides the UI panel for the tool
 // -----------------------------------------------------------------------------
-wxWindow* ObjectEditController::toolPanel(wxWindow* parent)
+wxWindow* ObjectEditController::createToolPanel(wxWindow* parent)
 {
 	panel_ = new ObjectEditPanel(parent, *this);
 	return panel_;

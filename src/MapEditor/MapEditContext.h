@@ -34,19 +34,12 @@ namespace map
 namespace mapeditor
 {
 	class ToolController;
-	class ObjectEditController;
 	class LoadingOverlay;
 	class Edit2D;
 	class Edit3D;
 	class Input;
 	class ItemSelection;
-	class LineDraw;
-	class LineSplit;
-	class LineSplitController;
-	class CurveTool;
-	class CurveToolController;
 	class MoveObjects;
-	class ObjectEdit;
 	class Renderer;
 	enum class Mode;
 	enum class SectorMode;
@@ -127,12 +120,9 @@ public:
 	Edit3D&      edit3D() const { return *edit_3d_; }
 	Edit2D&      edit2D() const { return *edit_2d_; }
 
-	// Controllers
-	ToolController& lineSplitController() const { return *line_split_controller_; }
-	ToolController& curveToolController() const { return *curve_tool_controller_; }
-	ToolController& objectEditController() const { return *object_edit_controller_; }
-	ToolController& lineDrawController() const { return *line_draw_controller_; }
-	ToolController& shapeDrawController() const { return *shape_draw_controller_; }
+	// Tool controllers
+	ToolController*         toolController(string_view tool_id) const;
+	vector<ToolController*> toolControllers() const;
 
 	// Editor messages
 	unsigned      numEditorMessages() const { return editor_messages_.size(); }
@@ -244,11 +234,7 @@ private:
 	unique_ptr<Edit3D>      edit_3d_;
 
 	// Tool Controllers
-	unique_ptr<ToolController> line_split_controller_;
-	unique_ptr<ToolController> curve_tool_controller_;
-	unique_ptr<ToolController> object_edit_controller_;
-	unique_ptr<ToolController> line_draw_controller_;
-	unique_ptr<ToolController> shape_draw_controller_;
+	vector<unique_ptr<ToolController>> tool_controllers_;
 
 	// Object properties and copy/paste
 	unique_ptr<MapThing>  copy_thing_;

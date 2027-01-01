@@ -32,8 +32,10 @@ public:
 	void activate() override;
 
 	gl::draw2d::ToolOverlay* overlay() const override;
-	wxWindow*                toolPanel(wxWindow* parent) override;
-	void                     initToolPanel() const override;
+
+	bool      hasToolPanel() const override { return true; }
+	wxWindow* createToolPanel(wxWindow* parent) override;
+	void      initToolPanel() const override;
 
 	bool populateFeatureHelp(vector<string>& help_lines) override;
 

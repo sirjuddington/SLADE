@@ -29,8 +29,10 @@ namespace mapeditor
 		virtual void deactivate();
 
 		virtual gl::draw2d::ToolOverlay* overlay() const;
-		virtual wxWindow*                toolPanel(wxWindow* parent);
-		virtual void                     initToolPanel() const;
+
+		virtual bool      hasToolPanel() const;
+		virtual wxWindow* createToolPanel(wxWindow* parent);
+		virtual void      initToolPanel() const;
 
 		virtual bool populateFeatureHelp(vector<string>& help_lines);
 

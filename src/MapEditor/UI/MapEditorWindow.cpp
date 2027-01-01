@@ -354,9 +354,9 @@ void MapEditorWindow::setupLayout()
 
 
 	// --- Tool Options Panels ---
-	setupToolPane(&editContext().curveToolController());
-	setupToolPane(&editContext().objectEditController());
-	setupToolPane(&editContext().shapeDrawController());
+	for (auto tool_controller : editContext().toolControllers())
+		if (tool_controller->hasToolPanel())
+			setupToolPane(tool_controller);
 
 
 	// --- Map Checks Panel ---
@@ -1348,7 +1348,7 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 
 	// Create the parent containing the buttons and the panel itself
 	auto panel      = new wxPanel(this);
-	auto tool_panel = tool->toolPanel(panel);
+	auto tool_panel = tool->createToolPanel(panel);
 
 	if (!tool_panel)
 	{

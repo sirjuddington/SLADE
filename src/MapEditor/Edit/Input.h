@@ -71,6 +71,7 @@ public:
 	void blockMouseDrag() { block_mouse_drag_ = true; }
 
 	// Tool handling
+	void            setToolController(string_view tool_id);
 	void            setToolController(ToolController* delegate);
 	ToolController* activeToolController() const { return tool_controller_; }
 	void            acceptTool();

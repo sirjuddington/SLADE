@@ -116,7 +116,7 @@ gl::draw2d::ToolOverlay* CurveToolController::overlay() const
 // -----------------------------------------------------------------------------
 // Provide the tool panel
 // -----------------------------------------------------------------------------
-wxWindow* CurveToolController::toolPanel(wxWindow* parent)
+wxWindow* CurveToolController::createToolPanel(wxWindow* parent)
 {
 	return new CurveToolPanel(parent, this);
 }

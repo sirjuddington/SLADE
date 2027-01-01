@@ -80,7 +80,7 @@ gl::draw2d::ToolOverlay* ShapeDrawController::overlay() const
 // -----------------------------------------------------------------------------
 // Create the associated tool panel (caller will own) - or [nullptr] if none
 // -----------------------------------------------------------------------------
-wxWindow* ShapeDrawController::toolPanel(wxWindow* parent)
+wxWindow* ShapeDrawController::createToolPanel(wxWindow* parent)
 {
 	return new ShapeDrawPanel(parent);
 }

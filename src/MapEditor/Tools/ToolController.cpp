@@ -93,9 +93,18 @@ ToolOverlay* ToolController::overlay() const
 }
 
 // -----------------------------------------------------------------------------
+// Return true if the tool has an associated panel
+// -----------------------------------------------------------------------------
+bool ToolController::hasToolPanel() const
+{
+	// Default implementation does not provide a tool panel
+	return false;
+}
+
+// -----------------------------------------------------------------------------
 // Create the associated tool panel (caller will own) - or [nullptr] if none
 // -----------------------------------------------------------------------------
-wxWindow* ToolController::toolPanel(wxWindow* parent)
+wxWindow* ToolController::createToolPanel(wxWindow* parent)
 {
 	// Default implementation does not provide a tool panel
 	return nullptr;

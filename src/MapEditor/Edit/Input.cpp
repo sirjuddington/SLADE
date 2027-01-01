@@ -507,6 +507,15 @@ void Input::mouseLeave()
 }
 
 // -----------------------------------------------------------------------------
+// Change to a tool controller by ID
+// -----------------------------------------------------------------------------
+void Input::setToolController(string_view tool_id)
+{
+	if (auto controller = context_->toolController(tool_id))
+		setToolController(controller);
+}
+
+// -----------------------------------------------------------------------------
 // Change to a generic tool controller
 // -----------------------------------------------------------------------------
 void Input::setToolController(ToolController* delegate)
@@ -906,7 +915,7 @@ void Input::handleKeyBind2d(string_view name)
 
 		// Edit items
 		else if (name == "me2d_begin_object_edit")
-			setToolController(&context_->objectEditController());
+			setToolController("object_edit");
 
 		// Split line
 		else if (name == "me2d_split_line")
@@ -915,18 +924,18 @@ void Input::handleKeyBind2d(string_view name)
 
 		// Begin line drawing
 		else if (name == "me2d_begin_linedraw")
-			setToolController(&context_->lineDrawController());
+			setToolController("line_draw");
 
 		// Begin shape drawing
 		else if (name == "me2d_begin_shapedraw")
-			setToolController(&context_->shapeDrawController());
+			setToolController("shape_draw");
 
 		// Create object
 		else if (name == "me2d_create_object")
 		{
 			// If in lines mode, begin line drawing
 			if (context_->editMode() == Mode::Lines)
-				setToolController(&context_->lineDrawController());
+				setToolController("line_draw");
 			else
 				context_->edit2D().createObject(mouse_pos_map_);
 		}
@@ -1020,11 +1029,11 @@ void Input::handleKeyBind2d(string_view name)
 
 			// Begin line splitting
 			else if (name == "me2d_split_lines")
-				setToolController(&context_->lineSplitController());
+				setToolController("line_split");
 
 			// Start curve tool
 			else if (name == "me2d_curve_tool")
-				setToolController(&context_->curveToolController());
+				setToolController("curve");
 		}
 
 
