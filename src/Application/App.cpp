@@ -1,7 +1,7 @@
 
 // -----------------------------------------------------------------------------
 // SLADE - It's a Doom Editor
-// Copyright(C) 2008 - 2026 Simon Judd
+// Copyright(C) 2008 - 2027 Simon Judd
 //
 // Email:       sirjuddington@gmail.com
 // Web:         http://slade.mancubus.net
@@ -92,7 +92,7 @@ std::thread::id main_thread_id;
 bool            exception_handling = false;
 
 // Version
-Version version_num{ 3, 3, 2, 0 };
+Version version_num{ 3, 3, 3, 0 };
 
 // Directory paths
 bool   dirs_portable = false;

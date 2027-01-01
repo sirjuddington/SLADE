@@ -61,9 +61,9 @@ IDI_ICON1               ICON                    "slade.ico"
 // Version
 //
 
-#define SLADE_VERSION 3,3,2,0
-#define SLADE_VERSION_STR "3.3.2"
-#define SLADE_COPYRIGHT "Copyright (C) 2008-2026"
+#define SLADE_VERSION 3,3,3,0
+#define SLADE_VERSION_STR "3.3.3"
+#define SLADE_COPYRIGHT "Copyright (C) 2008-2027"
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION SLADE_VERSION
