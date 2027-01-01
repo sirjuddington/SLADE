@@ -1,7 +1,7 @@
 
 // -----------------------------------------------------------------------------
 // SLADE - It's a Doom Editor
-// Copyright(C) 2008 - 2026 Simon Judd
+// Copyright(C) 2008 - 2027 Simon Judd
 // Copyright(C) 2026 Ralf Gerlich
 //
 // Email:       sirjuddington@gmail.com
