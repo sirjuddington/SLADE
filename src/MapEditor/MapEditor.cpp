@@ -214,14 +214,6 @@ void mapeditor::openMultiObjectProperties(vector<MapObject*>& objects)
 }
 
 // -----------------------------------------------------------------------------
-// Shows or hides the shape draw panel
-// -----------------------------------------------------------------------------
-void mapeditor::showShapeDrawPanel(bool show)
-{
-	map_window->showShapeDrawPanel(show);
-}
-
-// -----------------------------------------------------------------------------
 // Shows or hides the tool panel
 // -----------------------------------------------------------------------------
 void mapeditor::showToolPanel(ToolController* tool, bool show)

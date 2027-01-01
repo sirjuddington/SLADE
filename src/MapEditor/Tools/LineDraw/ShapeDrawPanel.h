@@ -2,7 +2,7 @@
 
 class wxBoxSizer;
 
-namespace slade
+namespace slade::mapeditor
 {
 class ShapeDrawPanel : public wxPanel
 {
@@ -20,4 +20,4 @@ private:
 	wxSpinCtrl* spin_sides_   = nullptr;
 	wxPanel*    panel_sides_  = nullptr;
 };
-} // namespace slade
+} // namespace slade::mapeditor

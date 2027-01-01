@@ -116,8 +116,6 @@ namespace mapeditor
 		void drawFeatureHelpText(gl::draw2d::Context& dc) const;
 		void drawSelectionNumbers(gl::draw2d::Context& dc) const;
 		void drawThingQuickAngleLines(gl::draw2d::Context& dc) const;
-		void drawLineLength(gl::draw2d::Context& dc, const Vec2d& p1, const Vec2d& p2) const;
-		void drawLineDrawLines(gl::draw2d::Context& dc, bool snap_nearest_vertex) const;
 		void drawPasteLines(gl::draw2d::Context& dc) const;
 		void drawMap2d(gl::draw2d::Context& dc, bool focused) const;
 		void drawMap3d(bool focused) const;

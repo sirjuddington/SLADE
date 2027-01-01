@@ -23,7 +23,6 @@ public:
 		Selection,
 		Move,
 		ThingAngle,
-		LineDraw,
 		Paste,
 		TagSectors,
 		TagThings,

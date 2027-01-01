@@ -52,7 +52,6 @@
 #include "MapEditor/UI/MapChecksPanel.h"
 #include "MapEditor/UI/PropsPanel/MapObjectPropsPanel.h"
 #include "MapEditor/UI/ScriptEditorPanel.h"
-#include "MapEditor/UI/ShapeDrawPanel.h"
 #include "SLADEMap/SLADEMap.h"
 #include "SLADEWxApp.h"
 #include "Scripting/ScriptManager.h"
@@ -354,38 +353,17 @@ void MapEditorWindow::setupLayout()
 	aui_mgr_->AddPane(panel_script_editor_, p_inf);
 
 
-	// --- Shape Draw Options Panel ---
-	auto panel_shapedraw = new ShapeDrawPanel(this);
-
-	// Setup panel info & add panel
-	auto msize = panel_shapedraw->GetMinSize();
-	p_inf.DefaultPane();
-	p_inf.Bottom();
-	p_inf.Dock();
-	p_inf.CloseButton(false);
-	p_inf.CaptionVisible(false);
-	p_inf.Resizable(false);
-	p_inf.Layer(2);
-	p_inf.BestSize(msize.x, msize.y);
-	p_inf.FloatingSize(msize.x, msize.y);
-	p_inf.FloatingPosition(140, 140);
-	p_inf.MinSize(msize.x, msize.y);
-	p_inf.Show(false);
-	p_inf.Caption(wxS("Shape Drawing"));
-	p_inf.Name(wxS("_shape_draw"));
-	aui_mgr_->AddPane(panel_shapedraw, p_inf);
-
-
 	// --- Tool Options Panels ---
-	setupToolPane(&mapeditor::editContext().curveToolController());
-	setupToolPane(&mapeditor::editContext().objectEditController());
+	setupToolPane(&editContext().curveToolController());
+	setupToolPane(&editContext().objectEditController());
+	setupToolPane(&editContext().shapeDrawController());
 
 
 	// --- Map Checks Panel ---
 	panel_checks_ = new MapChecksPanel(this, &(editContext().map()));
 
 	// Setup panel info & add panel
-	msize = panel_checks_->GetBestSize();
+	auto msize = panel_checks_->GetBestSize();
 	p_inf.DefaultPane();
 	p_inf.Left();
 	p_inf.Dock();
@@ -1049,30 +1027,6 @@ void MapEditorWindow::reloadScriptsMenu() const
 void MapEditorWindow::setUndoManager(UndoManager* manager) const
 {
 	panel_undo_history_->setManager(manager);
-}
-
-// -----------------------------------------------------------------------------
-// Shows/hides the shape drawing panel
-// -----------------------------------------------------------------------------
-void MapEditorWindow::showShapeDrawPanel(bool show)
-{
-	// Get panel
-	auto& p_inf = aui_mgr_->GetPane(wxS("_shape_draw"));
-
-	// Save current y offset
-	double top = editContext().renderer().view().canvasY(0);
-
-	// Enable/disable panel
-	p_inf.Show(show);
-
-	// Update layout
-	map_canvas_->Enable(false);
-	aui_mgr_->Update();
-
-	// Restore y offset
-	editContext().renderer().setTopY(top);
-	map_canvas_->Enable(true);
-	map_canvas_->SetFocus();
 }
 
 // -----------------------------------------------------------------------------

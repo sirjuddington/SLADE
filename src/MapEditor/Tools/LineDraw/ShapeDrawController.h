@@ -1,0 +1,41 @@
+#pragma once
+
+#include "MapEditor/Tools/ToolController.h"
+
+namespace slade::gl::draw2d
+{
+class LineDrawOverlay;
+}
+
+namespace slade::mapeditor
+{
+class LineDraw;
+class ShapeDrawController : public ToolController
+{
+public:
+	ShapeDrawController(MapEditContext& context);
+	~ShapeDrawController() override;
+
+	string toolName() const override { return "Shape Drawing"; }
+	string toolID() const override { return "shape_draw"; }
+
+	LineDraw& lineDraw() const { return *line_draw_; }
+
+	void activate() override;
+
+	gl::draw2d::ToolOverlay* overlay() const override;
+	wxWindow*                toolPanel(wxWindow* parent) override;
+
+	bool populateFeatureHelp(vector<string>& help_lines) override;
+
+	void apply() override;
+	void cancel() override;
+
+	bool mouseMove(int new_x, int new_y) override;
+	bool mouseDown(Input::MouseButton button, int x, int y, bool double_click = false) override;
+
+private:
+	unique_ptr<LineDraw>                    line_draw_;
+	unique_ptr<gl::draw2d::LineDrawOverlay> overlay_;
+};
+} // namespace slade::mapeditor

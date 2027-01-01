@@ -746,100 +746,6 @@ void Renderer::drawThingQuickAngleLines(draw2d::Context& dc) const
 }
 
 // -----------------------------------------------------------------------------
-// Draws text showing the length from [p1] to [p2]
-// -----------------------------------------------------------------------------
-void Renderer::drawLineLength(draw2d::Context& dc, const Vec2d& p1, const Vec2d& p2) const
-{
-	// Determine distance in screen scale
-	double tdist = 20 / view_->scale(true).x;
-
-	// Determine line midpoint and front vector
-	Vec2d mid(p1.x + (p2.x - p1.x) * 0.5, p1.y + (p2.y - p1.y) * 0.5);
-	Vec2d vec(-(p2.y - p1.y), p2.x - p1.x);
-	vec = glm::normalize(vec);
-
-	// Determine point to place the text
-	Vec2d tp(mid.x + (vec.x * tdist), mid.y + (vec.y * tdist));
-
-	// Determine text half-height for vertical alignment
-	auto   length = fmt::format("{}", math::round(glm::distance(p1, p2)));
-	double hh     = draw2d::textExtents(length, dc.font).y * 0.5;
-
-	// Draw text
-	dc.text_alignment = draw2d::Align::Center;
-	dc.drawText(length, Vec2f(view_->screenX(tp.x), view_->screenY(tp.y) - hh));
-}
-
-// -----------------------------------------------------------------------------
-// Draws current line drawing lines (best function name ever)
-// -----------------------------------------------------------------------------
-void Renderer::drawLineDrawLines(draw2d::Context& dc, bool snap_nearest_vertex) const
-{
-	// Determine end point
-	auto end = view_->canvasPos(context_->input().mousePos());
-	if (snap_nearest_vertex)
-	{
-		// If shift is held down, snap to the nearest vertex (if any)
-		if (auto vertex = context_->map().vertices().nearest(end))
-		{
-			end.x = vertex->xPos();
-			end.y = vertex->yPos();
-		}
-	}
-	else if (context_->gridSnap())
-	{
-		// Otherwise, snap to grid if needed
-		end.x = context_->snapToGrid(end.x);
-		end.y = context_->snapToGrid(end.y);
-	}
-
-	// Draw lines
-	auto& line_draw = context_->lineDraw();
-	int   npoints   = line_draw.nPoints();
-	dc.setColourFromConfig(ccfg::MapEditor::LineDraw);
-	dc.line_thickness = 2.0f;
-	vector<Rectf> lines;
-	if (npoints > 1)
-	{
-		for (int a = 0; a < npoints - 1; a++)
-		{
-			lines.emplace_back(line_draw.point(a), line_draw.point(a + 1));
-			lines.push_back(geometry::lineTab(lines.back()));
-		}
-	}
-	if (npoints > 0 && context_->lineDraw().state() == LineDraw::State::Line)
-	{
-		lines.emplace_back(line_draw.point(npoints - 1), end);
-		lines.push_back(geometry::lineTab(lines.back()));
-	}
-	dc.drawLines(lines);
-
-	// Draw line lengths
-	dc.view = view_screen_.get();
-	dc.font = draw2d::Font::Bold;
-	if (npoints > 1)
-	{
-		for (int a = 0; a < npoints - 1; a++)
-			drawLineLength(dc, line_draw.point(a), line_draw.point(a + 1));
-	}
-	if (npoints > 0 && context_->lineDraw().state() == LineDraw::State::Line)
-		drawLineLength(dc, line_draw.point(npoints - 1), end);
-	dc.view = view_.get();
-
-	// Draw points
-	auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
-	vector<Vec2f> points;
-	for (auto& point : line_draw.points())
-		points.emplace_back(point);
-	if (context_->lineDraw().state() == LineDraw::State::Line
-		|| context_->lineDraw().state() == LineDraw::State::ShapeOrigin)
-		points.emplace_back(end);
-	dc.pointsprite_type   = ps_type;
-	dc.pointsprite_radius = map2d_vertex_size / view_->scale(true).x;
-	dc.drawPointSprites(points);
-}
-
-// -----------------------------------------------------------------------------
 // Draws lines currently being pasted
 // -----------------------------------------------------------------------------
 void Renderer::drawPasteLines(draw2d::Context& dc) const
@@ -1008,10 +914,6 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 	// Draw thing quick angle lines if needed
 	if (mouse_state == Input::MouseState::ThingAngle)
 		drawThingQuickAngleLines(dc);
-
-	// Draw line drawing lines if needed
-	if (mouse_state == Input::MouseState::LineDraw)
-		drawLineDrawLines(dc, context_->input().shiftDown());
 
 	// Draw the current tool overlay if active
 	if (tool_overlay_)

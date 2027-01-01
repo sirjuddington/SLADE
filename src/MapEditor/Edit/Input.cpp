@@ -194,10 +194,6 @@ bool Input::mouseMove(int new_x, int new_y)
 	if (mouse_state_ == MouseState::ThingAngle)
 		context_->edit2D().thingQuickAngle(mouse_pos_map_);
 
-	// Update shape drawing if needed
-	if (mouse_state_ == MouseState::LineDraw && context_->lineDraw().state() == LineDraw::State::ShapeEdge)
-		context_->lineDraw().updateShape(mouse_pos_map_);
-
 	// Send to tool controller, if any
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
 	{
@@ -270,43 +266,6 @@ bool Input::mouseDown(MouseButton button, int x, int y, bool double_click)
 			return true;
 		}
 
-		// Line drawing state, add line draw point
-		if (mouse_state_ == MouseState::LineDraw)
-		{
-			// Snap point to nearest vertex if shift is held down
-			bool nearest_vertex = false;
-			if (shift_down_)
-				nearest_vertex = true;
-
-			// Line drawing
-			if (context_->lineDraw().state() == LineDraw::State::Line)
-			{
-				if (context_->lineDraw().addPoint(mouse_down_pos_map_, nearest_vertex))
-				{
-					// If line drawing finished, revert to normal state
-					mouse_state_ = MouseState::Normal;
-				}
-			}
-
-			// Shape drawing
-			else
-			{
-				if (context_->lineDraw().state() == LineDraw::State::ShapeOrigin)
-				{
-					// Set shape origin
-					context_->lineDraw().setShapeOrigin(mouse_down_pos_map_, nearest_vertex);
-					context_->lineDraw().setState(LineDraw::State::ShapeEdge);
-				}
-				else
-				{
-					// Finish shape draw
-					context_->lineDraw().end(true);
-					mapeditor::window()->showShapeDrawPanel(false);
-					mouse_state_ = MouseState::Normal;
-				}
-			}
-		}
-
 		// Paste state, accept paste
 		else if (mouse_state_ == MouseState::Paste)
 		{
@@ -369,21 +328,6 @@ bool Input::mouseDown(MouseButton button, int x, int y, bool double_click)
 			}
 			else
 				mouse_drag_ = DragType::MouseLook; // Begin mouselook on drag
-		}
-
-		// Remove line draw point if in line drawing state
-		else if (mouse_state_ == MouseState::LineDraw)
-		{
-			// Line drawing
-			if (context_->lineDraw().state() == LineDraw::State::Line)
-				context_->lineDraw().removePoint();
-
-			// Shape drawing
-			else if (context_->lineDraw().state() == LineDraw::State::ShapeEdge)
-			{
-				context_->lineDraw().end(false);
-				context_->lineDraw().setState(LineDraw::State::ShapeOrigin);
-			}
 		}
 
 		// Normal state
@@ -828,28 +772,8 @@ void Input::handleKeyBind2dView(string_view name)
 // -----------------------------------------------------------------------------
 void Input::handleKeyBind2d(string_view name)
 {
-	// --- Line Drawing ---
-	if (mouse_state_ == MouseState::LineDraw)
-	{
-		// Accept line draw
-		if (name == "map_edit_accept")
-		{
-			mouse_state_ = MouseState::Normal;
-			context_->lineDraw().end();
-			mapeditor::window()->showShapeDrawPanel(false);
-		}
-
-		// Cancel line draw
-		else if (name == "map_edit_cancel")
-		{
-			mouse_state_ = MouseState::Normal;
-			context_->lineDraw().end(false);
-			mapeditor::window()->showShapeDrawPanel(false);
-		}
-	}
-
 	// --- Paste ---
-	else if (mouse_state_ == MouseState::Paste)
+	if (mouse_state_ == MouseState::Paste)
 	{
 		// Accept paste
 		if (name == "map_edit_accept")
@@ -989,24 +913,20 @@ void Input::handleKeyBind2d(string_view name)
 			context_->edit2D().splitLine(
 				mouse_pos_map_.x, mouse_pos_map_.y, 16 / context_->renderer().view().scale().x);
 
-
 		// Begin line drawing
 		else if (name == "me2d_begin_linedraw")
-			context_->lineDraw().begin();
+			setToolController(&context_->lineDrawController());
 
 		// Begin shape drawing
 		else if (name == "me2d_begin_shapedraw")
-			context_->lineDraw().begin(true);
+			setToolController(&context_->shapeDrawController());
 
 		// Create object
 		else if (name == "me2d_create_object")
 		{
 			// If in lines mode, begin line drawing
 			if (context_->editMode() == Mode::Lines)
-			{
-				context_->lineDraw().setState(LineDraw::State::Line);
-				mouse_state_ = MouseState::LineDraw;
-			}
+				setToolController(&context_->lineDrawController());
 			else
 				context_->edit2D().createObject(mouse_pos_map_);
 		}

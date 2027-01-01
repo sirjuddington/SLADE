@@ -78,6 +78,8 @@
 #include "SLADEMap/MapObjectList/ThingList.h"
 #include "SLADEMap/SLADEMap.h"
 #include "Tools/CurveTool/CurveToolController.h"
+#include "Tools/LineDraw/LineDrawController.h"
+#include "Tools/LineDraw/ShapeDrawController.h"
 #include "Tools/LineSplit/LineSplitController.h"
 #include "Tools/ObjectEdit/ObjectEdit.h"
 #include "Tools/ObjectEdit/ObjectEditController.h"
@@ -348,13 +350,14 @@ MapEditContext::MapEditContext() :
 	edit_2d_      = std::make_unique<Edit2D>(*this);
 	edit_3d_      = std::make_unique<Edit3D>(*this);
 	input_        = std::make_unique<Input>(*this);
-	line_draw_    = std::make_unique<LineDraw>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
 
 	// Controllers
 	line_split_controller_  = std::make_unique<LineSplitController>(*this);
 	curve_tool_controller_  = std::make_unique<CurveToolController>(*this);
 	object_edit_controller_ = std::make_unique<ObjectEditController>(*this);
+	line_draw_controller_   = std::make_unique<LineDrawController>(*this);
+	shape_draw_controller_  = std::make_unique<ShapeDrawController>(*this);
 
 	// Info Overlays
 	info_vertex_ = std::make_unique<VertexInfoOverlay>();
@@ -2279,28 +2282,28 @@ bool MapEditContext::handleAction(string_view id)
 	// Begin line drawing
 	else if (id == "mapw_draw_lines" && mouse_state == Input::MouseState::Normal)
 	{
-		line_draw_->begin();
+		input_->setToolController(line_draw_controller_.get());
 		return true;
 	}
 
 	// Begin line splitting
 	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
 	{
-		input().setToolController(line_split_controller_.get());
+		input_->setToolController(line_split_controller_.get());
 		return true;
 	}
 
 	// Start curve tool
 	else if (id == "mapw_curve_tool" && mouse_state == Input::MouseState::Normal)
 	{
-		input().setToolController(curve_tool_controller_.get());
+		input_->setToolController(curve_tool_controller_.get());
 		return true;
 	}
 
 	// Begin shape drawing
 	else if (id == "mapw_draw_shape" && mouse_state == Input::MouseState::Normal)
 	{
-		line_draw_->begin(true);
+		input_->setToolController(shape_draw_controller_.get());
 		return true;
 	}
 

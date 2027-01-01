@@ -48,7 +48,6 @@ public:
 
 	MapObjectPropsPanel* propsPanel() const { return panel_obj_props_; }
 
-	void showShapeDrawPanel(bool show = true);
 	void showToolPanel(const mapeditor::ToolController* tool, bool show = true);
 
 	// SAction handler
