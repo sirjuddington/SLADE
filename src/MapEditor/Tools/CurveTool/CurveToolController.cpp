@@ -103,6 +103,7 @@ void CurveToolController::activate()
 	}
 
 	curve_tool_->begin(lines);
+	context_->forceRefreshRenderer(true, false);
 }
 
 // -----------------------------------------------------------------------------
@@ -152,6 +153,7 @@ void CurveToolController::apply()
 
 	// Clear the selection, as the previously selected lines have been removed
 	context_->selection().clear();
+	context_->forceRefreshRenderer(true, false);
 }
 
 // -----------------------------------------------------------------------------
@@ -161,6 +163,7 @@ void CurveToolController::cancel()
 {
 	// Cancel the operation
 	curve_tool_->cancel();
+	context_->forceRefreshRenderer(true, false);
 }
 
 // -----------------------------------------------------------------------------

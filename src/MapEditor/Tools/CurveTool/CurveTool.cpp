@@ -79,7 +79,10 @@ static void copySides(
 void CurveTool::begin(const vector<MapLine*>& lines)
 {
 	for (MapLine* line : lines)
+	{
 		curves_.emplace_back(line);
+		line->filter(true);
+	}
 
 	// Pre-calculate the current curves
 	update();
@@ -94,6 +97,7 @@ void CurveTool::apply()
 	for (Curve& curve : curves_)
 	{
 		curve.apply(context_->map());
+		curve.line->filter(false);
 	}
 
 	curves_.clear();
@@ -104,6 +108,9 @@ void CurveTool::apply()
 // -----------------------------------------------------------------------------
 void CurveTool::cancel()
 {
+	for (Curve& curve : curves_)
+		curve.line->filter(false);
+	
 	curves_.clear();
 }
 
@@ -113,9 +120,7 @@ void CurveTool::cancel()
 void CurveTool::update()
 {
 	for (Curve& curve : curves_)
-	{
 		curve.calculatePoints();
-	}
 }
 
 // -----------------------------------------------------------------------------

@@ -24,6 +24,8 @@ namespace mapeditor
 
 		CurveTool* curveTool() const { return curve_tool_.get(); }
 
+		bool showSelection() override { return false; }
+
 		bool canActivate() override;
 		void activate() override;
 
