@@ -38,7 +38,6 @@
 #include "General/Clipboard.h"
 #include "General/KeyBind.h"
 #include "General/SAction.h"
-#include "LineDraw.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"

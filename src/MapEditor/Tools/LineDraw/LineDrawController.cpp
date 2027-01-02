@@ -31,8 +31,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "LineDrawController.h"
+#include "LineDraw.h"
 #include "LineDrawOverlay.h"
-#include "MapEditor/Edit/LineDraw.h"
 #include "MapEditor/MapEditContext.h"
 
 using namespace slade;

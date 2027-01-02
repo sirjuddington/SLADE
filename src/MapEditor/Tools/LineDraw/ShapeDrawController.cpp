@@ -31,8 +31,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "ShapeDrawController.h"
+#include "LineDraw.h"
 #include "LineDrawOverlay.h"
-#include "MapEditor/Edit/LineDraw.h"
 #include "MapEditor/MapEditContext.h"
 #include "ShapeDrawPanel.h"
 

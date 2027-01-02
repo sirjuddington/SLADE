@@ -41,7 +41,6 @@
 #include "Geometry/Geometry.h"
 #include "MCAnimations.h"
 #include "MapEditor/Edit/Input.h"
-#include "MapEditor/Edit/LineDraw.h"
 #include "MapEditor/Edit/MoveObjects.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapClipboardItems.h"
