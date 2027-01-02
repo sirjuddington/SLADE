@@ -70,6 +70,14 @@ void ShapeDrawController::activate()
 }
 
 // -----------------------------------------------------------------------------
+// Deactivates the tool controller
+// -----------------------------------------------------------------------------
+void ShapeDrawController::deactivate()
+{
+	line_draw_->end(false);
+}
+
+// -----------------------------------------------------------------------------
 // Provides the tool overlay
 // -----------------------------------------------------------------------------
 gl::draw2d::ToolOverlay* ShapeDrawController::overlay() const
@@ -102,14 +110,6 @@ bool ShapeDrawController::populateFeatureHelp(vector<string>& help_lines)
 void ShapeDrawController::apply()
 {
 	line_draw_->end(true);
-}
-
-// -----------------------------------------------------------------------------
-// Cancel the changes made by the tool
-// -----------------------------------------------------------------------------
-void ShapeDrawController::cancel()
-{
-	line_draw_->end(false);
 }
 
 // -----------------------------------------------------------------------------

@@ -131,14 +131,6 @@ bool ToolController::populateFeatureHelp(vector<string>& help_lines)
 }
 
 // -----------------------------------------------------------------------------
-// Cancel the operation
-// -----------------------------------------------------------------------------
-void ToolController::cancel()
-{
-	// default implementation does nothing
-}
-
-// -----------------------------------------------------------------------------
 // Handle mouse movement
 // -----------------------------------------------------------------------------
 bool ToolController::mouseMove(int new_x, int new_y)

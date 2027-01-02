@@ -28,6 +28,7 @@ namespace mapeditor
 
 		bool canActivate() override;
 		void activate() override;
+		void deactivate() override;
 
 		gl::draw2d::ToolOverlay* overlay() const override;
 
@@ -37,7 +38,6 @@ namespace mapeditor
 		bool populateFeatureHelp(vector<string>& help_lines) override;
 
 		void apply() override;
-		void cancel() override;
 
 		bool onKeyBindPress(string_view name) override;
 

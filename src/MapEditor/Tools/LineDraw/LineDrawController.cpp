@@ -69,6 +69,14 @@ void LineDrawController::activate()
 }
 
 // -----------------------------------------------------------------------------
+// Deactivates the tool controller
+// -----------------------------------------------------------------------------
+void LineDrawController::deactivate()
+{
+	line_draw_->end(false);
+}
+
+// -----------------------------------------------------------------------------
 // Provides the tool overlay
 // -----------------------------------------------------------------------------
 gl::draw2d::ToolOverlay* LineDrawController::overlay() const
@@ -94,14 +102,6 @@ bool LineDrawController::populateFeatureHelp(vector<string>& help_lines)
 void LineDrawController::apply()
 {
 	line_draw_->end(true);
-}
-
-// -----------------------------------------------------------------------------
-// Cancel the changes made by the tool
-// -----------------------------------------------------------------------------
-void LineDrawController::cancel()
-{
-	line_draw_->end(false);
 }
 
 // -----------------------------------------------------------------------------

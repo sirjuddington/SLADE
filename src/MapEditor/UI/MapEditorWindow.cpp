@@ -1369,8 +1369,8 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	sizer->Add(btn_apply, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
 
 	// Bind additional buttons
-	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().acceptTool(); });
-	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().cancelTool(); });
+	btn_apply->Bind(wxEVT_BUTTON, [](auto&) { editContext().input().acceptTool(); });
+	btn_cancel->Bind(wxEVT_BUTTON, [](auto&) { editContext().input().cancelTool(); });
 
 	// Need to specifically call show on the tool panel when the parent panel is shown
 	// (wx doesn't call it for child windows when the parent is shown)

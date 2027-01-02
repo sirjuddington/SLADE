@@ -26,6 +26,7 @@ public:
 
 	bool canActivate() override;
 	void activate() override;
+	void deactivate() override;
 
 	gl::draw2d::ToolOverlay* overlay() const override;
 
@@ -35,7 +36,6 @@ public:
 	bool populateFeatureHelp(vector<string>& help_lines) override;
 
 	void apply() override;
-	void cancel() override;
 
 	bool mouseMove(int new_x, int new_y) override;
 	bool mouseUp(Input::MouseButton button) override;

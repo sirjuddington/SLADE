@@ -568,13 +568,13 @@ void Input::acceptTool()
 }
 
 // -----------------------------------------------------------------------------
-// Perform accept action on current tool controller, if any
+// Perform cancel action on current tool controller, if any
 // -----------------------------------------------------------------------------
 void Input::cancelTool()
 {
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
 	{
-		tool_controller_->cancel();
+		tool_controller_->deactivate();
 		setMouseState(Input::MouseState::Normal);
 	}
 }

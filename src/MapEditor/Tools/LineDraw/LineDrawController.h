@@ -22,13 +22,13 @@ public:
 	LineDraw& lineDraw() const { return *line_draw_; }
 
 	void activate() override;
+	void deactivate() override;
 
 	gl::draw2d::ToolOverlay* overlay() const override;
 
 	bool populateFeatureHelp(vector<string>& help_lines) override;
 
 	void apply() override;
-	void cancel() override;
 
 	bool mouseDown(Input::MouseButton button, int x, int y, bool double_click = false) override;
 

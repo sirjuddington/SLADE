@@ -82,6 +82,14 @@ void ObjectEditController::activate()
 }
 
 // -----------------------------------------------------------------------------
+// Deactivates the tool controller
+// -----------------------------------------------------------------------------
+void ObjectEditController::deactivate()
+{
+	object_edit_->end(false);
+}
+
+// -----------------------------------------------------------------------------
 // Provides the tool overlay
 // -----------------------------------------------------------------------------
 gl::draw2d::ToolOverlay* ObjectEditController::overlay() const
@@ -119,14 +127,6 @@ bool ObjectEditController::populateFeatureHelp(vector<string>& help_lines)
 void ObjectEditController::apply()
 {
 	object_edit_->end(true);
-}
-
-// -----------------------------------------------------------------------------
-// Cancel the changes made by the tool
-// -----------------------------------------------------------------------------
-void ObjectEditController::cancel()
-{
-	object_edit_->end(false);
 }
 
 // -----------------------------------------------------------------------------

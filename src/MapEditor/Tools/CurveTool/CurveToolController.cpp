@@ -107,6 +107,15 @@ void CurveToolController::activate()
 }
 
 // -----------------------------------------------------------------------------
+// Deactivate the controller
+// -----------------------------------------------------------------------------
+void CurveToolController::deactivate()
+{
+	curve_tool_->cancel();
+	context_->forceRefreshRenderer(true, false);
+}
+
+// -----------------------------------------------------------------------------
 // Provide the overlay
 // -----------------------------------------------------------------------------
 gl::draw2d::ToolOverlay* CurveToolController::overlay() const
@@ -153,16 +162,6 @@ void CurveToolController::apply()
 
 	// Clear the selection, as the previously selected lines have been removed
 	context_->selection().clear();
-	context_->forceRefreshRenderer(true, false);
-}
-
-// -----------------------------------------------------------------------------
-// Cancel the operation
-// -----------------------------------------------------------------------------
-void CurveToolController::cancel()
-{
-	// Cancel the operation
-	curve_tool_->cancel();
 	context_->forceRefreshRenderer(true, false);
 }
 

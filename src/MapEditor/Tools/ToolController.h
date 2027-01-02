@@ -36,7 +36,6 @@ namespace mapeditor
 		virtual bool populateFeatureHelp(vector<string>& help_lines);
 
 		virtual void apply();
-		virtual void cancel();
 
 		virtual bool mouseMove(int new_x, int new_y);
 		virtual bool mouseDown(Input::MouseButton button, int x, int y, bool double_click = false);
