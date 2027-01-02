@@ -36,6 +36,7 @@
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/UI/Dialogs/MapTextureBrowser.h"
+#include "MapEditor/UI/FlatTexPanel.h"
 #include "MapEditor/UI/SectorSpecialPanel.h"
 #include "MapObjectPropsPanel.h"
 #include "OpenGL/Draw2D.h"
@@ -51,152 +52,6 @@
 #include "Utility/StringUtils.h"
 
 using namespace slade;
-
-
-// -----------------------------------------------------------------------------
-// FlatTexCanvas Class
-//
-// A simple opengl canvas to display a texture
-// (will have more advanced functionality later)
-// -----------------------------------------------------------------------------
-class slade::FlatTexCanvas : public GLCanvas
-{
-public:
-	FlatTexCanvas(wxWindow* parent);
-	~FlatTexCanvas() override = default;
-
-	string texName() const { return texname_; }
-	void   setTexture(const string& texture);
-	void   draw() override;
-
-private:
-	unsigned texture_ = 0;
-	string   texname_;
-};
-
-// -----------------------------------------------------------------------------
-// FlatTexCanvas class constructor
-// -----------------------------------------------------------------------------
-FlatTexCanvas::FlatTexCanvas(wxWindow* parent) : GLCanvas(parent, BGStyle::Checkered)
-{
-	// Init variables
-	wxWindow::SetWindowStyleFlag(wxBORDER_SIMPLE);
-	SetInitialSize(FromDIP(wxSize(136, 136)));
-}
-
-// -----------------------------------------------------------------------------
-// Sets the texture to display
-// -----------------------------------------------------------------------------
-void FlatTexCanvas::setTexture(const string& tex)
-{
-	texname_ = tex;
-	if (tex.empty() || tex == "-")
-		texture_ = 0;
-	else
-		texture_ = mapeditor::textureManager()
-					   .flat(tex, game::configuration().featureSupported(game::Feature::MixTexFlats))
-					   .gl_id;
-
-	Refresh();
-}
-
-// -----------------------------------------------------------------------------
-// Draws the canvas content
-// -----------------------------------------------------------------------------
-void FlatTexCanvas::draw()
-{
-	gl::draw2d::Context dc(&view_);
-
-	// Draw texture
-	if (texture_ && texture_ != gl::Texture::missingTexture())
-	{
-		dc.texture = texture_;
-		dc.drawTextureWithin({ 0.0f, 0.0f, dc.viewSize().x, dc.viewSize().y }, 0.0f, 100.0f);
-	}
-	else if (texture_ == gl::Texture::missingTexture())
-	{
-		// Draw unknown icon
-		dc.texture = mapeditor::textureManager().editorImage("thing/unknown").gl_id;
-		dc.colour.set(180, 0, 0);
-		dc.drawTextureWithin({ 0.0f, 0.0f, dc.viewSize().x, dc.viewSize().y }, 0.0f, 0.25f);
-	}
-}
-
-
-// -----------------------------------------------------------------------------
-// FlatComboBox Class
-//
-// A custom combo box that will show a list of flats matching the current text
-// in the control (eg. 'FLAT' will list all flats beginning with FLAT)
-// -----------------------------------------------------------------------------
-class slade::FlatComboBox : public wxComboBox
-{
-public:
-	FlatComboBox(wxWindow* parent) : wxComboBox(parent, -1)
-	{
-		// Init
-		wxArrayString list;
-		list.Add(wxS("-"));
-
-		// Bind events
-		Bind(wxEVT_COMBOBOX_DROPDOWN, &FlatComboBox::onDropDown, this);
-		Bind(wxEVT_COMBOBOX_CLOSEUP, &FlatComboBox::onCloseUp, this);
-		Bind(wxEVT_KEY_DOWN, &FlatComboBox::onKeyDown, this);
-
-		Set(list);
-	}
-
-	~FlatComboBox() override = default;
-
-private:
-	bool list_down_ = false;
-
-	// Called when the dropdown list is expanded
-	void onDropDown(wxCommandEvent& e)
-	{
-		// Get current value
-		auto text = GetValue().Upper().utf8_string();
-
-		// Populate dropdown with matching flat names
-		auto&         textures = mapeditor::textureManager().allFlatsInfo();
-		wxArrayString list;
-		list.Add(wxS("-"));
-		for (auto& texture : textures)
-		{
-			if (strutil::startsWith(texture.short_name, text))
-			{
-				list.Add(wxString::FromUTF8(texture.short_name));
-			}
-			if (game::configuration().featureSupported(game::Feature::LongNames))
-			{
-				if (strutil::startsWith(texture.long_name, text))
-				{
-					list.Add(wxString::FromUTF8(texture.long_name));
-				}
-			}
-		}
-		Set(list); // Why does this clear the text box also?
-		SetValue(wxString::FromUTF8(text));
-
-		e.Skip();
-	}
-
-	// Called when the dropdown list is closed
-	void onCloseUp(wxCommandEvent& e) { list_down_ = false; }
-
-	// Called when a key is pressed within the control
-	void onKeyDown(wxKeyEvent& e)
-	{
-		if (e.GetKeyCode() == WXK_DOWN && !list_down_)
-		{
-			list_down_ = true;
-			Popup();
-		}
-		else
-			e.Skip();
-	}
-};
-
 
 // -----------------------------------------------------------------------------
 //
@@ -243,10 +98,6 @@ SectorPropsPanel::SectorPropsPanel(wxWindow* parent) : PropsPanelBase(parent)
 
 	// Bind events
 	btn_new_tag_->Bind(wxEVT_BUTTON, &SectorPropsPanel::onBtnNewTag, this);
-	fcb_floor_->Bind(wxEVT_TEXT, &SectorPropsPanel::onTextureChanged, this);
-	fcb_ceiling_->Bind(wxEVT_TEXT, &SectorPropsPanel::onTextureChanged, this);
-	gfx_floor_->Bind(wxEVT_LEFT_DOWN, &SectorPropsPanel::onTextureClicked, this);
-	gfx_ceiling_->Bind(wxEVT_LEFT_DOWN, &SectorPropsPanel::onTextureClicked, this);
 }
 
 // -----------------------------------------------------------------------------
@@ -273,13 +124,11 @@ wxPanel* SectorPropsPanel::setupGeneralPanel()
 	// Texture
 	auto gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	framesizer->Add(gb_sizer, lh.sfWithBorder(1).Expand());
-	gb_sizer->Add(gfx_floor_ = new FlatTexCanvas(panel), { 0, 0 }, { 1, 2 }, wxALIGN_CENTER);
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Texture:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(fcb_floor_ = new FlatComboBox(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(ftp_floor_ = new FlatTexPanel(panel, "Floor"), { 0, 0 }, { 1, 2 }, wxEXPAND);
 
 	// Height
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 2, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(text_height_floor_ = new NumberTextCtrl(panel), { 2, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
+	gb_sizer->Add(text_height_floor_ = new NumberTextCtrl(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
 
 	gb_sizer->AddGrowableCol(1, 1);
 
@@ -292,13 +141,11 @@ wxPanel* SectorPropsPanel::setupGeneralPanel()
 	// Texture
 	gb_sizer = new wxGridBagSizer(lh.pad(), lh.pad());
 	framesizer->Add(gb_sizer, lh.sfWithBorder(1).Expand());
-	gb_sizer->Add(gfx_ceiling_ = new FlatTexCanvas(panel), { 0, 0 }, { 1, 2 }, wxALIGN_CENTER);
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Texture:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(fcb_ceiling_ = new FlatComboBox(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(ftp_ceiling_ = new FlatTexPanel(panel, "Ceiling"), { 0, 0 }, { 1, 2 }, wxEXPAND);
 
 	// Height
-	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 2, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
-	gb_sizer->Add(text_height_ceiling_ = new NumberTextCtrl(panel), { 2, 1 }, { 1, 1 }, wxEXPAND);
+	gb_sizer->Add(new wxStaticText(panel, -1, wxS("Height:")), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL);
+	gb_sizer->Add(text_height_ceiling_ = new NumberTextCtrl(panel), { 1, 1 }, { 1, 1 }, wxEXPAND);
 
 	gb_sizer->AddGrowableCol(1, 1);
 
@@ -374,15 +221,13 @@ void SectorPropsPanel::openObjects(vector<MapObject*>& objects)
 	// Floor texture
 	if (MapObject::multiStringProperty(objects, "texturefloor", sval))
 	{
-		gfx_floor_->setTexture(sval);
-		fcb_floor_->SetValue(wxString::FromUTF8(sval));
+		ftp_floor_->setTexture(sval);
 	}
 
 	// Ceiling texture
 	if (MapObject::multiStringProperty(objects, "textureceiling", sval))
 	{
-		gfx_ceiling_->setTexture(sval);
-		fcb_ceiling_->SetValue(wxString::FromUTF8(sval));
+		ftp_ceiling_->setTexture(sval);
 	}
 
 	// Floor height
@@ -429,12 +274,12 @@ void SectorPropsPanel::applyChanges()
 			sector->setIntProperty("special", panel_special_->selectedSpecial());
 
 		// Floor texture
-		if (!fcb_floor_->GetValue().IsEmpty())
-			sector->setFloorTexture(fcb_floor_->GetValue().utf8_string());
+		if (!ftp_floor_->texture().empty())
+			sector->setFloorTexture(ftp_floor_->texture());
 
 		// Ceiling texture
-		if (!fcb_ceiling_->GetValue().IsEmpty())
-			sector->setCeilingTexture(fcb_ceiling_->GetValue().utf8_string());
+		if (!ftp_ceiling_->texture().empty())
+			sector->setCeilingTexture(ftp_ceiling_->texture());
 
 		// Floor height
 		if (!text_height_floor_->GetValue().IsEmpty())
@@ -466,53 +311,6 @@ void SectorPropsPanel::applyChanges()
 
 // ReSharper disable CppMemberFunctionMayBeConst
 // ReSharper disable CppParameterMayBeConstPtrOrRef
-
-// -----------------------------------------------------------------------------
-// Called when a texture name is changed
-// -----------------------------------------------------------------------------
-void SectorPropsPanel::onTextureChanged(wxCommandEvent& e)
-{
-	// Floor
-	if (e.GetEventObject() == fcb_floor_)
-		gfx_floor_->setTexture(fcb_floor_->GetValue().utf8_string());
-
-	// Ceiling
-	else if (e.GetEventObject() == fcb_ceiling_)
-		gfx_ceiling_->setTexture(fcb_ceiling_->GetValue().utf8_string());
-
-	e.Skip();
-}
-
-// -----------------------------------------------------------------------------
-// Called when a texture canvas is clicked
-// -----------------------------------------------------------------------------
-void SectorPropsPanel::onTextureClicked(wxMouseEvent& e)
-{
-	// Get canvas
-	FlatTexCanvas* tc = nullptr;
-	FlatComboBox*  cb = nullptr;
-	if (e.GetEventObject() == gfx_floor_)
-	{
-		tc = gfx_floor_;
-		cb = fcb_floor_;
-	}
-	else if (e.GetEventObject() == gfx_ceiling_)
-	{
-		tc = gfx_ceiling_;
-		cb = fcb_ceiling_;
-	}
-
-	if (!tc)
-	{
-		e.Skip();
-		return;
-	}
-
-	// Browse
-	MapTextureBrowser browser(this, mapeditor::TextureType::Flat, tc->texName(), &mapeditor::editContext().map());
-	if (browser.ShowModal() == wxID_OK && browser.selectedItem())
-		cb->SetValue(wxString::FromUTF8(browser.selectedItem()->name()));
-}
 
 // -----------------------------------------------------------------------------
 // Called when the 'New Tag' button is clicked

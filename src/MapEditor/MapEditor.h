@@ -69,6 +69,9 @@ void showShapeDrawPanel(bool show = true);
 void showToolPanel(ToolController* tool, bool show = true);
 void showObjectEditPanel(bool show = true, ObjectEditGroup* group = nullptr);
 
+// Additional tools
+void makeDoors();
+
 // Browser
 string browseTexture(
 	string_view init_texture,

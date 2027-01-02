@@ -36,6 +36,8 @@
 #include "ItemSelection.h"
 #include "MapBackupManager.h"
 #include "MapEditContext.h"
+#include "MapEditor/Edit/DoorMaker.h"
+#include "MapEditor/UI/Dialogs/DoorMakerDialog.h"
 #include "MapEditor/UI/Dialogs/MapTextureBrowser.h"
 #include "MapEditor/UI/Dialogs/ThingTypeBrowser.h"
 #include "MapEditor/UI/PropsPanel/LinePropsPanel.h"
@@ -68,6 +70,8 @@ MapDesc                    current_map_desc;
 MapEditorWindow*           map_window;
 MapBackupManager           backup_manager;
 } // namespace slade::mapeditor
+
+EXTERN_CVAR(Bool, door_apply_actions)
 
 
 // -----------------------------------------------------------------------------
@@ -235,6 +239,54 @@ void mapeditor::showToolPanel(ToolController* tool, bool show)
 void mapeditor::showObjectEditPanel(bool show, ObjectEditGroup* group)
 {
 	map_window->showObjectEditPanel(show, group);
+}
+
+// -----------------------------------------------------------------------------
+// Show the door maker dialog and applies the doors (except when cancelled)
+// -----------------------------------------------------------------------------
+void mapeditor::makeDoors()
+{
+	std::vector<MapSector*> sectors = editContext().selection().selectedSectors();
+
+	if (sectors.empty())
+		return;
+
+	DoorMaker door_maker(editContext(), sectors);
+	if (door_maker.haveNeedleLines())
+	{
+		// We have found needle lines in the sectors.
+		// Notify the user these will be ignored and ask for permission
+		if (wxMessageBox(
+				wxS("Selected sectors contain needle lines, which will be ignored. Proceed?"),
+				wxS("Proceed?"),
+				wxICON_WARNING | wxYES_NO | wxCANCEL | wxNO_DEFAULT)
+			!= wxYES)
+			return;
+	}
+
+	DoorMakerDialog dialog(map_window);
+	if (dialog.ShowModal() == wxID_OK)
+	{
+		if (door_apply_actions && door_maker.haveSpecials())
+		{
+			// We have found set specials on the selected sectors
+			// and the user has selected application of action specials.
+			// Ask for confirmation.
+			if (wxMessageBox(
+					wxS("Selected sectors already have specials associated. Overwrite?"),
+					wxS("Proceed?"),
+					wxICON_WARNING | wxYES_NO | wxCANCEL | wxNO_DEFAULT)
+				!= wxYES)
+				return;
+		}
+
+		editContext().beginUndoRecord("Make Door(s)", true, false, false);
+		door_maker.makeDoors(mapeditor::editContext().map());
+		editContext().endUndoRecord();
+
+		// Editor message
+		editContext().addEditorMessage(fmt::format("Made {} doors", sectors.size()));
+	}
 }
 
 // -----------------------------------------------------------------------------

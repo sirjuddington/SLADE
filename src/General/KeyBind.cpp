@@ -715,6 +715,7 @@ void KeyBind::initBinds()
 	addBind("me2d_sector_change_texture", Keypress("T", KPM_CTRL), "Change texture(s)", group);
 	addBind("me2d_sector_join", Keypress("J"), "Join sectors", group);
 	addBind("me2d_sector_join_keep", Keypress("J", KPM_SHIFT), "Join sectors (keep lines)", group);
+	addBind("me2d_sector_make_doors", Keypress("D", KPM_CTRL | KPM_SHIFT), "Make door(s) from sector(s)", group);
 
 	// Map Editor 2D Things mode (me2d_thing*)
 	group = "Map Editor 2D Things Mode";

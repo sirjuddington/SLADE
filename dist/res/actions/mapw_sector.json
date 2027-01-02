@@ -21,5 +21,11 @@
     "text": "Join Sectors",
     "help_text": "Join the currently selected sectors together, keeping all lines",
     "shortcut": "kb:me2d_sector_join_keep"
+  },
+  "mapw_sector_make_doors": {
+    "text": "Make Door(s)",
+    "icon": "door_tool",
+    "help_text": "Create doors out of the selected sectors",
+    "shortcut": "kb:me2d_sector_make_doors"
   }
 }
