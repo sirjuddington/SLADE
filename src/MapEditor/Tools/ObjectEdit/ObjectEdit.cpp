@@ -35,18 +35,15 @@
 #include "Main.h"
 #include "ObjectEdit.h"
 #include "Geometry/Geometry.h"
-#include "MapEditor/Edit/Input.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/Renderer/Renderer.h"
-#include "OpenGL/View.h"
 #include "SLADEMap/MapObject/MapLine.h"
 #include "SLADEMap/MapObject/MapSector.h"
 #include "SLADEMap/MapObject/MapThing.h"
 #include "SLADEMap/MapObject/MapVertex.h"
 #include "SLADEMap/SLADEMap.h"
-#include "UI/UI.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -723,103 +720,6 @@ void ObjectEdit::end(bool accept) const
 
 		context_->endUndoRecord(merge || !map_merge_undo_step);
 	}
-	
+
 	context_->renderer().forceUpdate(true, false);
-}
-
-// -----------------------------------------------------------------------------
-// Determines the current object edit state depending on the mouse cursor
-// position relative to the object edit bounding box
-// -----------------------------------------------------------------------------
-void ObjectEdit::determineState()
-{
-	// Get object edit bbox
-	auto bbox     = group_.bbox();
-	int  bbox_pad = 8;
-	int  left     = context_->renderer().view().screenX(bbox.min.x) - bbox_pad;
-	int  right    = context_->renderer().view().screenX(bbox.max.x) + bbox_pad;
-	int  top      = context_->renderer().view().screenY(bbox.max.y) - bbox_pad;
-	int  bottom   = context_->renderer().view().screenY(bbox.min.y) + bbox_pad;
-	rotating_     = context_->input().ctrlDown();
-
-	// Check if mouse is outside the bbox
-	auto mouse_pos = context_->input().mousePos();
-	if (mouse_pos.x < left || mouse_pos.x > right || mouse_pos.y < top || mouse_pos.y > bottom)
-	{
-		// Outside bbox
-		state_ = State::None;
-		context_->setCursor(ui::MouseCursor::Normal);
-		return;
-	}
-
-	// Left side
-	if (mouse_pos.x < left + bbox_pad && bbox.width() > 0)
-	{
-		// Top left
-		if (mouse_pos.y < top + bbox_pad && bbox.height() > 0)
-		{
-			state_ = State::TopLeft;
-			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNWSE);
-		}
-
-		// Bottom left
-		else if (mouse_pos.y > bottom - bbox_pad && bbox.height() > 0)
-		{
-			state_ = State::BottomLeft;
-			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNESW);
-		}
-
-		// Left
-		else if (!rotating_)
-		{
-			state_ = State::Left;
-			context_->setCursor(ui::MouseCursor::SizeWE);
-		}
-	}
-
-	// Right side
-	else if (mouse_pos.x > right - bbox_pad && bbox.width() > 0)
-	{
-		// Top right
-		if (mouse_pos.y < top + bbox_pad && bbox.height() > 0)
-		{
-			state_ = State::TopRight;
-			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNESW);
-		}
-
-		// Bottom right
-		else if (mouse_pos.y > bottom - bbox_pad && bbox.height() > 0)
-		{
-			state_ = State::BottomRight;
-			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNWSE);
-		}
-
-		// Right
-		else if (!rotating_)
-		{
-			state_ = State::Right;
-			context_->setCursor(ui::MouseCursor::SizeWE);
-		}
-	}
-
-	// Top
-	else if (mouse_pos.y < top + bbox_pad && bbox.height() > 0 && !rotating_)
-	{
-		state_ = State::Top;
-		context_->setCursor(ui::MouseCursor::SizeNS);
-	}
-
-	// Bottom
-	else if (mouse_pos.y > bottom - bbox_pad && bbox.height() > 0 && !rotating_)
-	{
-		state_ = State::Bottom;
-		context_->setCursor(ui::MouseCursor::SizeNS);
-	}
-
-	// Middle
-	else
-	{
-		state_ = rotating_ ? State::None : State::Move;
-		context_->setCursor(rotating_ ? ui::MouseCursor::Normal : ui::MouseCursor::Move);
-	}
 }

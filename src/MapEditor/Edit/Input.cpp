@@ -532,9 +532,7 @@ void Input::setToolController(ToolController* delegate)
 
 	// Activate the tool overlay, if any
 	if (auto* overlay = tool_controller_->overlay())
-	{
 		context_->renderer().setToolOverlay(overlay);
-	}
 
 	// Activate the tool pane, if any
 	mapeditor::showToolPanel(tool_controller_);

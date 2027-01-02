@@ -33,10 +33,13 @@
 #include "ObjectEditController.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
+#include "MapEditor/Renderer/Renderer.h"
 #include "ObjectEdit.h"
 #include "ObjectEditOverlay.h"
 #include "ObjectEditPanel.h"
 #include "OpenGL/LineBuffer.h"
+#include "OpenGL/View.h"
+#include "UI/UI.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -137,11 +140,11 @@ bool ObjectEditController::mouseMove(int new_x, int new_y)
 	auto& input = context_->input();
 
 	// Do dragging if left mouse is down
-	if (input.mouseButtonDown(Input::MouseButton::Left) && object_edit_->state() != ObjectEdit::State::None)
+	if (input.mouseButtonDown(Input::MouseButton::Left) && state_ != State::None)
 	{
 		auto& group = object_edit_->group();
 
-		if (object_edit_->rotating())
+		if (rotating_)
 		{
 			// Rotate
 			group.doRotate(input.mouseDownPosMap(), input.mousePosMap(), !input.shiftDown());
@@ -160,7 +163,7 @@ bool ObjectEditController::mouseMove(int new_x, int new_y)
 				yoff = context_->snapToGrid(yoff);
 			}
 
-			if (object_edit_->state() == ObjectEdit::State::Move)
+			if (state_ == State::Move)
 			{
 				// Move objects
 				group.doMove(xoff, yoff);
@@ -169,19 +172,13 @@ bool ObjectEditController::mouseMove(int new_x, int new_y)
 			else
 			{
 				// Scale objects
-				group.doScale(
-					xoff,
-					yoff,
-					object_edit_->stateLeft(false),
-					object_edit_->stateTop(false),
-					object_edit_->stateRight(false),
-					object_edit_->stateBottom(false));
+				group.doScale(xoff, yoff, stateLeft(false), stateTop(false), stateRight(false), stateBottom(false));
 				signals_.config_changed();
 			}
 		}
 	}
 	else
-		object_edit_->determineState();
+		determineState();
 
 	return false;
 }
@@ -205,4 +202,102 @@ bool ObjectEditController::onKeyBindPress(string_view name)
 		context_->input().cancelTool();
 
 	return true;
+}
+
+// -----------------------------------------------------------------------------
+// Determines the current object edit state depending on the mouse cursor
+// position relative to the object edit bounding box
+// -----------------------------------------------------------------------------
+void ObjectEditController::determineState()
+{
+	// Get object edit bbox
+	auto  bbox     = object_edit_->group().bbox();
+	int   bbox_pad = 8;
+	auto& view     = context_->renderer().view();
+	int   left     = view.screenX(bbox.min.x) - bbox_pad;
+	int   right    = view.screenX(bbox.max.x) + bbox_pad;
+	int   top      = view.screenY(bbox.max.y) - bbox_pad;
+	int   bottom   = view.screenY(bbox.min.y) + bbox_pad;
+	rotating_      = context_->input().ctrlDown();
+
+	// Check if mouse is outside the bbox
+	auto mouse_pos = context_->input().mousePos();
+	if (mouse_pos.x < left || mouse_pos.x > right || mouse_pos.y < top || mouse_pos.y > bottom)
+	{
+		// Outside bbox
+		state_ = State::None;
+		context_->setCursor(ui::MouseCursor::Normal);
+		return;
+	}
+
+	// Left side
+	if (mouse_pos.x < left + bbox_pad && bbox.width() > 0)
+	{
+		// Top left
+		if (mouse_pos.y < top + bbox_pad && bbox.height() > 0)
+		{
+			state_ = State::TopLeft;
+			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNWSE);
+		}
+
+		// Bottom left
+		else if (mouse_pos.y > bottom - bbox_pad && bbox.height() > 0)
+		{
+			state_ = State::BottomLeft;
+			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNESW);
+		}
+
+		// Left
+		else if (!rotating_)
+		{
+			state_ = State::Left;
+			context_->setCursor(ui::MouseCursor::SizeWE);
+		}
+	}
+
+	// Right side
+	else if (mouse_pos.x > right - bbox_pad && bbox.width() > 0)
+	{
+		// Top right
+		if (mouse_pos.y < top + bbox_pad && bbox.height() > 0)
+		{
+			state_ = State::TopRight;
+			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNESW);
+		}
+
+		// Bottom right
+		else if (mouse_pos.y > bottom - bbox_pad && bbox.height() > 0)
+		{
+			state_ = State::BottomRight;
+			context_->setCursor(rotating_ ? ui::MouseCursor::Cross : ui::MouseCursor::SizeNWSE);
+		}
+
+		// Right
+		else if (!rotating_)
+		{
+			state_ = State::Right;
+			context_->setCursor(ui::MouseCursor::SizeWE);
+		}
+	}
+
+	// Top
+	else if (mouse_pos.y < top + bbox_pad && bbox.height() > 0 && !rotating_)
+	{
+		state_ = State::Top;
+		context_->setCursor(ui::MouseCursor::SizeNS);
+	}
+
+	// Bottom
+	else if (mouse_pos.y > bottom - bbox_pad && bbox.height() > 0 && !rotating_)
+	{
+		state_ = State::Bottom;
+		context_->setCursor(ui::MouseCursor::SizeNS);
+	}
+
+	// Middle
+	else
+	{
+		state_ = rotating_ ? State::None : State::Move;
+		context_->setCursor(rotating_ ? ui::MouseCursor::Normal : ui::MouseCursor::Move);
+	}
 }

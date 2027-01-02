@@ -14,6 +14,20 @@ class ObjectEdit;
 class ObjectEditController : public ToolController
 {
 public:
+	enum class State
+	{
+		None,
+		Move,
+		Left,
+		Right,
+		Top,
+		Bottom,
+		TopLeft,
+		BottomLeft,
+		TopRight,
+		BottomRight,
+	};
+
 	ObjectEditController(MapEditContext& context);
 	~ObjectEditController() override;
 
@@ -21,6 +35,8 @@ public:
 	string toolID() const override { return "object_edit"; }
 
 	ObjectEdit& objectEdit() const { return *object_edit_; }
+	State       state() const { return state_; }
+	bool        rotating() const { return rotating_; }
 
 	bool showSelection() override { return false; }
 
@@ -44,5 +60,43 @@ public:
 private:
 	unique_ptr<ObjectEdit>                    object_edit_;
 	unique_ptr<gl::draw2d::ObjectEditOverlay> overlay_;
+
+	// State
+	State state_    = State::None;
+	bool  rotating_ = false;
+
+	void determineState();
+
+	bool stateLeft(bool move) const
+	{
+		return state_ == State::Left
+			   || state_ == State::TopLeft
+			   || state_ == State::BottomLeft
+			   || (move && state_ == State::Move);
+	}
+
+	bool stateTop(bool move) const
+	{
+		return state_ == State::Top
+			   || state_ == State::TopLeft
+			   || state_ == State::TopRight
+			   || (move && state_ == State::Move);
+	}
+
+	bool stateRight(bool move) const
+	{
+		return state_ == State::Right
+			   || state_ == State::TopRight
+			   || state_ == State::BottomRight
+			   || (move && state_ == State::Move);
+	}
+
+	bool stateBottom(bool move) const
+	{
+		return state_ == State::Bottom
+			   || state_ == State::BottomRight
+			   || state_ == State::BottomLeft
+			   || (move && state_ == State::Move);
+	}
 };
 } // namespace slade::mapeditor

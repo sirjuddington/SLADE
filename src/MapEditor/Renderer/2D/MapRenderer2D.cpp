@@ -313,7 +313,6 @@ void MapRenderer2D::renderPasteThings(gl::draw2d::Context& dc, const vector<MapT
 // -----------------------------------------------------------------------------
 void MapRenderer2D::renderObjectEditGroup(gl::draw2d::Context& dc, const ObjectEditGroup* group) const
 {
-	// Simple test
 	vector<Vec2d> vertex_points;
 	group->putVerticesToDraw(vertex_points);
 	vector<ObjectEditGroup::Line> lines;

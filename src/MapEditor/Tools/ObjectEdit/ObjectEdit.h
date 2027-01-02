@@ -84,66 +84,15 @@ private:
 class ObjectEdit
 {
 public:
-	enum class State
-	{
-		None,
-		Move,
-		Left,
-		Right,
-		Top,
-		Bottom,
-		TopLeft,
-		BottomLeft,
-		TopRight,
-		BottomRight,
-	};
-
-	ObjectEdit(mapeditor::MapEditContext& context) : context_{ &context } {}
+	ObjectEdit(MapEditContext& context) : context_{ &context } {}
 
 	ObjectEditGroup& group() { return group_; }
-	State            state() const { return state_; }
-	bool             rotating() const { return rotating_; }
-
-	bool stateLeft(bool move) const
-	{
-		return state_ == State::Left
-			   || state_ == State::TopLeft
-			   || state_ == State::BottomLeft
-			   || (move && state_ == State::Move);
-	}
-
-	bool stateTop(bool move) const
-	{
-		return state_ == State::Top
-			   || state_ == State::TopLeft
-			   || state_ == State::TopRight
-			   || (move && state_ == State::Move);
-	}
-
-	bool stateRight(bool move) const
-	{
-		return state_ == State::Right
-			   || state_ == State::TopRight
-			   || state_ == State::BottomRight
-			   || (move && state_ == State::Move);
-	}
-
-	bool stateBottom(bool move) const
-	{
-		return state_ == State::Bottom
-			   || state_ == State::BottomRight
-			   || state_ == State::BottomLeft
-			   || (move && state_ == State::Move);
-	}
 
 	bool begin();
 	void end(bool accept) const;
-	void determineState();
 
 private:
-	mapeditor::MapEditContext* context_;
-	ObjectEditGroup            group_;
-	State                      state_    = State::None;
-	bool                       rotating_ = false;
+	MapEditContext* context_;
+	ObjectEditGroup group_;
 };
 } // namespace slade::mapeditor

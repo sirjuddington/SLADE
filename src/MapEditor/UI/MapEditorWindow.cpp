@@ -1350,7 +1350,7 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 
 	if (!tool_panel)
 	{
-		// The tool does not have a panel -> Why were we calld?
+		// The tool does not have a panel -> Why were we called?
 		log::warning("Trying to install tool panel for tool {}, which does not provide one", tool->toolName());
 		panel->Destroy();
 		return;
@@ -1372,8 +1372,8 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	btn_apply->Bind(wxEVT_BUTTON, [](auto&) { editContext().input().acceptTool(); });
 	btn_cancel->Bind(wxEVT_BUTTON, [](auto&) { editContext().input().cancelTool(); });
 
-	// Need to specifically call show on the tool panel when the parent panel is shown
-	// (wx doesn't call it for child windows when the parent is shown)
+	// Need to specifically call show on the tool panel when the parent panel is
+	// shown (wx doesn't call it for child windows when the parent is shown)
 	panel->Bind(
 		wxEVT_SHOW,
 		[tool_panel](auto& e)

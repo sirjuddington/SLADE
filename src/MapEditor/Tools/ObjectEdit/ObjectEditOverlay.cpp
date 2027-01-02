@@ -66,16 +66,15 @@ ObjectEditOverlay::ObjectEditOverlay(mapeditor::ObjectEditController& controller
 // -----------------------------------------------------------------------------
 void ObjectEditOverlay::drawOverlay(Context& dc) const
 {
-	using State = mapeditor::ObjectEdit::State;
+	using State = mapeditor::ObjectEditController::State;
 
 	auto& group       = controller_->objectEdit().group();
-	auto  edit_state  = controller_->objectEdit().state();
+	auto  edit_state  = controller_->state();
 	auto  context     = controller_->context();
 	auto& renderer    = context->renderer();
 	auto& renderer_2d = context->renderer().renderer2D();
 
 	// Map objects
-	// TODO: See if it's feasible to move this here
 	renderer_2d.renderObjectEditGroup(dc, &group);
 
 	// Bounding box
@@ -93,7 +92,7 @@ void ObjectEditOverlay::drawOverlay(Context& dc) const
 	dc.line_thickness = 2.0f;
 	setBlend(dc.blend);
 
-	if (controller_->objectEdit().rotating())
+	if (controller_->rotating())
 	{
 		// Rotate
 
