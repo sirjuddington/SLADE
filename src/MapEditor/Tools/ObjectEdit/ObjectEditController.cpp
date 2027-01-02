@@ -94,16 +94,7 @@ gl::draw2d::ToolOverlay* ObjectEditController::overlay() const
 // -----------------------------------------------------------------------------
 wxWindow* ObjectEditController::createToolPanel(wxWindow* parent)
 {
-	panel_ = new ObjectEditPanel(parent, *this);
-	return panel_;
-}
-
-// -----------------------------------------------------------------------------
-// Initializes the tool panel before being shown
-// -----------------------------------------------------------------------------
-void ObjectEditController::initToolPanel() const
-{
-	panel_->init(&object_edit_->group());
+	return new ObjectEditPanel(parent, *this);
 }
 
 // -----------------------------------------------------------------------------
@@ -154,7 +145,7 @@ bool ObjectEditController::mouseMove(int new_x, int new_y)
 		{
 			// Rotate
 			group.doRotate(input.mouseDownPosMap(), input.mousePosMap(), !input.shiftDown());
-			panel_->update(&group, true);
+			signals_.config_changed();
 		}
 		else
 		{
@@ -173,7 +164,7 @@ bool ObjectEditController::mouseMove(int new_x, int new_y)
 			{
 				// Move objects
 				group.doMove(xoff, yoff);
-				panel_->update(&group);
+				signals_.config_changed();
 			}
 			else
 			{
@@ -185,7 +176,7 @@ bool ObjectEditController::mouseMove(int new_x, int new_y)
 					object_edit_->stateTop(false),
 					object_edit_->stateRight(false),
 					object_edit_->stateBottom(false));
-				panel_->update(&group);
+				signals_.config_changed();
 			}
 		}
 	}

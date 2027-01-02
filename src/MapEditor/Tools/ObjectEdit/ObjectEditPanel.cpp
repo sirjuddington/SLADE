@@ -84,6 +84,10 @@ ObjectEditPanel::ObjectEditPanel(wxWindow* parent, ObjectEditController& control
 	cb_mirror_x_->Bind(wxEVT_CHECKBOX, &ObjectEditPanel::onBtnPreviewClicked, this);
 	cb_mirror_y_->Bind(wxEVT_CHECKBOX, &ObjectEditPanel::onBtnPreviewClicked, this);
 
+	// Update controls when the configuration changes
+	sc_config_changed_ = controller_->signals().config_changed.connect([this]
+																	   { update(&controller_->objectEdit().group()); });
+
 	// Init layout
 	wxWindowBase::Layout();
 }
@@ -117,7 +121,7 @@ void ObjectEditPanel::init(const ObjectEditGroup* group)
 // -----------------------------------------------------------------------------
 // Updates the panel with values from [group]
 // -----------------------------------------------------------------------------
-void ObjectEditPanel::update(const ObjectEditGroup* group, bool lock_rotation) const
+void ObjectEditPanel::update(const ObjectEditGroup* group) const
 {
 	auto   bbox   = group->bbox();
 	int    xoff   = bbox.midX() - old_x_;
@@ -130,6 +134,15 @@ void ObjectEditPanel::update(const ObjectEditGroup* group, bool lock_rotation) c
 	text_scalex_->SetValue(WX_FMT("{}", static_cast<int>(100 * xscale)));
 	text_scaley_->SetValue(WX_FMT("{}", static_cast<int>(100 * yscale)));
 	combo_rotation_->SetValue(WX_FMT("{:1.2f}", group->rotation()));
+}
+
+// -----------------------------------------------------------------------------
+// Called when the panel is shown or hidden
+// -----------------------------------------------------------------------------
+bool ObjectEditPanel::Show(bool show)
+{
+	init(&controller_->objectEdit().group());
+	return wxPanel::Show(show);
 }
 
 // -----------------------------------------------------------------------------

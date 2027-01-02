@@ -15,7 +15,9 @@ public:
 	~ObjectEditPanel() override = default;
 
 	void init(const mapeditor::ObjectEditGroup* group);
-	void update(const mapeditor::ObjectEditGroup* group, bool lock_rotation = false) const;
+	void update(const mapeditor::ObjectEditGroup* group) const;
+
+	bool Show(bool show) override;
 
 private:
 	mapeditor::ObjectEditController* controller_ = nullptr;
@@ -33,6 +35,8 @@ private:
 	double old_y_      = 0;
 	double old_width_  = 0;
 	double old_height_ = 0;
+
+	sigslot::scoped_connection sc_config_changed_;
 
 	void setupLayout();
 	void onBtnPreviewClicked(wxCommandEvent& e);

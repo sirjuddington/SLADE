@@ -111,14 +111,6 @@ wxWindow* ToolController::createToolPanel(wxWindow* parent)
 }
 
 // -----------------------------------------------------------------------------
-// Initialize the tool panel before it is shown
-// -----------------------------------------------------------------------------
-void ToolController::initToolPanel() const
-{
-	// Default implementation does nothing
-}
-
-// -----------------------------------------------------------------------------
 // Apply the changes introduced
 // -----------------------------------------------------------------------------
 void ToolController::apply()

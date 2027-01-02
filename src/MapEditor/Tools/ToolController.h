@@ -32,7 +32,6 @@ namespace mapeditor
 
 		virtual bool      hasToolPanel() const;
 		virtual wxWindow* createToolPanel(wxWindow* parent);
-		virtual void      initToolPanel() const;
 
 		virtual bool populateFeatureHelp(vector<string>& help_lines);
 

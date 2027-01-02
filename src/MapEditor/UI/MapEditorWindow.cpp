@@ -1046,8 +1046,6 @@ void MapEditorWindow::showToolPanel(const ToolController* tool, bool show)
 	double top = editContext().renderer().view().canvasY(0);
 
 	// Enable/disable panel
-	if (show)
-		tool->initToolPanel();
 	p_inf.Show(show);
 
 	// Update layout
@@ -1373,6 +1371,16 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	// Bind additional buttons
 	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().acceptTool(); });
 	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().cancelTool(); });
+
+	// Need to specifically call show on the tool panel when the parent panel is shown
+	// (wx doesn't call it for child windows when the parent is shown)
+	panel->Bind(
+		wxEVT_SHOW,
+		[tool_panel](auto& e)
+		{
+			tool_panel->Show(e.IsShown());
+			e.Skip();
+		});
 
 	panel->Layout();
 

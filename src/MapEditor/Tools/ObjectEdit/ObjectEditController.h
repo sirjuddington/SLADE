@@ -2,10 +2,6 @@
 
 #include "MapEditor/Tools/ToolController.h"
 
-namespace slade
-{
-class ObjectEditPanel;
-}
 namespace slade::gl::draw2d
 {
 class ObjectEditOverlay;
@@ -35,7 +31,6 @@ public:
 
 	bool      hasToolPanel() const override { return true; }
 	wxWindow* createToolPanel(wxWindow* parent) override;
-	void      initToolPanel() const override;
 
 	bool populateFeatureHelp(vector<string>& help_lines) override;
 
@@ -49,6 +44,5 @@ public:
 private:
 	unique_ptr<ObjectEdit>                    object_edit_;
 	unique_ptr<gl::draw2d::ObjectEditOverlay> overlay_;
-	ObjectEditPanel*                          panel_ = nullptr;
 };
 } // namespace slade::mapeditor
