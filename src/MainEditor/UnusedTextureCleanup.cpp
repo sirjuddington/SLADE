@@ -471,7 +471,7 @@ void UnusedTextureCleanup::loadTextureXLists()
 	// Find/load PNAMES
 	patch_table_ = std::make_unique<PatchTable>();
 	pnames_      = archive_->findLast({ .match_type = EntryType::fromId("pnames") });
-	if (!pnames_)
+	if (!pnames_ && base_resource)
 		pnames_ = base_resource->findLast({ .match_type = EntryType::fromId("pnames") });
 	if (pnames_)
 		patch_table_->loadPNAMES(pnames_);
@@ -487,6 +487,8 @@ void UnusedTextureCleanup::loadTextureXLists()
 			texturex_.push_back({ .tx_entry = entry, .tx_list = std::move(tx_list) });
 
 	// Read all base resource texture names
+	if (!base_resource)
+		return;
 	for (auto entry : base_resource->findAll({ .match_type = EntryType::fromId("texturex") }))
 		if (const auto tx_list = std::make_unique<TextureXList>(); tx_list->readTEXTUREXData(entry, *patch_table_))
 			for (const auto& tex : tx_list->textures())
