@@ -22,6 +22,9 @@ namespace mapeditor
 		string toolName() const override { return "Curve Tool"; }
 		string toolID() const override { return "curve"; }
 
+		string keybindID() const override { return "me2d_curve_tool"; }
+		string actionID() const override { return "mapw_curve_tool"; }
+
 		CurveTool* curveTool() const { return curve_tool_.get(); }
 
 		bool showSelection() override { return false; }

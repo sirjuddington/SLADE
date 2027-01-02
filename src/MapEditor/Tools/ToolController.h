@@ -20,6 +20,9 @@ namespace mapeditor
 		virtual string toolName() const = 0;
 		virtual string toolID() const   = 0;
 
+		virtual string keybindID() const { return ""; }
+		virtual string actionID() const { return ""; }
+
 		MapEditContext* context() const { return context_; }
 
 		virtual bool showSelection();

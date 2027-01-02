@@ -62,6 +62,15 @@ ShapeDrawController::ShapeDrawController(MapEditContext& context) :
 ShapeDrawController::~ShapeDrawController() {}
 
 // -----------------------------------------------------------------------------
+// Check if the controller can be activated
+// -----------------------------------------------------------------------------
+bool ShapeDrawController::canActivate()
+{
+	// Need to be in normal mouse state
+	return context_->input().mouseState() == Input::MouseState::Normal;
+}
+
+// -----------------------------------------------------------------------------
 // Activates the tool controller
 // -----------------------------------------------------------------------------
 void ShapeDrawController::activate()

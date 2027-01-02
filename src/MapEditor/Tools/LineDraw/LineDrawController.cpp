@@ -61,6 +61,15 @@ LineDrawController::LineDrawController(MapEditContext& context) :
 LineDrawController::~LineDrawController() {}
 
 // -----------------------------------------------------------------------------
+// Check if the controller can be activated
+// -----------------------------------------------------------------------------
+bool LineDrawController::canActivate()
+{
+	// Need to be in normal mouse state
+	return context_->input().mouseState() == Input::MouseState::Normal;
+}
+
+// -----------------------------------------------------------------------------
 // Activates the tool controller
 // -----------------------------------------------------------------------------
 void LineDrawController::activate()

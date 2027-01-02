@@ -23,6 +23,9 @@ namespace mapeditor
 		string toolName() const override { return "Line Splitting"; }
 		string toolID() const override { return "line_split"; }
 
+		string keybindID() const override { return "me2d_split_lines"; }
+		string actionID() const override { return "mapw_split_lines"; }
+
 		LineSplit* lineSplit() const { return line_split_.get(); }
 
 		bool canActivate() override;

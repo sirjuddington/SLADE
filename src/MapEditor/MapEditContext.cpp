@@ -59,7 +59,6 @@
 #include "MapEditor/UI/Dialogs/ShowItemDialog.h"
 #include "MapTextureManager.h"
 #include "OpenGL/Camera.h"
-#include "OpenGL/Draw2D.h"
 #include "Renderer/3D/MapRenderer3D.h"
 #include "Renderer/Overlays/LineInfoOverlay.h"
 #include "Renderer/Overlays/LoadingOverlay.h"
@@ -1265,6 +1264,38 @@ vector<ToolController*> MapEditContext::toolControllers() const
 }
 
 // -----------------------------------------------------------------------------
+// Returns the tool controller activated via the given [keybind_id], or nullptr
+// if none found.
+// If [activatable_only] is true, only consider controllers that can currently
+// be activated.
+// -----------------------------------------------------------------------------
+ToolController* MapEditContext::toolControllerByKeybindID(string_view keybind_id, bool activatable_only) const
+{
+	for (auto& controller : tool_controllers_)
+		if (controller->keybindID() == keybind_id)
+			if (!activatable_only || controller->canActivate())
+				return controller.get();
+
+	return nullptr;
+}
+
+// -----------------------------------------------------------------------------
+// Returns the tool controller activated via the given [action_id], or nullptr
+// if none found.
+// If [activatable_only] is true, only consider controllers that can currently
+// be activated.
+// -----------------------------------------------------------------------------
+ToolController* MapEditContext::toolControllerByActionID(string_view action_id, bool activatable_only) const
+{
+	for (auto& controller : tool_controllers_)
+		if (controller->actionID() == action_id)
+			if (!activatable_only || controller->canActivate())
+				return controller.get();
+
+	return nullptr;
+}
+
+// -----------------------------------------------------------------------------
 // Returns the current editor message at [index]
 // -----------------------------------------------------------------------------
 const string& MapEditContext::editorMessage(int index)
@@ -2300,40 +2331,6 @@ bool MapEditContext::handleAction(string_view id)
 	{
 		if (selection_->clear())
 			addEditorMessage("Selection cleared");
-	}
-
-	// Begin line drawing
-	else if (id == "mapw_draw_lines" && mouse_state == Input::MouseState::Normal)
-	{
-		input_->setToolController("line_draw");
-		return true;
-	}
-
-	// Begin line splitting
-	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
-	{
-		input_->setToolController("line_split");
-		return true;
-	}
-
-	// Start curve tool
-	else if (id == "mapw_curve_tool" && mouse_state == Input::MouseState::Normal)
-	{
-		input_->setToolController("curve");
-		return true;
-	}
-
-	// Begin shape drawing
-	else if (id == "mapw_draw_shape" && mouse_state == Input::MouseState::Normal)
-	{
-		input_->setToolController("shape_draw");
-		return true;
-	}
-
-	// Begin object edit
-	else if (id == "mapw_edit_objects" && mouse_state == Input::MouseState::Normal)
-	{
-		input_->setToolController("object_edit");
 		return true;
 	}
 
@@ -2706,6 +2703,13 @@ bool MapEditContext::handleAction(string_view id)
 	else if (id == "mapw_3d_thing_change_type")
 	{
 		edit_3d_->changeThingType(true);
+		return true;
+	}
+
+	// Check if the action activates a tool
+	else if (auto controller = toolControllerByActionID(id))
+	{
+		input_->setToolController(controller);
 		return true;
 	}
 

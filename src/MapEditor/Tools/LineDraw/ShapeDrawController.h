@@ -19,8 +19,12 @@ public:
 	string toolName() const override { return "Shape Drawing"; }
 	string toolID() const override { return "shape_draw"; }
 
+	string keybindID() const override { return "me2d_begin_shapedraw"; }
+	string actionID() const override { return "mapw_draw_shape"; }
+
 	LineDraw& lineDraw() const { return *line_draw_; }
 
+	bool canActivate() override;
 	void activate() override;
 	void deactivate() override;
 

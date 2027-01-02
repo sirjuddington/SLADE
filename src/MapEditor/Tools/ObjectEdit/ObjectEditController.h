@@ -34,6 +34,9 @@ public:
 	string toolName() const override { return "Object Edit"; }
 	string toolID() const override { return "object_edit"; }
 
+	string keybindID() const override { return "me2d_begin_object_edit"; }
+	string actionID() const override { return "mapw_edit_objects"; }
+
 	ObjectEdit& objectEdit() const { return *object_edit_; }
 	State       state() const { return state_; }
 	bool        rotating() const { return rotating_; }

@@ -911,22 +911,10 @@ void Input::handleKeyBind2d(string_view name)
 			}
 		}
 
-		// Edit items
-		else if (name == "me2d_begin_object_edit")
-			setToolController("object_edit");
-
 		// Split line
 		else if (name == "me2d_split_line")
 			context_->edit2D().splitLine(
 				mouse_pos_map_.x, mouse_pos_map_.y, 16 / context_->renderer().view().scale().x);
-
-		// Begin line drawing
-		else if (name == "me2d_begin_linedraw")
-			setToolController("line_draw");
-
-		// Begin shape drawing
-		else if (name == "me2d_begin_shapedraw")
-			setToolController("shape_draw");
 
 		// Create object
 		else if (name == "me2d_create_object")
@@ -1024,14 +1012,6 @@ void Input::handleKeyBind2d(string_view name)
 						  "Left Click = Toggle tagged sector" });
 				}
 			}
-
-			// Begin line splitting
-			else if (name == "me2d_split_lines")
-				setToolController("line_split");
-
-			// Start curve tool
-			else if (name == "me2d_curve_tool")
-				setToolController("curve");
 		}
 
 
@@ -1095,6 +1075,10 @@ void Input::handleKeyBind2d(string_view name)
 				context_->edit2D().changeSectorTexture();
 		}
 	}
+
+	// Check if the keybind activates a tool
+	if (auto controller = context_->toolControllerByKeybindID(name))
+		setToolController(controller);
 }
 
 // -----------------------------------------------------------------------------

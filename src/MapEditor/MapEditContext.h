@@ -123,6 +123,8 @@ public:
 	// Tool controllers
 	ToolController*         toolController(string_view tool_id) const;
 	vector<ToolController*> toolControllers() const;
+	ToolController*         toolControllerByKeybindID(string_view keybind_id, bool activatable_only = true) const;
+	ToolController*         toolControllerByActionID(string_view action_id, bool activatable_only = true) const;
 
 	// Editor messages
 	unsigned      numEditorMessages() const { return editor_messages_.size(); }

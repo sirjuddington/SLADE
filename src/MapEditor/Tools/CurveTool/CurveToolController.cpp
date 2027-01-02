@@ -37,6 +37,7 @@
 #include "CurveToolPanel.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
+#include "MapEditor/MapEditor.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -68,6 +69,10 @@ CurveToolController::~CurveToolController() = default;
 // -----------------------------------------------------------------------------
 bool CurveToolController::canActivate()
 {
+	// Need to be in lines mode with normal mouse state
+	if (context_->editMode() != Mode::Lines || context_->input().mouseState() != Input::MouseState::Normal)
+		return false;
+
 	// Check if at least one line is selected
 	const ItemSelection& selection = context_->selection();
 

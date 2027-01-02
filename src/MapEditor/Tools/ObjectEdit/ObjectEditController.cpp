@@ -72,8 +72,8 @@ ObjectEditController::~ObjectEditController() {}
 // -----------------------------------------------------------------------------
 bool ObjectEditController::canActivate()
 {
-	// Need at least one highlighted or selected item
-	return context_->selection().hasHilightOrSelection();
+	// Need at least one highlighted or selected item and normal mouse state
+	return context_->selection().hasHilightOrSelection() && context_->input().mouseState() == Input::MouseState::Normal;
 }
 
 // -----------------------------------------------------------------------------
