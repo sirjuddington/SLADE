@@ -65,9 +65,7 @@ bool editObjectProperties(vector<MapObject*>& list);
 void resetObjectPropertiesPanel();
 
 // Other Panels
-void showShapeDrawPanel(bool show = true);
 void showToolPanel(ToolController* tool, bool show = true);
-void showObjectEditPanel(bool show = true, ObjectEditGroup* group = nullptr);
 
 // Browser
 string browseTexture(

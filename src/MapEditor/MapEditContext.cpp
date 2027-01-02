@@ -35,16 +35,10 @@
 #include "MapEditContext.h"
 #include "App.h"
 #include "Edit/AlignmentEngine.h"
-#include "Edit/CurveTool.h"
-#include "Edit/CurveToolController.h"
 #include "Edit/Edit2D.h"
 #include "Edit/Edit3D.h"
 #include "Edit/Input.h"
-#include "Edit/LineDraw.h"
-#include "Edit/LineSplit.h"
-#include "Edit/LineSplitController.h"
 #include "Edit/MoveObjects.h"
-#include "Edit/ObjectEdit.h"
 #include "Game/ActionSpecial.h"
 #include "Game/Configuration.h"
 #include "Game/Game.h"
@@ -65,7 +59,6 @@
 #include "MapEditor/UI/Dialogs/ShowItemDialog.h"
 #include "MapTextureManager.h"
 #include "OpenGL/Camera.h"
-#include "OpenGL/Draw2D.h"
 #include "Renderer/3D/MapRenderer3D.h"
 #include "Renderer/Overlays/LineInfoOverlay.h"
 #include "Renderer/Overlays/LoadingOverlay.h"
@@ -82,6 +75,12 @@
 #include "SLADEMap/MapObjectList/SectorList.h"
 #include "SLADEMap/MapObjectList/ThingList.h"
 #include "SLADEMap/SLADEMap.h"
+#include "Tools/CurveTool/CurveToolController.h"
+#include "Tools/LineDraw/LineDrawController.h"
+#include "Tools/LineDraw/ShapeDrawController.h"
+#include "Tools/LineSplit/LineSplitController.h"
+#include "Tools/ObjectEdit/ObjectEdit.h"
+#include "Tools/ObjectEdit/ObjectEditController.h"
 #include "UI/MapCanvas.h"
 #include "UI/MapEditorWindow.h"
 #include "UI/SAuiToolBar.h"
@@ -349,15 +348,14 @@ MapEditContext::MapEditContext() :
 	edit_2d_      = std::make_unique<Edit2D>(*this);
 	edit_3d_      = std::make_unique<Edit3D>(*this);
 	input_        = std::make_unique<Input>(*this);
-	line_draw_    = std::make_unique<LineDraw>(*this);
-	line_split_   = std::make_unique<LineSplit>(*this);
-	curve_tool_   = std::make_unique<CurveTool>(*this);
 	move_objects_ = std::make_unique<MoveObjects>(*this);
-	object_edit_  = std::make_unique<ObjectEdit>(*this);
 
-	// Controllers
-	line_split_controller_ = std::make_unique<LineSplitController>(*this);
-	curve_tool_controller_ = std::make_unique<CurveToolController>(*this);
+	// Tools
+	tool_controllers_.emplace_back(std::make_unique<LineSplitController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<CurveToolController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<ObjectEditController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<LineDrawController>(*this));
+	tool_controllers_.emplace_back(std::make_unique<ShapeDrawController>(*this));
 
 	// Info Overlays
 	info_vertex_ = std::make_unique<VertexInfoOverlay>();
@@ -1239,6 +1237,62 @@ void MapEditContext::endTagEdit(bool accept)
 
 	updateTagged();
 	setFeatureHelp({});
+}
+
+// -----------------------------------------------------------------------------
+// Returns the tool controller with the given [tool_id], or nullptr if not found
+// -----------------------------------------------------------------------------
+ToolController* MapEditContext::toolController(string_view tool_id) const
+{
+	for (auto& controller : tool_controllers_)
+		if (controller->toolID() == tool_id)
+			return controller.get();
+
+	return nullptr;
+}
+
+// -----------------------------------------------------------------------------
+// Returns all tool controllers
+// -----------------------------------------------------------------------------
+vector<ToolController*> MapEditContext::toolControllers() const
+{
+	vector<ToolController*> controllers;
+	for (auto& controller : tool_controllers_)
+		controllers.push_back(controller.get());
+
+	return controllers;
+}
+
+// -----------------------------------------------------------------------------
+// Returns the tool controller activated via the given [keybind_id], or nullptr
+// if none found.
+// If [activatable_only] is true, only consider controllers that can currently
+// be activated.
+// -----------------------------------------------------------------------------
+ToolController* MapEditContext::toolControllerByKeybindID(string_view keybind_id, bool activatable_only) const
+{
+	for (auto& controller : tool_controllers_)
+		if (controller->keybindID() == keybind_id)
+			if (!activatable_only || controller->canActivate())
+				return controller.get();
+
+	return nullptr;
+}
+
+// -----------------------------------------------------------------------------
+// Returns the tool controller activated via the given [action_id], or nullptr
+// if none found.
+// If [activatable_only] is true, only consider controllers that can currently
+// be activated.
+// -----------------------------------------------------------------------------
+ToolController* MapEditContext::toolControllerByActionID(string_view action_id, bool activatable_only) const
+{
+	for (auto& controller : tool_controllers_)
+		if (controller->actionID() == action_id)
+			if (!activatable_only || controller->canActivate())
+				return controller.get();
+
+	return nullptr;
 }
 
 // -----------------------------------------------------------------------------
@@ -2277,40 +2331,6 @@ bool MapEditContext::handleAction(string_view id)
 	{
 		if (selection_->clear())
 			addEditorMessage("Selection cleared");
-	}
-
-	// Begin line drawing
-	else if (id == "mapw_draw_lines" && mouse_state == Input::MouseState::Normal)
-	{
-		line_draw_->begin();
-		return true;
-	}
-
-	// Begin line splitting
-	else if (id == "mapw_split_lines" && mouse_state == Input::MouseState::Normal)
-	{
-		input().setToolController(line_split_controller_.get());
-		return true;
-	}
-
-	// Start curve tool
-	else if (id == "mapw_curve_tool" && mouse_state == Input::MouseState::Normal)
-	{
-		input().setToolController(curve_tool_controller_.get());
-		return true;
-	}
-
-	// Begin shape drawing
-	else if (id == "mapw_draw_shape" && mouse_state == Input::MouseState::Normal)
-	{
-		line_draw_->begin(true);
-		return true;
-	}
-
-	// Begin object edit
-	else if (id == "mapw_edit_objects" && mouse_state == Input::MouseState::Normal)
-	{
-		object_edit_->begin();
 		return true;
 	}
 
@@ -2379,8 +2399,7 @@ bool MapEditContext::handleAction(string_view id)
 	// Mirror Y
 	else if (id == "mapw_mirror_y")
 	{
-		// Mirroring sectors breaks Edit Objects functionality
-		if (input_->mouseState() != Input::MouseState::ObjectEdit)
+		if (input_->mouseState() == Input::MouseState::Normal)
 		{
 			edit_2d_->mirror(false);
 			return true;
@@ -2390,8 +2409,7 @@ bool MapEditContext::handleAction(string_view id)
 	// Mirror X
 	else if (id == "mapw_mirror_x")
 	{
-		// Mirroring sectors breaks Edit Objects functionality
-		if (input_->mouseState() != Input::MouseState::ObjectEdit)
+		if (input_->mouseState() == Input::MouseState::Normal)
 		{
 			edit_2d_->mirror(true);
 			return true;
@@ -2685,6 +2703,13 @@ bool MapEditContext::handleAction(string_view id)
 	else if (id == "mapw_3d_thing_change_type")
 	{
 		edit_3d_->changeThingType(true);
+		return true;
+	}
+
+	// Check if the action activates a tool
+	else if (auto controller = toolControllerByActionID(id))
+	{
+		input_->setToolController(controller);
 		return true;
 	}
 

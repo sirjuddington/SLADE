@@ -32,15 +32,12 @@
 #include "Main.h"
 #include "Input.h"
 #include "App.h"
-#include "CurveToolController.h"
 #include "Edit2D.h"
 #include "Edit3D.h"
 #include "Game/Configuration.h"
 #include "General/Clipboard.h"
 #include "General/KeyBind.h"
 #include "General/SAction.h"
-#include "LineDraw.h"
-#include "LineSplitController.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
@@ -48,11 +45,10 @@
 #include "MapEditor/Renderer/MCAnimations.h"
 #include "MapEditor/Renderer/Overlays/MCOverlay.h"
 #include "MapEditor/Renderer/Renderer.h"
+#include "MapEditor/Tools/ToolController.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapEditorWindow.h"
-#include "MapEditor/UI/ObjectEditPanel.h"
 #include "MoveObjects.h"
-#include "ObjectEdit.h"
 #include "OpenGL/Camera.h"
 #include "OpenGL/View.h"
 #include "SLADEMap/MapObject/MapSector.h"
@@ -60,7 +56,6 @@
 #include "SLADEMap/MapObjectList/SectorList.h"
 #include "SLADEMap/MapSpecials/MapSpecials.h"
 #include "SLADEMap/SLADEMap.h"
-#include "ToolController.h"
 #include "UI/UI.h"
 
 using namespace slade;
@@ -167,60 +162,6 @@ bool Input::mouseMove(int new_x, int new_y)
 		mapeditor::setStatusText(status_text, 3);
 	}
 
-	// Object edit
-	auto edit_state = context_->objectEdit().state();
-	if (mouse_state_ == MouseState::ObjectEdit)
-	{
-		// Do dragging if left mouse is down
-		if (mouse_button_down_[Left] && edit_state != ObjectEdit::State::None)
-		{
-			auto& group = context_->objectEdit().group();
-
-			if (context_->objectEdit().rotating())
-			{
-				// Rotate
-				group.doRotate(mouse_down_pos_map_, mouse_pos_map_, !shift_down_);
-				mapeditor::window()->objectEditPanel()->update(&group, true);
-			}
-			else
-			{
-				// Get dragged offsets
-				double xoff = mouse_pos_map_.x - mouse_down_pos_map_.x;
-				double yoff = mouse_pos_map_.y - mouse_down_pos_map_.y;
-
-				// Snap to grid if shift not held down
-				if (!shift_down_)
-				{
-					xoff = context_->snapToGrid(xoff);
-					yoff = context_->snapToGrid(yoff);
-				}
-
-				if (edit_state == ObjectEdit::State::Move)
-				{
-					// Move objects
-					group.doMove(xoff, yoff);
-					mapeditor::window()->objectEditPanel()->update(&group);
-				}
-				else
-				{
-					// Scale objects
-					group.doScale(
-						xoff,
-						yoff,
-						context_->objectEdit().stateLeft(false),
-						context_->objectEdit().stateTop(false),
-						context_->objectEdit().stateRight(false),
-						context_->objectEdit().stateBottom(false));
-					mapeditor::window()->objectEditPanel()->update(&group);
-				}
-			}
-		}
-		else
-			context_->objectEdit().determineState();
-
-		return false;
-	}
-
 	// Check if we want to start a selection box
 	if (mouse_drag_ == DragType::Selection
 		&& glm::length(Vec2d(mouse_pos_.x - mouse_down_pos_.x, mouse_pos_.y - mouse_down_pos_.y)) > 16)
@@ -251,10 +192,6 @@ bool Input::mouseMove(int new_x, int new_y)
 	// Check if we are in thing quick angle state
 	if (mouse_state_ == MouseState::ThingAngle)
 		context_->edit2D().thingQuickAngle(mouse_pos_map_);
-
-	// Update shape drawing if needed
-	if (mouse_state_ == MouseState::LineDraw && context_->lineDraw().state() == LineDraw::State::ShapeEdge)
-		context_->lineDraw().updateShape(mouse_pos_map_);
 
 	// Send to tool controller, if any
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
@@ -328,43 +265,6 @@ bool Input::mouseDown(MouseButton button, int x, int y, bool double_click)
 			return true;
 		}
 
-		// Line drawing state, add line draw point
-		if (mouse_state_ == MouseState::LineDraw)
-		{
-			// Snap point to nearest vertex if shift is held down
-			bool nearest_vertex = false;
-			if (shift_down_)
-				nearest_vertex = true;
-
-			// Line drawing
-			if (context_->lineDraw().state() == LineDraw::State::Line)
-			{
-				if (context_->lineDraw().addPoint(mouse_down_pos_map_, nearest_vertex))
-				{
-					// If line drawing finished, revert to normal state
-					mouse_state_ = MouseState::Normal;
-				}
-			}
-
-			// Shape drawing
-			else
-			{
-				if (context_->lineDraw().state() == LineDraw::State::ShapeOrigin)
-				{
-					// Set shape origin
-					context_->lineDraw().setShapeOrigin(mouse_down_pos_map_, nearest_vertex);
-					context_->lineDraw().setState(LineDraw::State::ShapeEdge);
-				}
-				else
-				{
-					// Finish shape draw
-					context_->lineDraw().end(true);
-					mapeditor::window()->showShapeDrawPanel(false);
-					mouse_state_ = MouseState::Normal;
-				}
-			}
-		}
-
 		// Paste state, accept paste
 		else if (mouse_state_ == MouseState::Paste)
 		{
@@ -429,21 +329,6 @@ bool Input::mouseDown(MouseButton button, int x, int y, bool double_click)
 				mouse_drag_ = DragType::MouseLook; // Begin mouselook on drag
 		}
 
-		// Remove line draw point if in line drawing state
-		else if (mouse_state_ == MouseState::LineDraw)
-		{
-			// Line drawing
-			if (context_->lineDraw().state() == LineDraw::State::Line)
-				context_->lineDraw().removePoint();
-
-			// Shape drawing
-			else if (context_->lineDraw().state() == LineDraw::State::ShapeEdge)
-			{
-				context_->lineDraw().end(false);
-				context_->lineDraw().setState(LineDraw::State::ShapeOrigin);
-			}
-		}
-
 		// Normal state
 		else if (mouse_state_ == MouseState::Normal)
 		{
@@ -504,10 +389,6 @@ bool Input::mouseUp(MouseButton button)
 			context_->renderer().addAnimation(
 				std::make_unique<MCASelboxFader>(app::runTimer(), mouse_down_pos_map_, mouse_pos_map_));
 		}
-
-		// If we're in object edit mode
-		if (mouse_state_ == MouseState::ObjectEdit)
-			context_->objectEdit().group().resetPositions();
 
 		// Send to tool controller, if any
 		if (mouse_state_ == MouseState::GenericTool && tool_controller_)
@@ -625,6 +506,15 @@ void Input::mouseLeave()
 }
 
 // -----------------------------------------------------------------------------
+// Change to a tool controller by ID
+// -----------------------------------------------------------------------------
+void Input::setToolController(string_view tool_id)
+{
+	if (auto controller = context_->toolController(tool_id))
+		setToolController(controller);
+}
+
+// -----------------------------------------------------------------------------
 // Change to a generic tool controller
 // -----------------------------------------------------------------------------
 void Input::setToolController(ToolController* delegate)
@@ -641,23 +531,23 @@ void Input::setToolController(ToolController* delegate)
 
 	// Activate the tool overlay, if any
 	if (auto* overlay = tool_controller_->overlay())
-	{
 		context_->renderer().setToolOverlay(overlay);
-	}
 
 	// Activate the tool pane, if any
 	mapeditor::showToolPanel(tool_controller_);
 
 	// Populate the feature help
-	std::vector<string> added_context_help;
-	tool_controller_->populateFeatureHelp(added_context_help);
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
-
-	std::vector<string> context_help;
+	vector<string> added_context_help;
+	auto           custom_accept_cancel = tool_controller_->populateFeatureHelp(added_context_help);
+	vector<string> context_help;
 	context_help.push_back(tool_controller_->toolName());
-	context_help.push_back(fmt::format("{} = Accept", key_accept));
-	context_help.push_back(fmt::format("{} = Cancel", key_cancel));
+	if (!custom_accept_cancel)
+	{
+		auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
+		auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
+		context_help.push_back(fmt::format("{} = Accept", key_accept));
+		context_help.push_back(fmt::format("{} = Cancel", key_cancel));
+	}
 	context_help.insert(context_help.end(), added_context_help.begin(), added_context_help.end());
 	context_->setFeatureHelp(context_help);
 }
@@ -675,13 +565,13 @@ void Input::acceptTool()
 }
 
 // -----------------------------------------------------------------------------
-// Perform accept action on current tool controller, if any
+// Perform cancel action on current tool controller, if any
 // -----------------------------------------------------------------------------
 void Input::cancelTool()
 {
 	if (mouse_state_ == MouseState::GenericTool && tool_controller_)
 	{
-		tool_controller_->cancel();
+		tool_controller_->deactivate();
 		setMouseState(Input::MouseState::Normal);
 	}
 }
@@ -888,28 +778,8 @@ void Input::handleKeyBind2dView(string_view name)
 // -----------------------------------------------------------------------------
 void Input::handleKeyBind2d(string_view name)
 {
-	// --- Line Drawing ---
-	if (mouse_state_ == MouseState::LineDraw)
-	{
-		// Accept line draw
-		if (name == "map_edit_accept")
-		{
-			mouse_state_ = MouseState::Normal;
-			context_->lineDraw().end();
-			mapeditor::window()->showShapeDrawPanel(false);
-		}
-
-		// Cancel line draw
-		else if (name == "map_edit_cancel")
-		{
-			mouse_state_ = MouseState::Normal;
-			context_->lineDraw().end(false);
-			mapeditor::window()->showShapeDrawPanel(false);
-		}
-	}
-
 	// --- Paste ---
-	else if (mouse_state_ == MouseState::Paste)
+	if (mouse_state_ == MouseState::Paste)
 	{
 		// Accept paste
 		if (name == "map_edit_accept")
@@ -985,28 +855,6 @@ void Input::handleKeyBind2d(string_view name)
 		}
 	}
 
-	// --- Object Edit ---
-	else if (mouse_state_ == MouseState::ObjectEdit)
-	{
-		// Accept edit
-		if (name == "map_edit_accept")
-		{
-			context_->objectEdit().end(true);
-			mouse_state_ = MouseState::Normal;
-			context_->renderer().forceUpdate(true, false);
-			context_->setCursor(ui::MouseCursor::Normal);
-		}
-
-		// Cancel edit
-		else if (name == "map_edit_cancel" || name == "me2d_begin_object_edit")
-		{
-			context_->objectEdit().end(false);
-			mouse_state_ = MouseState::Normal;
-			context_->renderer().forceUpdate(true, false);
-			context_->setCursor(ui::MouseCursor::Normal);
-		}
-	}
-
 	// --- Normal mouse state ---
 	else if (mouse_state_ == MouseState::Normal)
 	{
@@ -1062,33 +910,17 @@ void Input::handleKeyBind2d(string_view name)
 			}
 		}
 
-		// Edit items
-		else if (name == "me2d_begin_object_edit")
-			context_->objectEdit().begin();
-
 		// Split line
 		else if (name == "me2d_split_line")
 			context_->edit2D().splitLine(
 				mouse_pos_map_.x, mouse_pos_map_.y, 16 / context_->renderer().view().scale().x);
-
-
-		// Begin line drawing
-		else if (name == "me2d_begin_linedraw")
-			context_->lineDraw().begin();
-
-		// Begin shape drawing
-		else if (name == "me2d_begin_shapedraw")
-			context_->lineDraw().begin(true);
 
 		// Create object
 		else if (name == "me2d_create_object")
 		{
 			// If in lines mode, begin line drawing
 			if (context_->editMode() == Mode::Lines)
-			{
-				context_->lineDraw().setState(LineDraw::State::Line);
-				mouse_state_ = MouseState::LineDraw;
-			}
+				setToolController("line_draw");
 			else
 				context_->edit2D().createObject(mouse_pos_map_);
 		}
@@ -1179,18 +1011,6 @@ void Input::handleKeyBind2d(string_view name)
 						  "Left Click = Toggle tagged sector" });
 				}
 			}
-
-			// Begin line splitting
-			else if (name == "me2d_split_lines")
-			{
-				context_->input().setToolController(&context_->lineSplitController());
-			}
-
-			// Start curve tool
-			else if (name == "me2d_curve_tool")
-			{
-				context_->input().setToolController(&context_->curveToolController());
-			}
 		}
 
 
@@ -1254,6 +1074,10 @@ void Input::handleKeyBind2d(string_view name)
 				context_->edit2D().changeSectorTexture();
 		}
 	}
+
+	// Check if the keybind activates a tool
+	if (auto controller = context_->toolControllerByKeybindID(name))
+		setToolController(controller);
 }
 
 // -----------------------------------------------------------------------------

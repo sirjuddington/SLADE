@@ -31,9 +31,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "CurveToolPanel.h"
-#include "MapEditor/Edit/CurveTool.h"
-#include "MapEditor/Edit/CurveToolController.h"
-#include "MapEditor/MapEditContext.h"
+#include "CurveTool.h"
+#include "CurveToolController.h"
 #include "MapEditor/MapEditor.h"
 #include "UI/Layout.h"
 #include "UI/WxUtils.h"
@@ -64,7 +63,9 @@ EXTERN_CVAR(Float, curve_angle)
 // -----------------------------------------------------------------------------
 // CurveToolPanel class constructor
 // -----------------------------------------------------------------------------
-CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController* controller) : wxPanel{ parent, -1 }
+CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController* controller) :
+	wxPanel{ parent, -1 },
+	controller_{ controller }
 {
 	auto lh = ui::LayoutHelper(this);
 
@@ -99,7 +100,7 @@ CurveToolPanel::CurveToolPanel(wxWindow* parent, mapeditor::CurveToolController*
 	text_angle_->Bind(wxEVT_TEXT, &CurveToolPanel::onChanged, this);
 
 	// Connect config update handler
-	config_connection_ = controller->config_changed.connect(&CurveToolPanel::loadValues, this);
+	config_connection_ = controller_->signals().config_changed.connect(&CurveToolPanel::loadValues, this);
 
 	// Layout
 	sizer_main_ = new wxBoxSizer(wxHORIZONTAL);
@@ -152,7 +153,7 @@ bool CurveToolPanel::Show(bool show)
 void CurveToolPanel::onChanged(wxCommandEvent&)
 {
 	storeValues();
-	mapeditor::editContext().curveTool().update();
+	controller_->curveTool()->update();
 	mapeditor::forceRefresh();
 }
 
@@ -163,7 +164,7 @@ void CurveToolPanel::onShapeChanged(wxCommandEvent&)
 {
 	storeValues();
 	showOptions(curve_circular);
-	mapeditor::editContext().curveTool().update();
+	controller_->curveTool()->update();
 	mapeditor::forceRefresh();
 }
 

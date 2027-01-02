@@ -32,7 +32,7 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "ToolController.h"
-#include "Input.h"
+#include "MapEditor/Edit/Input.h"
 
 using namespace slade;
 using namespace mapeditor;
@@ -50,6 +50,14 @@ using namespace gl::draw2d;
 // Destructor
 // -----------------------------------------------------------------------------
 ToolController::~ToolController() = default;
+
+// -----------------------------------------------------------------------------
+// Returns whether the selection should be shown while this tool is active
+// -----------------------------------------------------------------------------
+bool ToolController::showSelection()
+{
+	return true;
+}
 
 // -----------------------------------------------------------------------------
 // Check if the controller can be activated.
@@ -85,9 +93,18 @@ ToolOverlay* ToolController::overlay() const
 }
 
 // -----------------------------------------------------------------------------
+// Return true if the tool has an associated panel
+// -----------------------------------------------------------------------------
+bool ToolController::hasToolPanel() const
+{
+	// Default implementation does not provide a tool panel
+	return false;
+}
+
+// -----------------------------------------------------------------------------
 // Create the associated tool panel (caller will own) - or [nullptr] if none
 // -----------------------------------------------------------------------------
-wxWindow* ToolController::toolPanel(wxWindow* parent)
+wxWindow* ToolController::createToolPanel(wxWindow* parent)
 {
 	// Default implementation does not provide a tool panel
 	return nullptr;
@@ -102,19 +119,15 @@ void ToolController::apply()
 }
 
 // -----------------------------------------------------------------------------
-// Provide additional lines for the feature context help
+// Provide additional lines for the feature context help.
+// Return true if this tool provides its own accept/cancel help lines, or false
+// if the default accept/cancel help lines should be used.
 // -----------------------------------------------------------------------------
-void ToolController::populateFeatureHelp(std::vector<string>& help_lines)
+bool ToolController::populateFeatureHelp(vector<string>& help_lines)
 {
-	// Note that help lines for standard actions (apply, cancel) are already added
-}
-
-// -----------------------------------------------------------------------------
-// Cancel the operation
-// -----------------------------------------------------------------------------
-void ToolController::cancel()
-{
-	// default implementation does nothing
+	// Note that help lines for standard actions (apply, cancel) are added if
+	// we return false here
+	return false;
 }
 
 // -----------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 //
 // Email:       sirjuddington@gmail.com
 // Web:         http://slade.mancubus.net
-// Filename:    CurveTool.cpp
+// Filename:    LineCurveTool.cpp
 // Description: Map Editor curve tool implementation
 //
 // This program is free software; you can redistribute it and/or modify it
@@ -76,10 +76,13 @@ static void copySides(
 // -----------------------------------------------------------------------------
 // Begin applying a curve to a line
 // -----------------------------------------------------------------------------
-void CurveTool::begin(const std::vector<MapLine*>& lines)
+void CurveTool::begin(const vector<MapLine*>& lines)
 {
 	for (MapLine* line : lines)
+	{
 		curves_.emplace_back(line);
+		line->filter(true);
+	}
 
 	// Pre-calculate the current curves
 	update();
@@ -94,6 +97,7 @@ void CurveTool::apply()
 	for (Curve& curve : curves_)
 	{
 		curve.apply(context_->map());
+		curve.line->filter(false);
 	}
 
 	curves_.clear();
@@ -104,6 +108,9 @@ void CurveTool::apply()
 // -----------------------------------------------------------------------------
 void CurveTool::cancel()
 {
+	for (Curve& curve : curves_)
+		curve.line->filter(false);
+	
 	curves_.clear();
 }
 
@@ -113,9 +120,7 @@ void CurveTool::cancel()
 void CurveTool::update()
 {
 	for (Curve& curve : curves_)
-	{
 		curve.calculatePoints();
-	}
 }
 
 // -----------------------------------------------------------------------------
@@ -287,14 +292,14 @@ void CurveTool::Curve::apply(SLADEMap& map)
 	unsigned nl_start = map.nLines();
 
 	// Add the curve
-	std::vector<Vec2d> points;
+	vector<Vec2d> points;
 	points.push_back(curveStart());
 	points.insert(points.end(), curve_points.begin(), curve_points.end());
 	points.push_back(curveEnd());
 	map.createPolyline(points);
 
 	// Collect all lines added this way for later correction
-	std::vector<MapLine*> new_lines;
+	vector<MapLine*> new_lines;
 	for (unsigned idx = nl_start; idx < map.nLines(); idx++)
 		new_lines.push_back(map.line(idx));
 
@@ -310,7 +315,7 @@ void CurveTool::Curve::apply(SLADEMap& map)
 		// the line with the curve), or whether there already was a face on that side
 
 		// Go through all inner sides of the front face and remove them
-		std::vector<unsigned> sides_to_remove;
+		vector<unsigned> sides_to_remove;
 		for (const SectorBuilder::Edge& edge : sector_builder.edges())
 		{
 			if (const MapSide* side = edge.front ? edge.line->s1() : edge.line->s2())

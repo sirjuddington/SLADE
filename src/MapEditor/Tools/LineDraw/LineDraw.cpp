@@ -31,14 +31,8 @@
 // -----------------------------------------------------------------------------
 #include "Main.h"
 #include "LineDraw.h"
-#include "General/KeyBind.h"
-#include "Input.h"
 #include "MapEditor/MapEditContext.h"
-#include "MapEditor/MapEditor.h"
-#include "SLADEMap/MapObject/MapLine.h"
-#include "SLADEMap/MapObject/MapSide.h"
 #include "SLADEMap/MapObject/MapVertex.h"
-#include "SLADEMap/MapObjectList/LineList.h"
 #include "SLADEMap/MapObjectList/VertexList.h"
 #include "SLADEMap/SLADEMap.h"
 #include "Utility/MathStuff.h"
@@ -86,8 +80,7 @@ bool LineDraw::addPoint(Vec2d point, bool nearest)
 	// Snap to nearest vertex if necessary
 	if (nearest)
 	{
-		auto vertex = context_->map().vertices().nearest(point);
-		if (vertex)
+		if (auto vertex = context_->map().vertices().nearest(point))
 			point = vertex->position();
 	}
 
@@ -103,7 +96,6 @@ bool LineDraw::addPoint(Vec2d point, bool nearest)
 	{
 		// End line drawing
 		end(true);
-		mapeditor::showShapeDrawPanel(false);
 		return true;
 	}
 
@@ -114,7 +106,6 @@ bool LineDraw::addPoint(Vec2d point, bool nearest)
 	if (draw_points_.size() > 1 && point.x == draw_points_[0].x && point.y == draw_points_[0].y)
 	{
 		end(true);
-		mapeditor::showShapeDrawPanel(false);
 		return true;
 	}
 
@@ -128,14 +119,9 @@ bool LineDraw::addPoint(Vec2d point, bool nearest)
 void LineDraw::removePoint()
 {
 	if (draw_points_.empty())
-	{
 		end(false);
-		mapeditor::showShapeDrawPanel(false);
-	}
 	else
-	{
 		draw_points_.pop_back();
-	}
 }
 
 // -----------------------------------------------------------------------------
@@ -147,8 +133,7 @@ void LineDraw::setShapeOrigin(Vec2d point, bool nearest)
 	// Snap to nearest vertex if necessary
 	if (nearest)
 	{
-		auto vertex = context_->map().vertices().nearest(point);
-		if (vertex)
+		if (auto vertex = context_->map().vertices().nearest(point))
 			point = vertex->position();
 	}
 
@@ -262,33 +247,7 @@ void LineDraw::updateShape(Vec2d point)
 // -----------------------------------------------------------------------------
 void LineDraw::begin(bool shape)
 {
-	// Setup state
 	state_current_ = shape ? State::ShapeOrigin : State::Line;
-	context_->input().setMouseState(Input::MouseState::LineDraw);
-
-	// Setup help text
-	auto key_accept = KeyBind::bind("map_edit_accept").keysAsString();
-	auto key_cancel = KeyBind::bind("map_edit_cancel").keysAsString();
-	if (shape)
-	{
-		context_->setFeatureHelp(
-			{ "Shape Drawing",
-			  fmt::format("{} = Accept", key_accept),
-			  fmt::format("{} = Cancel", key_cancel),
-			  "Left Click = Draw point",
-			  "Right Click = Undo previous point" });
-		mapeditor::showShapeDrawPanel(true);
-	}
-	else
-	{
-		context_->setFeatureHelp(
-			{ "Line Drawing",
-			  fmt::format("{} = Accept", key_accept),
-			  fmt::format("{} = Cancel", key_cancel),
-			  "Left Click = Draw point",
-			  "Right Click = Undo previous point",
-			  "Shift = Snap to nearest vertex" });
-	}
 }
 
 // -----------------------------------------------------------------------------
@@ -296,14 +255,10 @@ void LineDraw::begin(bool shape)
 // -----------------------------------------------------------------------------
 void LineDraw::end(bool apply)
 {
-	// Hide shape draw panel
-	mapeditor::showShapeDrawPanel(false);
-
 	// Do nothing if we don't need to create any lines
 	if (!apply || draw_points_.size() <= 1)
 	{
 		draw_points_.clear();
-		context_->setFeatureHelp({});
 		return;
 	}
 
@@ -318,7 +273,4 @@ void LineDraw::end(bool apply)
 
 	// Clear draw points
 	draw_points_.clear();
-
-	// Clear feature help text
-	context_->setFeatureHelp({});
 }

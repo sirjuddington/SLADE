@@ -6,8 +6,8 @@
 //
 // Email:       sirjuddington@gmail.com
 // Web:         http://slade.mancubus.net
-// Filename:    CurveToolOverlay.cpp
-// Description: CurveToolOverlay class - Handle drawing in curve tool mode
+// Filename:    LineSplitOverlay.cpp
+// Description: LineSplitOverlay class - Tool overlay for line split tool
 //
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License as published by the Free
@@ -31,10 +31,11 @@
 //
 // -----------------------------------------------------------------------------
 #include "Main.h"
-#include "CurveToolOverlay.h"
+#include "LineSplitOverlay.h"
 #include "General/CVar.h"
 #include "General/ColourConfiguration.h"
-#include "MapEditor/Edit/CurveTool.h"
+#include "LineSplit.h"
+#include "LineSplitController.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/Renderer/Renderer.h"
 #include "OpenGL/Draw2D.h"
@@ -58,54 +59,30 @@ EXTERN_CVAR(Int, map2d_vertex_size)
 
 // -----------------------------------------------------------------------------
 //
-// CurveToolOverlay Class Functions
+// LineSplitOverlay Class Functions
 //
 // -----------------------------------------------------------------------------
 
 // -----------------------------------------------------------------------------
-// CurveToolOverlay Constructor
+// LineSplitOverlay Constructor
 // -----------------------------------------------------------------------------
-CurveToolOverlay::CurveToolOverlay(MapEditContext& context) : context_(&context) {}
+LineSplitOverlay::LineSplitOverlay(LineSplitController& controller) : controller_(&controller) {}
 
 // -----------------------------------------------------------------------------
-// CurveToolOverlay destructor
+// Draw the line split points
 // -----------------------------------------------------------------------------
-CurveToolOverlay::~CurveToolOverlay() = default;
-
-// -----------------------------------------------------------------------------
-// Draw the curve points
-// -----------------------------------------------------------------------------
-void CurveToolOverlay::drawOverlay(Context& dc) const
+void LineSplitOverlay::drawOverlay(Context& dc) const
 {
-	const auto& curve_tool = context_->curveTool();
+	auto& intermediate_points = controller_->lineSplit()->intermediatePoints();
 
-	auto& curves = curve_tool.curves();
-
-	dc.setColourFromConfig(ccfg::MapEditor::LineDraw);
-
-	// Draw the lines
-	dc.line_thickness = 2.0f;
-	vector<Rectf> lines_to_draw;
-	for (auto& curve : curves)
+	for (auto& points : intermediate_points)
 	{
-		Vec2d last = curve.curveStart();
+		dc.setColourFromConfig(colourconfig::MapEditor::LineDraw);
 
-		for (Vec2d point : curve.curve_points)
-		{
-			lines_to_draw.emplace_back(last, point);
-			last = point;
-		}
-		lines_to_draw.emplace_back(last, curve.curveEnd());
-	}
-	dc.drawLines(lines_to_draw);
-
-	// Draw the points on top
-	for (auto& curve : curves)
-	{
 		// Draw points
 		auto ps_type          = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
 		dc.pointsprite_type   = ps_type;
-		dc.pointsprite_radius = map2d_vertex_size / context_->renderer().view().scale(true).x;
-		dc.drawPointSprites(curve.curve_points);
+		dc.pointsprite_radius = map2d_vertex_size / controller_->context()->renderer().view().scale(true).x;
+		dc.drawPointSprites(points);
 	}
 }

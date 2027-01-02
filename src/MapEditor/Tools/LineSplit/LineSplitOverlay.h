@@ -1,26 +1,24 @@
 #pragma once
 
-#include "ToolOverlay.h"
+#include "MapEditor/Tools/ToolOverlay.h"
 
 namespace slade
 {
 
 namespace mapeditor
 {
-	class MapEditContext;
+	class LineSplitController;
 } // namespace mapeditor
 namespace gl::draw2d
 {
-	struct Context;
-
 	class LineSplitOverlay : public ToolOverlay
 	{
 	public:
-		explicit LineSplitOverlay(mapeditor::MapEditContext& context);
+		explicit LineSplitOverlay(mapeditor::LineSplitController& controller);
 		void drawOverlay(Context& dc) const override;
 
 	private:
-		mapeditor::MapEditContext* context_;
+		mapeditor::LineSplitController* controller_;
 	};
 } // namespace gl::draw2d
 } // namespace slade

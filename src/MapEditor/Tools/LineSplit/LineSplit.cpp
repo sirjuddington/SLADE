@@ -58,7 +58,7 @@ DCVAR(Int, linesplit_count, 1, CVar::Flag::Save, "Number of splits per line")
 // -----------------------------------------------------------------------------
 // Beging splitting a line
 // -----------------------------------------------------------------------------
-void LineSplit::activate(const std::vector<MapLine*>& lines)
+void LineSplit::activate(const vector<MapLine*>& lines)
 {
 	lines_ = lines;
 
@@ -119,7 +119,7 @@ void LineSplit::calculateIntermediatePoints()
 		const Vec2f end   = line->end();
 		const Vec2f sep   = (end - start) / static_cast<float>(*linesplit_count + 1);
 
-		std::vector<Vec2f> points;
+		vector<Vec2f> points;
 		for (unsigned point_idx = 0; point_idx < linesplit_count; point_idx++)
 		{
 			start += sep;

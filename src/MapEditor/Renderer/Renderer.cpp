@@ -33,7 +33,6 @@
 #include "Main.h"
 #include "Renderer.h"
 #include "2D/MapRenderer2D.h"
-#include "2D/ToolOverlay.h"
 #include "3D/MapRenderer3D.h"
 #include "App.h"
 #include "General/Clipboard.h"
@@ -42,14 +41,13 @@
 #include "Geometry/Geometry.h"
 #include "MCAnimations.h"
 #include "MapEditor/Edit/Input.h"
-#include "MapEditor/Edit/LineDraw.h"
-#include "MapEditor/Edit/LineSplit.h"
 #include "MapEditor/Edit/MoveObjects.h"
-#include "MapEditor/Edit/ObjectEdit.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapClipboardItems.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
+#include "MapEditor/Tools/ToolController.h"
+#include "MapEditor/Tools/ToolOverlay.h"
 #include "OpenGL/Camera.h"
 #include "OpenGL/Draw2D.h"
 #include "OpenGL/IndexBuffer.h"
@@ -747,100 +745,6 @@ void Renderer::drawThingQuickAngleLines(draw2d::Context& dc) const
 }
 
 // -----------------------------------------------------------------------------
-// Draws text showing the length from [p1] to [p2]
-// -----------------------------------------------------------------------------
-void Renderer::drawLineLength(draw2d::Context& dc, const Vec2d& p1, const Vec2d& p2) const
-{
-	// Determine distance in screen scale
-	double tdist = 20 / view_->scale(true).x;
-
-	// Determine line midpoint and front vector
-	Vec2d mid(p1.x + (p2.x - p1.x) * 0.5, p1.y + (p2.y - p1.y) * 0.5);
-	Vec2d vec(-(p2.y - p1.y), p2.x - p1.x);
-	vec = glm::normalize(vec);
-
-	// Determine point to place the text
-	Vec2d tp(mid.x + (vec.x * tdist), mid.y + (vec.y * tdist));
-
-	// Determine text half-height for vertical alignment
-	auto   length = fmt::format("{}", math::round(glm::distance(p1, p2)));
-	double hh     = draw2d::textExtents(length, dc.font).y * 0.5;
-
-	// Draw text
-	dc.text_alignment = draw2d::Align::Center;
-	dc.drawText(length, Vec2f(view_->screenX(tp.x), view_->screenY(tp.y) - hh));
-}
-
-// -----------------------------------------------------------------------------
-// Draws current line drawing lines (best function name ever)
-// -----------------------------------------------------------------------------
-void Renderer::drawLineDrawLines(draw2d::Context& dc, bool snap_nearest_vertex) const
-{
-	// Determine end point
-	auto end = view_->canvasPos(context_->input().mousePos());
-	if (snap_nearest_vertex)
-	{
-		// If shift is held down, snap to the nearest vertex (if any)
-		if (auto vertex = context_->map().vertices().nearest(end))
-		{
-			end.x = vertex->xPos();
-			end.y = vertex->yPos();
-		}
-	}
-	else if (context_->gridSnap())
-	{
-		// Otherwise, snap to grid if needed
-		end.x = context_->snapToGrid(end.x);
-		end.y = context_->snapToGrid(end.y);
-	}
-
-	// Draw lines
-	auto& line_draw = context_->lineDraw();
-	int   npoints   = line_draw.nPoints();
-	dc.setColourFromConfig(ccfg::MapEditor::LineDraw);
-	dc.line_thickness = 2.0f;
-	vector<Rectf> lines;
-	if (npoints > 1)
-	{
-		for (int a = 0; a < npoints - 1; a++)
-		{
-			lines.emplace_back(line_draw.point(a), line_draw.point(a + 1));
-			lines.push_back(geometry::lineTab(lines.back()));
-		}
-	}
-	if (npoints > 0 && context_->lineDraw().state() == LineDraw::State::Line)
-	{
-		lines.emplace_back(line_draw.point(npoints - 1), end);
-		lines.push_back(geometry::lineTab(lines.back()));
-	}
-	dc.drawLines(lines);
-
-	// Draw line lengths
-	dc.view = view_screen_.get();
-	dc.font = draw2d::Font::Bold;
-	if (npoints > 1)
-	{
-		for (int a = 0; a < npoints - 1; a++)
-			drawLineLength(dc, line_draw.point(a), line_draw.point(a + 1));
-	}
-	if (npoints > 0 && context_->lineDraw().state() == LineDraw::State::Line)
-		drawLineLength(dc, line_draw.point(npoints - 1), end);
-	dc.view = view_.get();
-
-	// Draw points
-	auto          ps_type = map2d_vertex_round ? PointSpriteType::Circle : PointSpriteType::Textured;
-	vector<Vec2f> points;
-	for (auto& point : line_draw.points())
-		points.emplace_back(point);
-	if (context_->lineDraw().state() == LineDraw::State::Line
-		|| context_->lineDraw().state() == LineDraw::State::ShapeOrigin)
-		points.emplace_back(end);
-	dc.pointsprite_type   = ps_type;
-	dc.pointsprite_radius = map2d_vertex_size / view_->scale(true).x;
-	dc.drawPointSprites(points);
-}
-
-// -----------------------------------------------------------------------------
 // Draws lines currently being pasted
 // -----------------------------------------------------------------------------
 void Renderer::drawPasteLines(draw2d::Context& dc) const
@@ -874,140 +778,6 @@ void Renderer::drawPasteLines(draw2d::Context& dc) const
 }
 
 // -----------------------------------------------------------------------------
-// Draws object edit objects, bounding box and text
-// -----------------------------------------------------------------------------
-void Renderer::drawObjectEdit(draw2d::Context& dc) const
-{
-	using State = ObjectEdit::State;
-
-	auto& group      = context_->objectEdit().group();
-	auto  edit_state = context_->objectEdit().state();
-
-	// Map objects
-	renderer_2d_->renderObjectEditGroup(dc, &group);
-
-	// Bounding box
-	auto bbox = group.bbox();
-	bbox.min.x -= 4 / view_->scale(true).x;
-	bbox.min.y -= 4 / view_->scale(true).x;
-	bbox.max.x += 4 / view_->scale(true).x;
-	bbox.max.y += 4 / view_->scale(true).x;
-
-	// Setup draw options
-	dc.colour         = colourconfig::colour(ccfg::MapEditor::ObjectEdit);
-	dc.colour.a       = 255;
-	dc.blend          = Blend::Normal;
-	dc.line_thickness = 2.0f;
-	gl::setBlend(dc.blend);
-
-	if (context_->objectEdit().rotating())
-	{
-		// Rotate
-
-		// Bbox
-		Vec2d mid(bbox.min.x + bbox.width() * 0.5, bbox.min.y + bbox.height() * 0.5);
-		auto  bl = geometry::rotatePoint(mid, bbox.min, group.rotation());
-		auto  tl = geometry::rotatePoint(mid, Vec2d(bbox.min.x, bbox.max.y), group.rotation());
-		auto  tr = geometry::rotatePoint(mid, bbox.max, group.rotation());
-		auto  br = geometry::rotatePoint(mid, Vec2d(bbox.max.x, bbox.min.y), group.rotation());
-		dc.drawLines({ { tl, bl }, { bl, br }, { br, tr }, { tr, tl } });
-
-		// Top Left
-		float rad         = 4.0f / view_->scale(true).x;
-		dc.line_thickness = 1.0f;
-		if (edit_state == State::TopLeft)
-			dc.drawRect({ tl.x - rad, tl.y - rad, tl.x + rad, tl.y + rad });
-		else
-			dc.drawRectOutline({ tl.x - rad, tl.y - rad, tl.x + rad, tl.y + rad });
-
-		// Bottom Left
-		if (edit_state == State::BottomLeft)
-			dc.drawRect({ bl.x - rad, bl.y - rad, bl.x + rad, bl.y + rad });
-		else
-			dc.drawRectOutline({ bl.x - rad, bl.y - rad, bl.x + rad, bl.y + rad });
-
-		// Top Right
-		if (edit_state == State::TopRight)
-			dc.drawRect({ tr.x - rad, tr.y - rad, tr.x + rad, tr.y + rad });
-		else
-			dc.drawRectOutline({ tr.x - rad, tr.y - rad, tr.x + rad, tr.y + rad });
-
-		// Bottom Right
-		if (edit_state == State::BottomRight)
-			dc.drawRect({ br.x - rad, br.y - rad, br.x + rad, br.y + rad });
-		else
-			dc.drawRectOutline({ br.x - rad, br.y - rad, br.x + rad, br.y + rad });
-	}
-	else
-	{
-		// Move/scale
-		float width;
-
-		// Left
-		if (edit_state == State::Move
-			|| edit_state == State::Left
-			|| edit_state == State::TopLeft
-			|| edit_state == State::BottomLeft)
-			width = 4.0f;
-		else
-			width = 2.0f;
-		lb_objectedit_box_->add2d(bbox.min.x, bbox.min.y, bbox.min.x, bbox.max.y, glm::vec4{ 1.0f }, width);
-
-		// Bottom
-		if (edit_state == State::Move
-			|| edit_state == State::Bottom
-			|| edit_state == State::BottomLeft
-			|| edit_state == State::BottomRight)
-			width = 4.0f;
-		else
-			width = 2.0f;
-		lb_objectedit_box_->add2d(bbox.min.x, bbox.min.y, bbox.max.x, bbox.min.y, glm::vec4{ 1.0f }, width);
-
-		// Right
-		if (edit_state == State::Move
-			|| edit_state == State::Right
-			|| edit_state == State::TopRight
-			|| edit_state == State::BottomRight)
-			width = 4.0f;
-		else
-			width = 2.0f;
-		lb_objectedit_box_->add2d(bbox.max.x, bbox.max.y, bbox.max.x, bbox.min.y, glm::vec4{ 1.0f }, width);
-
-		// Top
-		if (edit_state == State::Move
-			|| edit_state == State::Top
-			|| edit_state == State::TopLeft
-			|| edit_state == State::TopRight)
-			width = 4.0f;
-		else
-			width = 2.0f;
-		lb_objectedit_box_->add2d(bbox.max.x, bbox.max.y, bbox.min.x, bbox.max.y, glm::vec4{ 1.0f }, width);
-
-		lb_objectedit_box_->push();
-		lb_objectedit_box_->draw(dc.view, dc.colour);
-	}
-
-	// Line length
-	Vec2d nl_v1, nl_v2;
-	if (group.nearestLineEndpoints(
-			view_->canvasPos(context_->input().mousePos()), 128 / view_->scale().x, nl_v1, nl_v2))
-	{
-		Vec2d mid(nl_v1.x + ((nl_v2.x - nl_v1.x) * 0.5), nl_v1.y + ((nl_v2.y - nl_v1.y) * 0.5));
-		int   length = glm::distance(nl_v1, nl_v2);
-		auto  pos    = view_->screenPos(mid.x, mid.y);
-		pos.y -= 8.0f;
-
-		dc.view           = view_screen_.get();
-		dc.text_style     = draw2d::TextStyle::Outline;
-		dc.colour         = ColRGBA::WHITE;
-		dc.outline_colour = ColRGBA::BLACK;
-		dc.font           = draw2d::Font::Bold;
-		dc.text_alignment = draw2d::Align::Center;
-		dc.drawText(fmt::format("{}", length), pos);
-	}
-}
-
-// -----------------------------------------------------------------------------
 // Draws the 2d map
 // -----------------------------------------------------------------------------
 void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
@@ -1019,7 +789,8 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 		return;
 	}
 
-	auto mouse_state = context_->input().mouseState();
+	auto mouse_state     = context_->input().mouseState();
+	auto tool_controller = context_->input().activeToolController();
 
 	// Draw flats if needed
 	renderer_2d_->renderFlats(context_->sectorEditMode() == SectorMode::Ceiling, fade_flats_);
@@ -1047,7 +818,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 		// Selection if needed
 		if (mouse_state != Input::MouseState::Move
 			&& !context_->overlayActive()
-			&& mouse_state != Input::MouseState::ObjectEdit)
+			&& (!tool_controller || tool_controller->showSelection()))
 			renderer_2d_->renderVertexSelection(dc, context_->selection(), anim_flash_level_);
 
 		// Hilight if needed
@@ -1064,7 +835,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 		// Selection if needed
 		if (mouse_state != Input::MouseState::Move
 			&& !context_->overlayActive()
-			&& mouse_state != Input::MouseState::ObjectEdit)
+			&& (!tool_controller || tool_controller->showSelection()))
 			renderer_2d_->renderLineSelection(dc, context_->selection(), anim_flash_level_);
 
 		// Hilight if needed
@@ -1081,7 +852,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 		// Selection if needed
 		if (mouse_state != Input::MouseState::Move
 			&& !context_->overlayActive()
-			&& mouse_state != Input::MouseState::ObjectEdit)
+			&& (!tool_controller || tool_controller->showSelection()))
 			renderer_2d_->renderFlatSelection(dc, context_->selection(), anim_flash_level_);
 
 		// splitter.testRender();	// Testing
@@ -1108,7 +879,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 		// Selection if needed
 		if (mouse_state != Input::MouseState::Move
 			&& !context_->overlayActive()
-			&& mouse_state != Input::MouseState::ObjectEdit)
+			&& (!tool_controller || tool_controller->showSelection()))
 			renderer_2d_->renderThingSelection(dc, context_->selection(), anim_flash_level_);
 
 		// Hilight if needed
@@ -1143,15 +914,7 @@ void Renderer::drawMap2d(draw2d::Context& dc, bool focused) const
 	if (mouse_state == Input::MouseState::ThingAngle)
 		drawThingQuickAngleLines(dc);
 
-	// Draw line drawing lines if needed
-	if (mouse_state == Input::MouseState::LineDraw)
-		drawLineDrawLines(dc, context_->input().shiftDown());
-
-	// Draw object edit objects if needed
-	if (mouse_state == Input::MouseState::ObjectEdit)
-		drawObjectEdit(dc);
-
-	// Draw using the mode view if set
+	// Draw the current tool overlay if active
 	if (tool_overlay_)
 		tool_overlay_->drawOverlay(dc);
 

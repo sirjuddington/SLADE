@@ -8,6 +8,7 @@ namespace mapeditor
 {
 	class CurveToolController;
 } // namespace mapeditor
+
 class CurveToolPanel : public wxPanel
 {
 public:
@@ -17,21 +18,22 @@ public:
 	bool Show(bool show = true) override;
 
 private:
+	mapeditor::CurveToolController* controller_ = nullptr;
+	sigslot::scoped_connection      config_connection_;
+
+	wxBoxSizer* sizer_main_     = nullptr;
+	wxCheckBox* check_flip_     = nullptr;
+	wxSpinCtrl* split_count_    = nullptr;
+	wxTextCtrl* text_angle_     = nullptr;
+	wxChoice*   choice_shape_   = nullptr;
+	wxPanel*    panel_distance_ = nullptr;
+	wxTextCtrl* text_distance_  = nullptr;
+
 	void onChanged(wxCommandEvent&);
 	void onShapeChanged(wxCommandEvent&);
 	void loadValues() const;
 	void storeValues() const;
 
 	void showOptions(bool is_circular);
-
-	wxBoxSizer* sizer_main_;
-	wxCheckBox* check_flip_;
-	wxSpinCtrl* split_count_;
-	wxTextCtrl* text_angle_;
-	wxChoice*   choice_shape_;
-	wxPanel*    panel_distance_;
-	wxTextCtrl* text_distance_;
-
-	sigslot::scoped_connection config_connection_;
 };
 } // namespace slade

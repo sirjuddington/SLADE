@@ -36,8 +36,8 @@
 #include "Game/Configuration.h"
 #include "Game/ThingType.h"
 #include "General/ColourConfiguration.h"
-#include "MapEditor/Edit/ObjectEdit.h"
 #include "MapEditor/ItemSelection.h"
+#include "MapEditor/Tools/ObjectEdit/ObjectEdit.h"
 #include "OpenGL/Draw2D.h"
 #include "OpenGL/IndexBuffer.h"
 #include "OpenGL/LineBuffer.h"
@@ -313,7 +313,6 @@ void MapRenderer2D::renderPasteThings(gl::draw2d::Context& dc, const vector<MapT
 // -----------------------------------------------------------------------------
 void MapRenderer2D::renderObjectEditGroup(gl::draw2d::Context& dc, const ObjectEditGroup* group) const
 {
-	// Simple test
 	vector<Vec2d> vertex_points;
 	group->putVerticesToDraw(vertex_points);
 	vector<ObjectEditGroup::Line> lines;

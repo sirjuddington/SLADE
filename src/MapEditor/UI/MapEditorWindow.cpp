@@ -40,21 +40,18 @@
 #include "Game/Game.h"
 #include "General/SAction.h"
 #include "MainEditor/MainEditor.h"
-#include "MapEditor/Edit/CurveToolController.h"
 #include "MapEditor/Edit/Input.h"
-#include "MapEditor/Edit/ToolController.h"
 #include "MapEditor/MapBackupManager.h"
 #include "MapEditor/MapEditContext.h"
 #include "MapEditor/MapEditor.h"
 #include "MapEditor/MapTextureManager.h"
 #include "MapEditor/NodeBuilders.h"
 #include "MapEditor/Renderer/Renderer.h"
+#include "MapEditor/Tools/ToolController.h"
 #include "MapEditor/UI/MapCanvas.h"
 #include "MapEditor/UI/MapChecksPanel.h"
-#include "MapEditor/UI/ObjectEditPanel.h"
 #include "MapEditor/UI/PropsPanel/MapObjectPropsPanel.h"
 #include "MapEditor/UI/ScriptEditorPanel.h"
-#include "MapEditor/UI/ShapeDrawPanel.h"
 #include "SLADEMap/SLADEMap.h"
 #include "SLADEWxApp.h"
 #include "Scripting/ScriptManager.h"
@@ -356,58 +353,17 @@ void MapEditorWindow::setupLayout()
 	aui_mgr_->AddPane(panel_script_editor_, p_inf);
 
 
-	// --- Shape Draw Options Panel ---
-	auto panel_shapedraw = new ShapeDrawPanel(this);
-
-	// Setup panel info & add panel
-	auto msize = panel_shapedraw->GetMinSize();
-	p_inf.DefaultPane();
-	p_inf.Bottom();
-	p_inf.Dock();
-	p_inf.CloseButton(false);
-	p_inf.CaptionVisible(false);
-	p_inf.Resizable(false);
-	p_inf.Layer(2);
-	p_inf.BestSize(msize.x, msize.y);
-	p_inf.FloatingSize(msize.x, msize.y);
-	p_inf.FloatingPosition(140, 140);
-	p_inf.MinSize(msize.x, msize.y);
-	p_inf.Show(false);
-	p_inf.Caption(wxS("Shape Drawing"));
-	p_inf.Name(wxS("_shape_draw"));
-	aui_mgr_->AddPane(panel_shapedraw, p_inf);
-
-
-	// --- Curve Tool Options Panel ---
-	setupToolPane(&mapeditor::editContext().curveToolController());
-
-
-	// --- Object Edit Panel ---
-	panel_obj_edit_ = new ObjectEditPanel(this);
-
-	// Setup panel info & add panel
-	msize = panel_obj_edit_->GetBestSize();
-	p_inf.Bottom();
-	p_inf.Dock();
-	p_inf.CloseButton(false);
-	p_inf.CaptionVisible(false);
-	p_inf.Resizable(false);
-	p_inf.Layer(2);
-	p_inf.BestSize(msize.x, msize.y);
-	p_inf.FloatingSize(msize.x, msize.y);
-	p_inf.FloatingPosition(140, 140);
-	p_inf.MinSize(msize.x, msize.y);
-	p_inf.Show(false);
-	p_inf.Caption(wxS("Object Edit"));
-	p_inf.Name(wxS("_object_edit"));
-	aui_mgr_->AddPane(panel_obj_edit_, p_inf);
+	// --- Tool Options Panels ---
+	for (auto tool_controller : editContext().toolControllers())
+		if (tool_controller->hasToolPanel())
+			setupToolPane(tool_controller);
 
 
 	// --- Map Checks Panel ---
 	panel_checks_ = new MapChecksPanel(this, &(editContext().map()));
 
 	// Setup panel info & add panel
-	msize = panel_checks_->GetBestSize();
+	auto msize = panel_checks_->GetBestSize();
 	p_inf.DefaultPane();
 	p_inf.Left();
 	p_inf.Dock();
@@ -1074,56 +1030,6 @@ void MapEditorWindow::setUndoManager(UndoManager* manager) const
 }
 
 // -----------------------------------------------------------------------------
-// Shows/hides the object edit panel (opens [group] if shown)
-// -----------------------------------------------------------------------------
-void MapEditorWindow::showObjectEditPanel(bool show, ObjectEditGroup* group)
-{
-	// Get panel
-	auto& p_inf = aui_mgr_->GetPane(wxS("_object_edit"));
-
-	// Save current y offset
-	double top = editContext().renderer().view().canvasY(0);
-
-	// Enable/disable panel
-	if (show)
-		panel_obj_edit_->init(group);
-	p_inf.Show(show);
-
-	// Update layout
-	map_canvas_->Enable(false);
-	aui_mgr_->Update();
-
-	// Restore y offset
-	editContext().renderer().setTopY(top);
-	map_canvas_->Enable(true);
-	map_canvas_->SetFocus();
-}
-
-// -----------------------------------------------------------------------------
-// Shows/hides the shape drawing panel
-// -----------------------------------------------------------------------------
-void MapEditorWindow::showShapeDrawPanel(bool show)
-{
-	// Get panel
-	auto& p_inf = aui_mgr_->GetPane(wxS("_shape_draw"));
-
-	// Save current y offset
-	double top = editContext().renderer().view().canvasY(0);
-
-	// Enable/disable panel
-	p_inf.Show(show);
-
-	// Update layout
-	map_canvas_->Enable(false);
-	aui_mgr_->Update();
-
-	// Restore y offset
-	editContext().renderer().setTopY(top);
-	map_canvas_->Enable(true);
-	map_canvas_->SetFocus();
-}
-
-// -----------------------------------------------------------------------------
 // Shows/hides a tool panel, if any
 // -----------------------------------------------------------------------------
 void MapEditorWindow::showToolPanel(const ToolController* tool, bool show)
@@ -1440,11 +1346,11 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 
 	// Create the parent containing the buttons and the panel itself
 	auto panel      = new wxPanel(this);
-	auto tool_panel = tool->toolPanel(panel);
+	auto tool_panel = tool->createToolPanel(panel);
 
 	if (!tool_panel)
 	{
-		// The tool does not have a panel -> Why were we calld?
+		// The tool does not have a panel -> Why were we called?
 		log::warning("Trying to install tool panel for tool {}, which does not provide one", tool->toolName());
 		panel->Destroy();
 		return;
@@ -1463,8 +1369,18 @@ void MapEditorWindow::setupToolPane(ToolController* tool)
 	sizer->Add(btn_apply, lh.sfWithBorder(0, wxRIGHT).CenterVertical());
 
 	// Bind additional buttons
-	btn_apply->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().acceptTool(); });
-	btn_cancel->Bind(wxEVT_BUTTON, [this](auto&) { editContext().input().cancelTool(); });
+	btn_apply->Bind(wxEVT_BUTTON, [](auto&) { editContext().input().acceptTool(); });
+	btn_cancel->Bind(wxEVT_BUTTON, [](auto&) { editContext().input().cancelTool(); });
+
+	// Need to specifically call show on the tool panel when the parent panel is
+	// shown (wx doesn't call it for child windows when the parent is shown)
+	panel->Bind(
+		wxEVT_SHOW,
+		[tool_panel](auto& e)
+		{
+			tool_panel->Show(e.IsShown());
+			e.Skip();
+		});
 
 	panel->Layout();
 

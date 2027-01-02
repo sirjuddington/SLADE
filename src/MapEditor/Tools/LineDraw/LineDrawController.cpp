@@ -2,12 +2,11 @@
 // -----------------------------------------------------------------------------
 // SLADE - It's a Doom Editor
 // Copyright(C) 2008 - 2027 Simon Judd
-// Copyright(C) 2026 Ralf Gerlich
 //
 // Email:       sirjuddington@gmail.com
 // Web:         http://slade.mancubus.net
-// Filename:    LineSplitController.cpp
-// Description: Map Editor mode controller for line split mode
+// Filename:    LineDrawController.cpp
+// Description: Controller for the line drawing tool
 //
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License as published by the Free
@@ -31,136 +30,115 @@
 //
 // -----------------------------------------------------------------------------
 #include "Main.h"
-#include "LineSplitController.h"
-#include "General/KeyBind.h"
-#include "LineSplit.h"
-#include "MapEditor/ItemSelection.h"
+#include "LineDrawController.h"
+#include "LineDraw.h"
+#include "LineDrawOverlay.h"
 #include "MapEditor/MapEditContext.h"
-#include "MapEditor/Renderer/2D/LineSplitOverlay.h"
 
 using namespace slade;
 using namespace mapeditor;
-using namespace gl::draw2d;
 
 
 // -----------------------------------------------------------------------------
 //
-// LineSplitController Class Functions
+// LineDrawController Class Functions
 //
 // -----------------------------------------------------------------------------
-LineSplitController::~LineSplitController() = default;
 
 // -----------------------------------------------------------------------------
-// LineSplitController constructor
+// LineDrawController Constructor
 // -----------------------------------------------------------------------------
-LineSplitController::LineSplitController(MapEditContext& context) :
-	context_(&context),
-	overlay_(std::make_unique<LineSplitOverlay>(context))
+LineDrawController::LineDrawController(MapEditContext& context) :
+	ToolController(context),
+	line_draw_(std::make_unique<LineDraw>(context)),
+	overlay_(std::make_unique<gl::draw2d::LineDrawOverlay>(context, *line_draw_))
 {
 }
+
+// -----------------------------------------------------------------------------
+// LineDrawController Destructor
+// -----------------------------------------------------------------------------
+LineDrawController::~LineDrawController() {}
 
 // -----------------------------------------------------------------------------
 // Check if the controller can be activated
 // -----------------------------------------------------------------------------
-bool LineSplitController::canActivate()
+bool LineDrawController::canActivate()
 {
-	// Check if at least one line is selected
-	const ItemSelection& selection = context_->selection();
-
-	if (selection.hilightedLine())
-	{
-		// We have at least a hilighted line
-		return true;
-	}
-
-	for (const auto& item : selection)
-	{
-		if (item.type == ItemType::Line)
-			// We have at least one line selected
-			return true;
-	}
-
-	// No lines in the selection
-	return false;
+	// Need to be in normal mouse state
+	return context_->input().mouseState() == Input::MouseState::Normal;
 }
 
 // -----------------------------------------------------------------------------
-// Activate the controller
+// Activates the tool controller
 // -----------------------------------------------------------------------------
-void LineSplitController::activate()
+void LineDrawController::activate()
 {
-	// Start the operation
-	const ItemSelection&        selection = context_->selection();
-	const std::vector<MapLine*> lines     = selection.selectedLines();
-
-	if (lines.empty())
-	{
-		// Nothing selected to process -> do not enter line split mode
-		return;
-	}
-	context_->lineSplit().activate(lines);
+	line_draw_->begin();
 }
 
 // -----------------------------------------------------------------------------
-// Deactivate the controller
+// Deactivates the tool controller
 // -----------------------------------------------------------------------------
-void LineSplitController::deactivate()
+void LineDrawController::deactivate()
 {
-	// End the operation
-	context_->lineSplit().deactivate();
+	line_draw_->end(false);
 }
 
 // -----------------------------------------------------------------------------
-// Provide the overlay
+// Provides the tool overlay
 // -----------------------------------------------------------------------------
-ToolOverlay* LineSplitController::overlay() const
+gl::draw2d::ToolOverlay* LineDrawController::overlay() const
 {
 	return overlay_.get();
 }
 
 // -----------------------------------------------------------------------------
-// Provide key bind descriptions
+// Provide additional lines for the feature context help
 // -----------------------------------------------------------------------------
-void LineSplitController::populateFeatureHelp(std::vector<string>& help_lines)
+bool LineDrawController::populateFeatureHelp(vector<string>& help_lines)
 {
-	auto key_split_inc = KeyBind::bind("me2d_line_split_inc").keysAsString();
-	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
-	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
-	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
+	help_lines.push_back("Left Click = Draw point");
+	help_lines.push_back("Right Click = Undo previous point");
+	help_lines.push_back("Shift = Snap to nearest vertex");
+
+	return false;
 }
 
 // -----------------------------------------------------------------------------
-// Apply the splits
+// Apply the changes made by the tool
 // -----------------------------------------------------------------------------
-void LineSplitController::apply()
+void LineDrawController::apply()
 {
-	// Apply the splits
-	context_->beginUndoRecord("Split lines", true, true, false);
-	context_->lineSplit().apply();
-	context_->endUndoRecord();
-
-	// Clear the selection as the selected lines have been changed by the split
-	context_->selection().clear();
+	line_draw_->end(true);
 }
 
 // -----------------------------------------------------------------------------
-// Handle key press
+// Handle mouse button press (left/right only, rest is handled by key bindings)
 // -----------------------------------------------------------------------------
-bool LineSplitController::onKeyBindPress(string_view name)
+bool LineDrawController::mouseDown(Input::MouseButton button, int x, int y, bool double_click)
 {
-	// Increase line split count
-	if (name == "me2d_line_split_inc")
+	auto& input = context_->input();
+
+	// Left click
+	if (button == Input::MouseButton::Left)
 	{
-		context_->lineSplit().changeSplits(1);
-		return true;
+		// Snap point to nearest vertex if shift is held down
+		bool nearest_vertex = false;
+		if (input.shiftDown())
+			nearest_vertex = true;
+
+		// Add line drawing point
+		if (line_draw_->addPoint(input.mouseDownPosMap(), nearest_vertex))
+		{
+			// If line drawing finished, revert to normal state
+			input.setMouseState(Input::MouseState::Normal);
+		}
 	}
 
-	// Decrease line split count
-	else if (name == "me2d_line_split_dec")
-	{
-		context_->lineSplit().changeSplits(-1);
-		return true;
-	}
+	// Right click, undo previous point
+	if (button == Input::MouseButton::Right)
+		line_draw_->removePoint();
 
-	return ToolController::onKeyBindPress(name);
+	return true;
 }

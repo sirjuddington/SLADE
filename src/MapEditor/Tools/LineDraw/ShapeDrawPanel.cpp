@@ -36,6 +36,7 @@
 #include "UI/WxUtils.h"
 
 using namespace slade;
+using namespace mapeditor;
 
 
 // -----------------------------------------------------------------------------
@@ -64,14 +65,12 @@ ShapeDrawPanel::ShapeDrawPanel(wxWindow* parent) : wxPanel{ parent, -1 }
 	auto lh = ui::LayoutHelper(this);
 
 	// Setup sizer
-	auto sizer = new wxBoxSizer(wxVERTICAL);
-	SetSizer(sizer);
+	sizer_main_ = new wxBoxSizer(wxHORIZONTAL);
+	SetSizer(sizer_main_);
 
 	// Shape
 	vector<string> shapes = { "Rectangle", "Ellipse" };
 	choice_shape_         = new wxChoice(this, -1, wxDefaultPosition, wxDefaultSize, wxutil::arrayStringStd(shapes));
-	sizer_main_           = new wxBoxSizer(wxHORIZONTAL);
-	sizer->Add(sizer_main_, lh.sfWithBorder().Expand());
 	sizer_main_->Add(wxutil::createLabelHBox(this, "Shape:", choice_shape_), lh.sfWithLargeBorder(0, wxRIGHT).Expand());
 
 	// Centered

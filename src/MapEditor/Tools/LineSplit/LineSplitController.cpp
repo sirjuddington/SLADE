@@ -6,8 +6,8 @@
 //
 // Email:       sirjuddington@gmail.com
 // Web:         http://slade.mancubus.net
-// Filename:    CurveToolController.cpp
-// Description: Map Editor mode controller for the curve tool
+// Filename:    LineSplitController.cpp
+// Description: Map Editor mode controller for line split mode
 //
 // This program is free software; you can redistribute it and/or modify it
 // under the terms of the GNU General Public License as published by the Free
@@ -31,42 +31,45 @@
 //
 // -----------------------------------------------------------------------------
 #include "Main.h"
-#include "CurveToolController.h"
-#include "CurveTool.h"
+#include "LineSplitController.h"
+#include "General/KeyBind.h"
+#include "LineSplit.h"
+#include "LineSplitOverlay.h"
 #include "MapEditor/ItemSelection.h"
 #include "MapEditor/MapEditContext.h"
-#include "MapEditor/Renderer/2D/CurveToolOverlay.h"
-#include "MapEditor/UI/CurveToolPanel.h"
+#include "MapEditor/MapEditor.h"
 
 using namespace slade;
 using namespace mapeditor;
+using namespace gl::draw2d;
 
 
 // -----------------------------------------------------------------------------
 //
-// CurveToolController Class Functions
+// LineSplitController Class Functions
 //
 // -----------------------------------------------------------------------------
+LineSplitController::~LineSplitController() = default;
 
 // -----------------------------------------------------------------------------
-// CurveToolController constructor
+// LineSplitController constructor
 // -----------------------------------------------------------------------------
-CurveToolController::CurveToolController(MapEditContext& context) :
-	context_(&context),
-	view_(std::make_unique<gl::draw2d::CurveToolOverlay>(context))
+LineSplitController::LineSplitController(MapEditContext& context) :
+	ToolController(context),
+	line_split_(std::make_unique<LineSplit>(context)),
+	overlay_(std::make_unique<LineSplitOverlay>(*this))
 {
 }
 
 // -----------------------------------------------------------------------------
-// CurveToolController destuctor
-// -----------------------------------------------------------------------------
-CurveToolController::~CurveToolController() = default;
-
-// -----------------------------------------------------------------------------
 // Check if the controller can be activated
 // -----------------------------------------------------------------------------
-bool CurveToolController::canActivate()
+bool LineSplitController::canActivate()
 {
+	// Need to be in lines mode with normal mouse state
+	if (context_->editMode() != Mode::Lines || context_->input().mouseState() != Input::MouseState::Normal)
+		return false;
+
 	// Check if at least one line is selected
 	const ItemSelection& selection = context_->selection();
 
@@ -90,118 +93,80 @@ bool CurveToolController::canActivate()
 // -----------------------------------------------------------------------------
 // Activate the controller
 // -----------------------------------------------------------------------------
-void CurveToolController::activate()
+void LineSplitController::activate()
 {
-	const ItemSelection&        selection = context_->selection();
-	const std::vector<MapLine*> lines     = selection.selectedLines();
+	// Start the operation
+	const auto& selection = context_->selection();
+	const auto  lines     = selection.selectedLines();
 
 	if (lines.empty())
 	{
 		// Nothing selected to process -> do not enter line split mode
 		return;
 	}
+	line_split_->activate(lines);
+}
 
-	context_->curveTool().begin(lines);
+// -----------------------------------------------------------------------------
+// Deactivate the controller
+// -----------------------------------------------------------------------------
+void LineSplitController::deactivate()
+{
+	// End the operation
+	line_split_->deactivate();
 }
 
 // -----------------------------------------------------------------------------
 // Provide the overlay
 // -----------------------------------------------------------------------------
-gl::draw2d::ToolOverlay* CurveToolController::overlay() const
+ToolOverlay* LineSplitController::overlay() const
 {
-	return view_.get();
-}
-
-// -----------------------------------------------------------------------------
-// Provide the tool panel
-// -----------------------------------------------------------------------------
-wxWindow* CurveToolController::toolPanel(wxWindow* parent)
-{
-	return new CurveToolPanel(parent, this);
+	return overlay_.get();
 }
 
 // -----------------------------------------------------------------------------
 // Provide key bind descriptions
 // -----------------------------------------------------------------------------
-void CurveToolController::populateFeatureHelp(std::vector<string>& help_lines)
+bool LineSplitController::populateFeatureHelp(vector<string>& help_lines)
 {
-	auto curve_flip     = KeyBind::bind("me2d_line_flip").keysAsString();
-	auto key_split_inc  = KeyBind::bind("me2d_line_split_inc").keysAsString();
-	auto key_split_dec  = KeyBind::bind("me2d_line_split_dec").keysAsString();
-	auto curve_dist_inc = KeyBind::bind("me2d_curve_dist_inc").keysAsString();
-	auto curve_dist_dec = KeyBind::bind("me2d_curve_dist_dec").keysAsString();
-	help_lines.push_back(fmt::format("{} = Flip curve direction", curve_flip));
+	auto key_split_inc = KeyBind::bind("me2d_line_split_inc").keysAsString();
+	auto key_split_dec = KeyBind::bind("me2d_line_split_dec").keysAsString();
 	help_lines.push_back(fmt::format("{} = Increase split count", key_split_inc));
 	help_lines.push_back(fmt::format("{} = Decrease split count", key_split_dec));
-	help_lines.push_back(fmt::format("{} = Increase curve distance", curve_dist_inc));
-	help_lines.push_back(fmt::format("{} = Decrease curve distance", curve_dist_dec));
+
+	return false;
 }
 
 // -----------------------------------------------------------------------------
 // Apply the splits
 // -----------------------------------------------------------------------------
-void CurveToolController::apply()
+void LineSplitController::apply()
 {
 	// Apply the splits
-	context_->beginUndoRecord("Create curve from line", true, true, true);
-	context_->curveTool().apply();
+	context_->beginUndoRecord("Split lines", true, true, false);
+	line_split_->apply();
 	context_->endUndoRecord();
 
-	// Clear the selection, as the previously selected lines have been removed
+	// Clear the selection as the selected lines have been changed by the split
 	context_->selection().clear();
-}
-
-// -----------------------------------------------------------------------------
-// Cancel the operation
-// -----------------------------------------------------------------------------
-void CurveToolController::cancel()
-{
-	// Cancel the operation
-	context_->curveTool().cancel();
 }
 
 // -----------------------------------------------------------------------------
 // Handle key press
 // -----------------------------------------------------------------------------
-bool CurveToolController::onKeyBindPress(string_view name)
+bool LineSplitController::onKeyBindPress(string_view name)
 {
-	// Flip curve direction
-	if (name == "me2d_line_flip")
+	// Increase line split count
+	if (name == "me2d_line_split_inc")
 	{
-		context_->curveTool().flipDirection();
-		config_changed();
-		return true;
-	}
-
-	// Decrease line split count
-	else if (name == "me2d_line_split_inc")
-	{
-		context_->curveTool().changeSplits(1);
-		config_changed();
+		line_split_->changeSplits(1);
 		return true;
 	}
 
 	// Decrease line split count
 	else if (name == "me2d_line_split_dec")
 	{
-		context_->curveTool().changeSplits(-1);
-		config_changed();
-		return true;
-	}
-
-	// Increase curve distance
-	else if (name == "me2d_curve_dist_inc")
-	{
-		context_->curveTool().changeCurveDistance(context_->gridSize());
-		config_changed();
-		return true;
-	}
-
-	// Decrease curve distance
-	else if (name == "me2d_curve_dist_dec")
-	{
-		context_->curveTool().changeCurveDistance(-context_->gridSize());
-		config_changed();
+		line_split_->changeSplits(-1);
 		return true;
 	}
 
